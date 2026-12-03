@@ -10,6 +10,8 @@ import { errorLogger } from './errors/errorLogger';
 export interface ResumeOptimizerStatus {
   ok: boolean;
   aiConfigured: boolean;
+  keyCount?: number;
+  fallbackEnabled?: boolean;
   models: string[];
 }
 

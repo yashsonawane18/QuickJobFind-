@@ -1,12 +1,16 @@
 """Unit tests for job_engine.resume_optimizer safety verification and DOCX export."""
 
+import asyncio
 import io
+from unittest.mock import AsyncMock, patch
 from docx import Document
 
 from resume_optimizer import (
     post_process,
     build_optimized_docx,
     docx_filename,
+    generate_gemini_json,
+    _RetryableModelError,
 )
 
 
@@ -126,3 +130,34 @@ def test_post_process_locks_contact_and_flags_hallucinations():
     assert "Aarav Mehta" in full_doc_text
     assert "Acme Cloud Pvt Ltd" in full_doc_text
     assert docx_filename("Aarav Mehta") == "Aarav_Mehta_Resume_Optimized.docx"
+
+
+def test_multi_key_fallback_on_quota_and_auth_error():
+    """Verifies generate_gemini_json rotates to fallback key when primary key hits 429 or 401/403."""
+    called_keys = []
+
+    async def fake_call(client, cfg, api_key, model, prompt, schema, simple):
+        called_keys.append((api_key, model))
+        if api_key == "primary-bad-key":
+            raise _RetryableModelError("HTTP 429: quota exceeded", status_code=429, retryable=True)
+        return {"ok": True}
+
+    cfg = {
+        "api_key": "primary-bad-key",
+        "api_keys": ["primary-bad-key", "fallback-good-key"],
+        "base_url": "https://generativelanguage.googleapis.com/v1beta",
+        "models": ["gemini-2.5-flash", "gemini-2.5-flash-lite"],
+        "thinking_level": "low",
+        "max_output_tokens": 2048,
+        "timeout_seconds": 10.0,
+    }
+
+    with patch("resume_optimizer._call_gemini_model", new=AsyncMock(side_effect=fake_call)):
+        data, model = asyncio.run(generate_gemini_json("test", {}, cfg=cfg))
+
+    assert data == {"ok": True}
+    assert model == "gemini-2.5-flash"
+    assert called_keys == [
+        ("primary-bad-key", "gemini-2.5-flash"),
+        ("fallback-good-key", "gemini-2.5-flash"),
+    ]

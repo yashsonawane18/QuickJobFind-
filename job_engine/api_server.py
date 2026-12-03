@@ -772,9 +772,12 @@ async def parse_resume_endpoint(file: UploadFile = File(...)):
 async def resume_optimizer_status_endpoint():
     """Returns whether Gemini API optimization is configured and active model priority."""
     cfg = get_gemini_config()
+    keys = cfg.get("api_keys") or ([cfg["api_key"]] if cfg.get("api_key") else [])
     return {
         "ok": True,
-        "aiConfigured": bool(cfg.get("api_key")),
+        "aiConfigured": bool(keys),
+        "keyCount": len(keys),
+        "fallbackEnabled": len(keys) > 1,
         "models": cfg.get("models", []),
     }
 

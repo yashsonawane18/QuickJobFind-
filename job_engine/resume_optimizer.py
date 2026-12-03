@@ -80,10 +80,25 @@ def _get_env_value(key: str, default: str = "") -> str:
     return default
 
 
+def _collect_api_keys() -> List[str]:
+    """Collects ordered, deduplicated Gemini API keys from env variables."""
+    candidates: List[str] = []
+    for var_name in ("GEMINI_API_KEYS", "GEMINI_API_KEY", "GEMINI_API_KEY_FALLBACK", "GEMINI_API_KEY_2"):
+        raw = _get_env_value(var_name, "")
+        if not raw:
+            continue
+        for part in raw.split(","):
+            key = part.strip()
+            if key and key not in candidates:
+                candidates.append(key)
+    return candidates
+
+
 def get_gemini_config() -> Dict[str, Any]:
     """Loads live Gemini configuration from process env and local .env files."""
     models_raw = _get_env_value("GEMINI_MODELS", "")
     models = [m.strip() for m in models_raw.split(",") if m.strip()] if models_raw else list(DEFAULT_MODELS)
+    api_keys = _collect_api_keys()
 
     try:
         max_tokens = int(_get_env_value("GEMINI_MAX_OUTPUT_TOKENS", "16384"))
@@ -113,7 +128,8 @@ def get_gemini_config() -> Dict[str, Any]:
     thinking = _get_env_value("GEMINI_THINKING_LEVEL", "low")
 
     return {
-        "api_key": _get_env_value("GEMINI_API_KEY", ""),
+        "api_key": api_keys[0] if api_keys else "",
+        "api_keys": api_keys,
         "base_url": _get_env_value("GEMINI_BASE_URL", "https://generativelanguage.googleapis.com/v1beta").rstrip("/"),
         "models": models,
         "thinking_level": thinking,
@@ -342,6 +358,7 @@ class _RetryableModelError(Exception):
 async def _call_gemini_model(
     client: httpx.AsyncClient,
     cfg: Dict[str, Any],
+    api_key: str,
     model: str,
     prompt: str,
     schema: Dict[str, Any],
@@ -362,7 +379,7 @@ async def _call_gemini_model(
         "contents": [{"role": "user", "parts": [{"text": prompt}]}],
         "generationConfig": generation_config,
     }
-    headers = {"Content-Type": "application/json", "x-goog-api-key": cfg["api_key"]}
+    headers = {"Content-Type": "application/json", "x-goog-api-key": api_key}
 
     try:
         res = await client.post(url, headers=headers, json=payload)
@@ -372,14 +389,14 @@ async def _call_gemini_model(
         raise _RetryableModelError(f"network error: {exc}", retryable=True)
 
     if res.status_code in (401, 403):
-        raise ResumeOptimizerError(
-            500,
-            "Server Gemini API key is missing or invalid. Please verify GEMINI_API_KEY.",
-            "INVALID_API_KEY",
+        raise _RetryableModelError(
+            f"HTTP {res.status_code}: invalid or unauthorized API key",
+            status_code=res.status_code,
+            retryable=True,
         )
 
     if not res.is_success:
-        retryable = res.status_code == 429 or res.status_code >= 500 or res.status_code == 404
+        retryable = res.status_code == 429 or res.status_code >= 500 or res.status_code == 404 or res.status_code == 400
         raise _RetryableModelError(
             f"HTTP {res.status_code}: {res.text[:300]}",
             status_code=res.status_code,
@@ -414,9 +431,13 @@ async def _call_gemini_model(
 
 
 async def generate_gemini_json(prompt: str, schema: Dict[str, Any], cfg: Optional[Dict[str, Any]] = None) -> Tuple[Dict[str, Any], str]:
-    """Calls configured Gemini models in fallback order and returns (parsed_json, model_name)."""
+    """Calls configured Gemini models across primary and fallback API keys."""
     live_cfg = cfg or get_gemini_config()
-    if not live_cfg.get("api_key"):
+    api_keys: List[str] = list(live_cfg.get("api_keys") or [])
+    if not api_keys and live_cfg.get("api_key"):
+        api_keys = [live_cfg["api_key"]]
+
+    if not api_keys:
         raise ResumeOptimizerError(
             400,
             "Gemini API key is not configured yet. Add GEMINI_API_KEY in .env to enable AI resume optimization.",
@@ -425,32 +446,47 @@ async def generate_gemini_json(prompt: str, schema: Dict[str, Any], cfg: Optiona
 
     errors: List[str] = []
     saw_quota = False
+    invalid_keys = set()
+
     async with httpx.AsyncClient(timeout=live_cfg["timeout_seconds"]) as client:
         for model in live_cfg["models"]:
-            try:
-                data = await _call_gemini_model(client, live_cfg, model, prompt, schema, simple=False)
-                return data, model
-            except _RetryableModelError as err:
-                if err.status_code == 400:
-                    try:
-                        data = await _call_gemini_model(client, live_cfg, model, prompt, schema, simple=True)
-                        return data, model
-                    except _RetryableModelError as err2:
-                        errors.append(f"{model}: {err2}")
-                        if err2.status_code == 429:
-                            saw_quota = True
+            for key_idx, api_key in enumerate(api_keys, start=1):
+                if api_key in invalid_keys:
+                    continue
+                try:
+                    data = await _call_gemini_model(client, live_cfg, api_key, model, prompt, schema, simple=False)
+                    return data, model
+                except _RetryableModelError as err:
+                    if err.status_code in (401, 403):
+                        invalid_keys.add(api_key)
+                        errors.append(f"key#{key_idx}/{model}: {err}")
                         continue
-                if err.status_code == 429:
-                    saw_quota = True
-                errors.append(f"{model}: {err}")
-                if not err.retryable:
-                    break
+                    if err.status_code == 400:
+                        try:
+                            data = await _call_gemini_model(client, live_cfg, api_key, model, prompt, schema, simple=True)
+                            return data, model
+                        except _RetryableModelError as err2:
+                            errors.append(f"key#{key_idx}/{model}: {err2}")
+                            if err2.status_code == 429:
+                                saw_quota = True
+                            continue
+                    if err.status_code == 429:
+                        saw_quota = True
+                    errors.append(f"key#{key_idx}/{model}: {err}")
+                    if not err.retryable:
+                        break
 
-    print(f"[resume_optimizer] All Gemini models failed: {' | '.join(errors)}")
+    print(f"[resume_optimizer] All Gemini attempts failed: {' | '.join(errors)}")
+    if len(invalid_keys) == len(api_keys):
+        raise ResumeOptimizerError(
+            500,
+            "Configured Gemini API key(s) were rejected (401/403). Please verify GEMINI_API_KEY and GEMINI_API_KEY_FALLBACK.",
+            "INVALID_API_KEY",
+        )
     if saw_quota:
         raise ResumeOptimizerError(
             429,
-            "The AI service is currently rate-limited (quota reached). Please wait a moment and try again.",
+            "All configured AI keys/models are currently rate-limited (quota reached). Please wait a moment and try again.",
             "AI_QUOTA",
         )
     raise ResumeOptimizerError(

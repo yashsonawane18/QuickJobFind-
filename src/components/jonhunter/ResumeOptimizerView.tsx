@@ -373,7 +373,9 @@ export const ResumeOptimizerView: React.FC<ResumeOptimizerViewProps> = ({
                   {status === null
                     ? 'Checking AI Config...'
                     : status.aiConfigured
-                    ? 'Gemini Key Connected'
+                    ? status.fallbackEnabled
+                      ? `Gemini Ready (${status.keyCount || 2}-Key Fallback)`
+                      : 'Gemini Key Connected'
                     : 'Awaiting GEMINI_API_KEY in .env'}
                 </span>
               </span>
