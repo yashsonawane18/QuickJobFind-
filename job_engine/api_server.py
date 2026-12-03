@@ -24,13 +24,16 @@ from fastapi import FastAPI, HTTPException, Query, UploadFile, File, Form, Backg
 from fastapi.responses import JSONResponse, StreamingResponse, FileResponse
 from fastapi.middleware.cors import CORSMiddleware
 import uvicorn
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel
 import bcrypt
 import jwt
 from datetime import datetime, timedelta
+from dotenv import load_dotenv
 
 PROJECT_ROOT = Path(__file__).resolve().parent
 sys.path.append(str(PROJECT_ROOT))
+load_dotenv(PROJECT_ROOT.parent / ".env", override=False)
+load_dotenv(PROJECT_ROOT / ".env", override=False)
 
 from models import CandidateProfile, JobPosting, CandidateApplication
 from parser import parse_resume
@@ -53,12 +56,9 @@ from db_store import (
     db_get_recommended_jobs,
     db_prune_old_jobs,
     db_compact_database,
-    db_create_user,
     db_get_user_by_email,
     db_get_user_by_id,
-    db_list_users,
-    db_update_user_status,
-    db_seed_admin,
+    db_sync_single_authorized_user,
 )
 from ats_calculator import calculate_ats_score
 
@@ -81,8 +81,8 @@ JWT_SECRET = os.getenv("JWT_SECRET", "quickjob_production_secret_key_2025_secure
 JWT_ALGORITHM = "HS256"
 JWT_EXPIRATION_HOURS = 72
 
-ADMIN_EMAIL = os.getenv("ADMIN_EMAIL", "admin@quickjob.io").strip().lower()
-ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "QuickJobAdmin2025!").strip()
+AUTH_EMAIL = (os.getenv("AUTH_EMAIL") or os.getenv("ADMIN_EMAIL") or "").strip().lower()
+AUTH_PASSWORD = (os.getenv("AUTH_PASSWORD") or os.getenv("ADMIN_PASSWORD") or "").strip()
 
 # Rate limiting registry (IP -> timestamps)
 _RATE_LIMIT_STORE: Dict[str, List[float]] = {}
@@ -151,11 +151,13 @@ def get_current_user(authorization: Optional[str] = Header(None)) -> Dict[str, A
     if not user:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="User account not found")
 
-    # Enforce real-time status gating: if rejected or pending, revoke session immediately
+    if AUTH_EMAIL and user.get("email", "").strip().lower() != AUTH_EMAIL:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Session is no longer valid")
+
     if user.get("status") != "approved":
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail=f"Account status is '{user.get('status')}'. Access denied."
+            detail="Account is not active."
         )
 
     return user
@@ -171,22 +173,10 @@ def get_current_admin(current_user: Dict[str, Any] = Depends(get_current_user)) 
     return current_user
 
 
-# Pydantic schemas for Auth & Admin
-class UserSignupRequest(BaseModel):
-    full_name: str
-    email: str
-    password: str
-    target_role: Optional[str] = ""
-    experience_years: Optional[str] = ""
-
-
+# Pydantic schema for Single-Account Login
 class UserLoginRequest(BaseModel):
     email: str
     password: str
-
-
-class UserStatusUpdateRequest(BaseModel):
-    status: str
 
 init_db()
 
@@ -207,12 +197,15 @@ def _run_periodic_pruning():
 # Background initial warmup on startup
 @app.on_event("startup")
 async def startup_event():
-    # Seed initial platform administrator
+    # Sync single authorized login user from environment configuration
     try:
-        admin_pwd_hash = hash_password(ADMIN_PASSWORD)
-        db_seed_admin(ADMIN_EMAIL, admin_pwd_hash)
+        if AUTH_EMAIL and AUTH_PASSWORD:
+            auth_pwd_hash = hash_password(AUTH_PASSWORD)
+            db_sync_single_authorized_user(AUTH_EMAIL, auth_pwd_hash)
+        else:
+            print("[Auth] Warning: AUTH_EMAIL or AUTH_PASSWORD not configured in environment.")
     except Exception as e:
-        print(f"[Auth] Admin seed notice: {e}")
+        print(f"[Auth] Authorized user sync notice: {e}")
     # Warm up ATS cache in background daemon thread
     threading.Thread(target=warm_ats_cache, daemon=True).start()
     # Start periodic 15-day rolling data pruner daemon
@@ -1150,73 +1143,12 @@ def run():
 
 
 # ============================================================================
-# AUTHENTICATION & ADMIN API ROUTES
+# AUTHENTICATION API ROUTES (SINGLE AUTHORIZED CREDENTIAL LOGIN ONLY)
 # ============================================================================
-
-@app.post("/api/auth/signup")
-async def auth_signup(req: UserSignupRequest, request: Request):
-    """
-    Registers a new user with status 'pending'.
-    Account must be approved by an administrator before access is granted.
-    """
-    client_ip = request.client.host if request.client else "127.0.0.1"
-    if not check_rate_limit(f"signup_{client_ip}", max_calls=10, window_sec=60):
-        raise HTTPException(
-            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-            detail="Too many registration attempts. Please wait a moment."
-        )
-
-    # Input validation
-    clean_name = req.full_name.strip()
-    clean_email = req.email.strip().lower()
-    clean_pwd = req.password.strip()
-
-    if len(clean_name) < 2:
-        raise HTTPException(status_code=400, detail="Full name must be at least 2 characters.")
-    if "@" not in clean_email or "." not in clean_email:
-        raise HTTPException(status_code=400, detail="A valid email address is required.")
-    if len(clean_pwd) < 6:
-        raise HTTPException(status_code=400, detail="Password must be at least 6 characters.")
-
-    # Check existing user
-    existing = db_get_user_by_email(clean_email)
-    if existing:
-        raise HTTPException(status_code=400, detail="An account with this email address already exists.")
-
-    pwd_hash = hash_password(clean_pwd)
-    user = db_create_user(
-        full_name=clean_name,
-        email=clean_email,
-        password_hash=pwd_hash,
-        role="user",
-        status="pending",
-        target_role=req.target_role or "",
-        experience_years=req.experience_years or ""
-    )
-
-    return {
-        "success": True,
-        "status": "pending",
-        "message": "Your account is waiting for admin approval.",
-        "user": {
-            "id": user["id"],
-            "full_name": user["full_name"],
-            "email": user["email"],
-            "status": "pending",
-            "role": "user"
-        }
-    }
-
 
 @app.post("/api/auth/login")
 async def auth_login(req: UserLoginRequest, request: Request):
-    """
-    Authenticates a user.
-    Login rules:
-    - pending  -> returns status 'pending' with 'Your account is waiting for admin approval.'
-    - rejected -> returns status 'rejected' with 'Your request was not approved'
-    - approved -> returns JWT session token and user profile
-    """
+    """Authenticates the single authorized QuickJob account with constant credentials."""
     client_ip = request.client.host if request.client else "127.0.0.1"
     if not check_rate_limit(f"login_{client_ip}", max_calls=15, window_sec=60):
         raise HTTPException(
@@ -1224,54 +1156,36 @@ async def auth_login(req: UserLoginRequest, request: Request):
             detail="Too many login attempts. Please wait a minute before trying again."
         )
 
+    if not AUTH_EMAIL or not AUTH_PASSWORD:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Authentication is not configured on the server."
+        )
+
     clean_email = req.email.strip().lower()
     clean_pwd = req.password.strip()
 
+    if clean_email != AUTH_EMAIL:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid email or password.")
+
     user = db_get_user_by_email(clean_email)
     if not user:
+        auth_pwd_hash = hash_password(AUTH_PASSWORD)
+        db_sync_single_authorized_user(AUTH_EMAIL, auth_pwd_hash)
+        user = db_get_user_by_email(clean_email)
+
+    if not user or not verify_password(clean_pwd, user["password_hash"]):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid email or password.")
 
-    if not verify_password(clean_pwd, user["password_hash"]):
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid email or password.")
-
-    user_status = user.get("status", "pending").lower()
-
-    if user_status == "pending":
-        return JSONResponse(
-            status_code=status.HTTP_403_FORBIDDEN,
-            content={
-                "status": "pending",
-                "message": "Your account is waiting for admin approval.",
-                "email": user["email"]
-            }
-        )
-
-    if user_status == "rejected":
-        return JSONResponse(
-            status_code=status.HTTP_403_FORBIDDEN,
-            content={
-                "status": "rejected",
-                "message": "Your request was not approved",
-                "email": user["email"]
-            }
-        )
-
-    if user_status != "approved":
-        return JSONResponse(
-            status_code=status.HTTP_403_FORBIDDEN,
-            content={"status": user_status, "message": "Account is not active."}
-        )
-
-    # Approved: issue token
-    token = create_access_token(user["id"], user["email"], user["role"])
+    token = create_access_token(user["id"], user["email"], user.get("role", "admin"))
     return {
         "status": "approved",
         "token": token,
         "user": {
             "id": user["id"],
-            "full_name": user["full_name"],
+            "full_name": user.get("full_name", "QuickJob User"),
             "email": user["email"],
-            "role": user["role"],
+            "role": user.get("role", "admin"),
             "status": "approved",
             "target_role": user.get("target_role", ""),
             "experience_years": user.get("experience_years", "")
@@ -1281,7 +1195,7 @@ async def auth_login(req: UserLoginRequest, request: Request):
 
 @app.get("/api/auth/me")
 async def auth_me(current_user: Dict[str, Any] = Depends(get_current_user)):
-    """Returns profile for currently authenticated user with real-time status check."""
+    """Returns profile for the currently authenticated single authorized user."""
     return {
         "id": current_user["id"],
         "full_name": current_user["full_name"],
@@ -1296,62 +1210,6 @@ async def auth_me(current_user: Dict[str, Any] = Depends(get_current_user)):
 @app.post("/api/auth/logout")
 async def auth_logout():
     return {"success": True, "message": "Logged out successfully."}
-
-
-@app.get("/api/admin/users")
-async def admin_get_users(
-    status: Optional[str] = Query(None),
-    search: Optional[str] = Query(None),
-    admin: Dict[str, Any] = Depends(get_current_admin)
-):
-    """
-    Admin-only: lists all signup requests with name, email, signup date, submitted data, status.
-    Supports filtering by status (pending/approved/rejected) and email search.
-    """
-    users = db_list_users(status=status, search=search)
-    return {
-        "success": True,
-        "count": len(users),
-        "users": users
-    }
-
-
-@app.post("/api/admin/users/{user_id}/status")
-async def admin_update_user_status(
-    user_id: int,
-    payload: UserStatusUpdateRequest,
-    admin: Dict[str, Any] = Depends(get_current_admin)
-):
-    """
-    Admin-only: updates user status to 'approved', 'rejected', or 'pending'.
-    Allows approving, rejecting, or disabling an approved user.
-    """
-    norm_status = payload.status.strip().lower()
-    if norm_status not in ("approved", "rejected", "pending"):
-        raise HTTPException(status_code=400, detail="Status must be 'approved', 'rejected', or 'pending'")
-
-    target_user = db_get_user_by_id(user_id)
-    if not target_user:
-        raise HTTPException(status_code=404, detail="User not found")
-
-    # Prevent admin from disabling themselves accidentally
-    if target_user["id"] == admin["id"] and norm_status != "approved":
-        raise HTTPException(status_code=400, detail="Cannot alter your own administrator status.")
-
-    success = db_update_user_status(user_id, norm_status, approved_by=admin["email"])
-    updated_user = db_get_user_by_id(user_id)
-    return {
-        "success": success,
-        "user": {
-            "id": updated_user["id"],
-            "full_name": updated_user["full_name"],
-            "email": updated_user["email"],
-            "status": updated_user["status"],
-            "role": updated_user["role"],
-            "approved_at": updated_user.get("approved_at"),
-            "approved_by": updated_user.get("approved_by")
-        }
-    }
 
 
 if __name__ == "__main__":
