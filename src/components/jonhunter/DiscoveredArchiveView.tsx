@@ -113,13 +113,13 @@ export const DiscoveredArchiveView: React.FC<DiscoveredArchiveViewProps> = ({
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2.5 flex-wrap">
-              <div className="w-9 h-9 rounded-xl bg-[#00C896]/15 border border-[#00C896]/35 flex items-center justify-center text-[#00C896]">
+              <div className="w-9 h-9 rounded-xl bg-[#8B5CF6]/15 border border-[#8B5CF6]/35 flex items-center justify-center text-[#A78BFA]">
                 <Archive className="w-5 h-5" />
               </div>
               <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight">
                 Discovered Jobs Repository
               </h2>
-              <span className="text-xs font-bold px-2.5 py-1 rounded-lg bg-[#00C896]/20 text-[#00C896] border border-[#00C896]/40">
+              <span className="text-xs font-bold px-2.5 py-1 rounded-lg bg-[#8B5CF6]/20 text-[#A78BFA] border border-[#8B5CF6]/40">
                 {allJobs.length > 0 ? `${allJobs.length}+ Active Requisitions` : '1000+ Active Requisitions'}
               </span>
             </div>
@@ -132,7 +132,7 @@ export const DiscoveredArchiveView: React.FC<DiscoveredArchiveViewProps> = ({
             <button
               type="button"
               onClick={onExploreJobs}
-              className="px-4 py-2 rounded-xl bg-[#00C896] hover:bg-[#00E5AA] text-[#0A0A0A] text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5 shadow-sm"
+              className="btn-quickjob-primary px-4 py-2 rounded-xl bg-[#8B5CF6] hover:bg-[#A78BFA] text-white text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5 shadow-sm"
             >
               <Compass className="w-4 h-4" />
               <span>Back to Discover Search</span>
@@ -153,7 +153,7 @@ export const DiscoveredArchiveView: React.FC<DiscoveredArchiveViewProps> = ({
                 setVisibleCount(25);
               }}
               placeholder="Filter by title, company, skills, or city..."
-              className={`w-full pl-9 pr-4 py-2 rounded-xl ${theme.innerBoxClass} border ${theme.innerBoxBorderClass} text-xs text-white placeholder-zinc-400 focus:outline-none focus:border-[#00C896] transition-colors`}
+              className={`w-full pl-9 pr-4 py-2 rounded-xl ${theme.innerBoxClass} border ${theme.innerBoxBorderClass} text-xs text-white placeholder-zinc-400 focus:outline-none focus:border-[#8B5CF6] transition-colors`}
             />
           </div>
 
@@ -168,7 +168,7 @@ export const DiscoveredArchiveView: React.FC<DiscoveredArchiveViewProps> = ({
                 }}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                   selectedChannel === 'all'
-                    ? 'bg-[#00C896] text-[#0A0A0A] font-bold shadow-sm'
+                    ? 'bg-[#8B5CF6] text-white font-bold shadow-sm'
                     : 'text-zinc-300 hover:text-white'
                 }`}
               >
@@ -182,7 +182,7 @@ export const DiscoveredArchiveView: React.FC<DiscoveredArchiveViewProps> = ({
                 }}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                   selectedChannel === 'career_page'
-                    ? 'bg-[#00C896] text-[#0A0A0A] font-bold shadow-sm'
+                    ? 'bg-[#8B5CF6] text-white font-bold shadow-sm'
                     : 'text-zinc-300 hover:text-white'
                 }`}
               >
@@ -196,7 +196,7 @@ export const DiscoveredArchiveView: React.FC<DiscoveredArchiveViewProps> = ({
                 }}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                   selectedChannel === 'linkedin'
-                    ? 'bg-[#00C896] text-[#0A0A0A] font-bold shadow-sm'
+                    ? 'bg-[#8B5CF6] text-white font-bold shadow-sm'
                     : 'text-zinc-300 hover:text-white'
                 }`}
               >
@@ -228,7 +228,7 @@ export const DiscoveredArchiveView: React.FC<DiscoveredArchiveViewProps> = ({
                 onClick={() => setSortOrder(sortOrder === 'latest' ? 'ats' : 'latest')}
                 className={`px-3 py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer flex items-center gap-1.5 ${
                   sortOrder === 'ats'
-                    ? 'bg-[#00C896]/20 text-[#00C896] border-[#00C896]/40 font-bold'
+                    ? 'bg-[#8B5CF6]/20 text-[#A78BFA] border-[#8B5CF6]/40 font-bold'
                     : `${theme.innerBoxClass} border ${theme.innerBoxBorderClass} text-zinc-300`
                 }`}
                 title="Toggle between Latest and ATS match score order"
@@ -279,7 +279,7 @@ export const DiscoveredArchiveView: React.FC<DiscoveredArchiveViewProps> = ({
               <button
                 type="button"
                 onClick={handleLoadMore}
-                className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-[#00C896] hover:bg-[#00E5AA] text-[#0A0A0A] text-xs font-bold transition-colors cursor-pointer flex items-center justify-center gap-2 shadow-sm"
+                className="btn-quickjob-primary w-full sm:w-auto px-6 py-2.5 rounded-xl bg-[#8B5CF6] hover:bg-[#A78BFA] text-white text-xs font-bold transition-colors cursor-pointer flex items-center justify-center gap-2 shadow-sm"
               >
                 <ChevronDown className="w-4 h-4" />
                 <span>Show Next 25 Roles ({filteredJobs.length - visibleCount} remaining)</span>
@@ -290,7 +290,7 @@ export const DiscoveredArchiveView: React.FC<DiscoveredArchiveViewProps> = ({
       ) : (
         /* Empty State */
         <div className={`${theme.cardClass} rounded-2xl border border-dashed ${theme.cardBorderClass} p-12 text-center shadow-md`}>
-          <div className={`w-14 h-14 rounded-2xl ${theme.innerBoxClass} ${theme.innerBoxBorderClass} flex items-center justify-center text-[#00C896] mx-auto mb-4`}>
+          <div className={`w-14 h-14 rounded-2xl ${theme.innerBoxClass} ${theme.innerBoxBorderClass} flex items-center justify-center text-[#A78BFA] mx-auto mb-4`}>
             <Archive className="w-7 h-7" />
           </div>
           <h3 className="text-lg font-bold text-white">No Requisitions Found</h3>
@@ -306,7 +306,7 @@ export const DiscoveredArchiveView: React.FC<DiscoveredArchiveViewProps> = ({
               setSelectedChannel('all');
               setShowSavedOnly(false);
             }}
-            className="px-6 py-2.5 rounded-xl bg-[#00C896] hover:bg-[#00E5AA] text-[#0A0A0A] text-xs font-bold inline-flex items-center gap-2 cursor-pointer shadow-sm"
+            className="btn-quickjob-primary px-6 py-2.5 rounded-xl bg-[#8B5CF6] hover:bg-[#A78BFA] text-white text-xs font-bold inline-flex items-center gap-2 cursor-pointer shadow-sm"
           >
             <span>Reset Repository Filters</span>
           </button>

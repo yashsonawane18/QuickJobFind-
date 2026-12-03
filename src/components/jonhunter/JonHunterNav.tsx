@@ -4,17 +4,23 @@ import {
   Archive,
   Building2,
   Bookmark,
+  Sparkles,
   Menu,
   X,
   Shield,
   LogOut,
-  User,
 } from 'lucide-react';
-import { getActiveTheme } from '../../config/themeConfig';
 import { QuickJobLogo } from '../common/QuickJobLogo';
 import { useUser } from '../../contexts/UserContext';
 
-export type JonHunterNavTab = 'discover' | 'career_pages' | 'recommended' | 'archive' | 'saved' | 'tracker';
+export type JonHunterNavTab =
+  | 'discover'
+  | 'career_pages'
+  | 'resume_optimizer'
+  | 'recommended'
+  | 'archive'
+  | 'saved'
+  | 'tracker';
 
 export interface JonHunterNavProps {
   activeTab: JonHunterNavTab;
@@ -34,42 +40,56 @@ export const JonHunterNav: React.FC<JonHunterNavProps> = ({
   savedCount = 0,
   onNavigateAdmin,
   onNavigateSignIn,
+  engineOnline = null,
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const theme = getActiveTheme();
   const { user, isAdmin, isAuthenticated, logout } = useUser();
 
-  // Navigation items
-  const navItems = [
+  const navItems: {
+    id: JonHunterNavTab;
+    label: string;
+    icon: React.ComponentType<{ className?: string }>;
+    badge?: string;
+    count?: number;
+  }[] = [
     {
-      id: 'discover' as JonHunterNavTab,
+      id: 'discover',
       label: 'Discover',
       icon: Compass,
     },
     {
-      id: 'career_pages' as JonHunterNavTab,
+      id: 'career_pages',
       label: 'Career Pages',
       icon: Building2,
     },
     {
-      id: 'archive' as JonHunterNavTab,
-      label: '1,000+ Archive',
+      id: 'resume_optimizer',
+      label: 'Resume Optimizer',
+      icon: Sparkles,
+      badge: 'AI',
+    },
+    {
+      id: 'archive',
+      label: 'Archive',
       icon: Archive,
     },
     {
-      id: 'saved' as JonHunterNavTab,
+      id: 'saved',
       label: 'Saved',
       icon: Bookmark,
       count: savedCount,
     },
   ];
 
+  const statusLabel =
+    engineOnline === true ? 'Engine Live' : engineOnline === false ? 'Cached Mode' : 'Connecting';
+
   return (
-    <nav className="sticky top-0 z-30 bg-[#0A0A0A]/95 backdrop-blur-md border-b border-[#262626] text-white">
+    <header className="sticky top-0 z-30 bg-[#0A0A0A]/90 backdrop-blur-xl border-b border-white/[0.08] text-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
-          {/* QuickJob Text Logo */}
-          <div className="flex items-center gap-3">
+        <div className="flex items-center justify-between gap-4 h-16">
+          {/* Left: Brand & Suite Context */}
+          <div className="flex items-center gap-3 shrink-0">
             <button
               type="button"
               onClick={() => onTabChange('discover')}
@@ -77,10 +97,17 @@ export const JonHunterNav: React.FC<JonHunterNavProps> = ({
             >
               <QuickJobLogo size="md" />
             </button>
+
+            <span className="hidden xl:inline-flex items-center px-2.5 py-0.5 rounded-full bg-white/[0.04] border border-white/[0.08] text-[10px] font-semibold uppercase tracking-widest text-zinc-400">
+              Talent Suite
+            </span>
           </div>
 
-          {/* Center: Navigation Tabs */}
-          <div className="hidden md:flex items-center gap-1 p-1 rounded-xl bg-[#141414] border border-[#262626] shadow-inner">
+          {/* Center: Executive Segmented Navigation */}
+          <nav
+            aria-label="Primary Workspace Navigation"
+            className="hidden lg:flex items-center gap-1 p-1 rounded-full bg-[#121216] border border-white/[0.08] shadow-inner"
+          >
             {navItems.map((item) => {
               const Icon = item.icon;
               const isActive = activeTab === item.id;
@@ -91,12 +118,12 @@ export const JonHunterNav: React.FC<JonHunterNavProps> = ({
                   key={item.id}
                   type="button"
                   onClick={() => onTabChange(item.id)}
-                  className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200 flex items-center gap-2 cursor-pointer ${
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-semibold tracking-tight transition-all duration-150 flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
                     isActive
-                      ? 'bg-gradient-to-r from-[#8B5CF6] to-[#7C3AED] text-white font-bold shadow-[0_0_16px_rgba(139,92,246,0.45)]'
+                      ? 'bg-gradient-to-r from-[#8B5CF6] to-[#7C3AED] text-white shadow-[0_0_16px_rgba(139,92,246,0.4)]'
                       : isSavedTab
-                      ? 'text-zinc-300 hover:text-amber-300 hover:bg-white/5'
-                      : 'text-zinc-300 hover:text-white hover:bg-white/5'
+                      ? 'text-zinc-300 hover:text-amber-300 hover:bg-white/[0.05]'
+                      : 'text-zinc-300 hover:text-white hover:bg-white/[0.05]'
                   }`}
                 >
                   <Icon
@@ -105,16 +132,30 @@ export const JonHunterNav: React.FC<JonHunterNavProps> = ({
                         ? 'text-white'
                         : isSavedTab && typeof item.count === 'number' && item.count > 0
                         ? 'text-amber-400 fill-amber-400'
+                        : item.id === 'resume_optimizer'
+                        ? 'text-[#A78BFA]'
                         : 'text-zinc-400'
                     }`}
                   />
                   <span>{item.label}</span>
 
+                  {item.badge && (
+                    <span
+                      className={`text-[9px] font-extrabold uppercase tracking-wider px-1.5 py-0.2 rounded-full ${
+                        isActive
+                          ? 'bg-white/20 text-white'
+                          : 'bg-[#8B5CF6]/20 text-[#A78BFA] border border-[#8B5CF6]/35'
+                      }`}
+                    >
+                      {item.badge}
+                    </span>
+                  )}
+
                   {typeof item.count === 'number' && item.count > 0 && (
                     <span
-                      className={`text-[10px] font-bold px-1.5 py-0.2 rounded-md ${
+                      className={`text-[10px] font-bold px-1.5 py-0.2 rounded-full tabular-nums ${
                         isActive
-                          ? 'bg-black/30 text-white'
+                          ? 'bg-white/20 text-white'
                           : 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
                       }`}
                     >
@@ -124,25 +165,35 @@ export const JonHunterNav: React.FC<JonHunterNavProps> = ({
                 </button>
               );
             })}
-          </div>
+          </nav>
 
-          {/* Right: Auth, Admin Console, and Live Radar */}
-          <div className="hidden sm:flex items-center gap-3">
-            {/* Live Opportunities Count */}
-            <div className="hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#141414] border border-[#262626] text-xs text-zinc-300">
+          {/* Right: Live Engine Telemetry, Admin Console, User Menu */}
+          <div className="hidden sm:flex items-center gap-2.5 shrink-0">
+            <div
+              className={`hidden xl:flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#121216] border text-[11px] font-medium ${
+                engineOnline === false
+                  ? 'border-amber-500/30 text-amber-300'
+                  : 'border-white/[0.08] text-zinc-300'
+              }`}
+            >
               <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#8B5CF6] opacity-75" />
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-[#8B5CF6]" />
+                {engineOnline !== false && (
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#8B5CF6] opacity-75" />
+                )}
+                <span
+                  className={`relative inline-flex rounded-full h-2 w-2 ${
+                    engineOnline === false ? 'bg-amber-400' : 'bg-[#8B5CF6]'
+                  }`}
+                />
               </span>
-              <span className="font-mono text-zinc-300 text-[11px]">9,295+ Verified Openings</span>
+              <span className="font-mono">{statusLabel}</span>
             </div>
 
-            {/* Admin Console Shortcut */}
             {isAdmin && onNavigateAdmin && (
               <button
                 type="button"
                 onClick={onNavigateAdmin}
-                className="px-3 py-1.5 rounded-xl bg-[#8B5CF6]/15 hover:bg-[#8B5CF6]/25 border border-[#8B5CF6]/40 text-[#A78BFA] text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shadow-[0_0_12px_rgba(139,92,246,0.25)] hover:shadow-[0_0_18px_rgba(139,92,246,0.45)]"
+                className="px-3 py-1.5 rounded-full bg-[#8B5CF6]/15 hover:bg-[#8B5CF6]/25 border border-[#8B5CF6]/40 text-[#A78BFA] text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer"
                 title="Open Admin User Approval Console"
               >
                 <Shield className="w-3.5 h-3.5 text-[#8B5CF6]" />
@@ -150,14 +201,13 @@ export const JonHunterNav: React.FC<JonHunterNavProps> = ({
               </button>
             )}
 
-            {/* User Profile / Logout */}
             {isAuthenticated && user ? (
-              <div className="flex items-center gap-2 pl-2 border-l border-[#262626]">
-                <div className="flex items-center gap-1.5 text-xs text-zinc-300">
-                  <div className="w-6 h-6 rounded-full bg-[#8B5CF6]/20 border border-[#8B5CF6]/40 flex items-center justify-center text-[10px] font-bold text-[#A78BFA]">
+              <div className="flex items-center gap-2 pl-2.5 border-l border-white/[0.08]">
+                <div className="flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#121216] border border-white/[0.08] text-xs text-zinc-200">
+                  <div className="w-5 h-5 rounded-full bg-[#8B5CF6]/25 border border-[#8B5CF6]/45 flex items-center justify-center text-[10px] font-bold text-[#A78BFA]">
                     {user.full_name ? user.full_name.charAt(0).toUpperCase() : 'U'}
                   </div>
-                  <span className="hidden xl:inline max-w-[120px] truncate font-medium text-zinc-200">
+                  <span className="hidden md:inline max-w-[110px] truncate font-medium">
                     {user.full_name}
                   </span>
                 </div>
@@ -165,7 +215,7 @@ export const JonHunterNav: React.FC<JonHunterNavProps> = ({
                 <button
                   type="button"
                   onClick={logout}
-                  className="p-1.5 rounded-lg text-zinc-400 hover:text-rose-300 hover:bg-rose-500/10 transition-colors cursor-pointer"
+                  className="p-1.5 rounded-full text-zinc-400 hover:text-rose-300 hover:bg-rose-500/10 transition-colors cursor-pointer"
                   title="Sign Out"
                 >
                   <LogOut className="w-4 h-4" />
@@ -175,20 +225,20 @@ export const JonHunterNav: React.FC<JonHunterNavProps> = ({
               <button
                 type="button"
                 onClick={onNavigateSignIn}
-                className="px-3.5 py-1.5 rounded-xl bg-[#8B5CF6] hover:bg-[#A78BFA] text-white text-xs font-bold transition-all cursor-pointer shadow-[0_0_14px_rgba(139,92,246,0.4)]"
+                className="px-4 py-1.5 rounded-full bg-[#8B5CF6] hover:bg-[#A78BFA] text-white text-xs font-bold transition-all cursor-pointer shadow-[0_0_14px_rgba(139,92,246,0.4)]"
               >
                 Sign In
               </button>
             )}
           </div>
 
-          {/* Mobile Menu Hamburger */}
-          <div className="flex md:hidden items-center gap-2">
+          {/* Mobile Menu Controls */}
+          <div className="flex lg:hidden items-center gap-2">
             {isAdmin && onNavigateAdmin && (
               <button
                 type="button"
                 onClick={onNavigateAdmin}
-                className="p-1.5 rounded-lg bg-[#8B5CF6]/20 text-[#A78BFA] border border-[#8B5CF6]/40 text-xs font-bold"
+                className="sm:hidden px-2.5 py-1 rounded-full bg-[#8B5CF6]/20 text-[#A78BFA] border border-[#8B5CF6]/40 text-xs font-bold"
               >
                 Admin
               </button>
@@ -196,7 +246,7 @@ export const JonHunterNav: React.FC<JonHunterNavProps> = ({
             <button
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-1.5 rounded-lg text-zinc-300 hover:text-white bg-[#141414] border border-[#262626] cursor-pointer"
+              className="p-2 rounded-full text-zinc-300 hover:text-white bg-[#141414] border border-white/[0.1] cursor-pointer"
               aria-label="Toggle navigation tabs"
             >
               {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
@@ -207,7 +257,7 @@ export const JonHunterNav: React.FC<JonHunterNavProps> = ({
 
       {/* Mobile Drawer Menu */}
       {mobileMenuOpen && (
-        <div className="md:hidden bg-[#141414] border-b border-[#262626] px-4 pt-2 pb-3 space-y-1">
+        <div className="lg:hidden bg-[#101014] border-b border-white/[0.08] px-4 pt-2 pb-4 space-y-1.5">
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;
@@ -231,19 +281,24 @@ export const JonHunterNav: React.FC<JonHunterNavProps> = ({
                   <Icon
                     className={`w-4 h-4 ${
                       isActive
-                        ? 'text-inherit'
+                        ? 'text-white'
                         : isSavedTab
                         ? 'text-amber-400'
                         : 'text-[#8B5CF6]'
                     }`}
                   />
                   <span>{item.label}</span>
+                  {item.badge && (
+                    <span className="text-[9px] font-extrabold uppercase px-1.5 py-0.2 rounded-full bg-white/15">
+                      {item.badge}
+                    </span>
+                  )}
                 </div>
                 {typeof item.count === 'number' && item.count > 0 && (
                   <span
-                    className={`text-[10px] px-2 py-0.5 rounded-md font-bold ${
+                    className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
                       isActive
-                        ? 'bg-black/20 text-inherit'
+                        ? 'bg-black/25 text-white'
                         : 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
                     }`}
                   >
@@ -255,12 +310,12 @@ export const JonHunterNav: React.FC<JonHunterNavProps> = ({
           })}
 
           {isAuthenticated && user && (
-            <div className="pt-2 border-t border-[#262626] flex items-center justify-between px-2 text-xs">
+            <div className="pt-2.5 border-t border-[#262626] flex items-center justify-between px-2 text-xs">
               <span className="text-zinc-400 truncate">{user.email}</span>
               <button
                 type="button"
                 onClick={logout}
-                className="text-rose-400 font-semibold"
+                className="text-rose-400 font-semibold cursor-pointer"
               >
                 Sign Out
               </button>
@@ -268,7 +323,7 @@ export const JonHunterNav: React.FC<JonHunterNavProps> = ({
           )}
         </div>
       )}
-    </nav>
+    </header>
   );
 };
 

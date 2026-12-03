@@ -16,6 +16,7 @@ export interface ResumeAtsBannerProps {
   isParsing: boolean;
   onFileUpload: (file: File) => void;
   onClearResume: () => void;
+  onOpenOptimizer?: () => void;
 }
 
 export const ResumeAtsBanner: React.FC<ResumeAtsBannerProps> = ({
@@ -24,6 +25,7 @@ export const ResumeAtsBanner: React.FC<ResumeAtsBannerProps> = ({
   isParsing,
   onFileUpload,
   onClearResume,
+  onOpenOptimizer,
 }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -111,8 +113,8 @@ export const ResumeAtsBanner: React.FC<ResumeAtsBannerProps> = ({
           </div>
         </div>
 
-        {/* Right: Upload Button or Active File Badge */}
-        <div className="shrink-0 flex items-center gap-3">
+        {/* Right: Upload Button / Active File Badge & AI Optimizer CTA */}
+        <div className="shrink-0 flex flex-wrap items-center gap-2.5">
           {resumeProfile ? (
             <div className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#0A0A0A] border border-[#262626] text-xs text-zinc-300">
               <CheckCircle2 className="w-4 h-4 text-[#8B5CF6] shrink-0" />
@@ -146,6 +148,17 @@ export const ResumeAtsBanner: React.FC<ResumeAtsBannerProps> = ({
                   <span className="font-bold text-white">Upload Resume (PDF / DOCX)</span>
                 </>
               )}
+            </button>
+          )}
+          {onOpenOptimizer && (
+            <button
+              type="button"
+              onClick={onOpenOptimizer}
+              className="px-4 py-2.5 rounded-xl bg-[#18181D] hover:bg-[#22222A] text-[#C4B5FD] hover:text-white border border-[#8B5CF6]/35 hover:border-[#8B5CF6]/65 text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 shadow-sm"
+              title="Open Gemini AI Resume Optimizer Studio"
+            >
+              <Sparkles className="w-3.5 h-3.5 text-[#A78BFA]" />
+              <span>Optimize with AI</span>
             </button>
           )}
         </div>

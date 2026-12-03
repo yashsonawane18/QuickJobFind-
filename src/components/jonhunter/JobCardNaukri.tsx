@@ -28,6 +28,7 @@ export interface JobCardNaukriProps {
   onToggleStar?: (job: DiscoveredJobItem) => void;
   onViewDetails?: (job: DiscoveredJobItem) => void;
   onApplyNow?: (job: DiscoveredJobItem) => void;
+  onOptimizeForJob?: (job: DiscoveredJobItem) => void;
   onToggleStatus?: (job: DiscoveredJobItem) => void;
   onSaveRemark?: (job: DiscoveredJobItem, remark: string) => void;
 }
@@ -39,6 +40,7 @@ export const JobCardNaukri: React.FC<JobCardNaukriProps> = ({
   onToggleStar,
   onViewDetails,
   onApplyNow,
+  onOptimizeForJob,
 }) => {
   const [showConnections, setShowConnections] = useState<boolean>(false);
 
@@ -120,11 +122,11 @@ export const JobCardNaukri: React.FC<JobCardNaukriProps> = ({
           <div className="min-w-0 flex-1">
             <h3
               onClick={() => onViewDetails?.(job)}
-              className="text-base sm:text-lg font-bold text-white hover:text-[#00C896] transition-colors cursor-pointer line-clamp-1 flex items-center gap-1.5"
+              className="text-base sm:text-lg font-bold text-white hover:text-[#A78BFA] transition-colors cursor-pointer line-clamp-1 flex items-center gap-1.5"
               title={job?.job_title}
             >
               <span>{job?.job_title}</span>
-              <ArrowUpRight className="w-4 h-4 opacity-70 group-hover:opacity-100 text-[#00C896] shrink-0" />
+              <ArrowUpRight className="w-4 h-4 opacity-70 group-hover:opacity-100 text-[#8B5CF6] shrink-0" />
             </h3>
 
             <div className="flex items-center gap-2.5 mt-1 flex-wrap">
@@ -134,7 +136,7 @@ export const JobCardNaukri: React.FC<JobCardNaukriProps> = ({
               <span
                 className={`inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold border ${
                   isCareerPage
-                    ? 'bg-[#00C896]/15 text-[#00C896] border-[#00C896]/30'
+                    ? 'bg-[#8B5CF6]/15 text-[#A78BFA] border-[#8B5CF6]/30'
                     : 'bg-sky-500/15 text-sky-400 border-sky-500/30'
                 }`}
               >
@@ -154,7 +156,7 @@ export const JobCardNaukri: React.FC<JobCardNaukriProps> = ({
             <div
               className={`hidden sm:flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-bold border ${
                 atsScore >= 80
-                  ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/35'
+                  ? 'bg-[#8B5CF6]/15 text-[#A78BFA] border-[#8B5CF6]/35'
                   : atsScore >= 65
                   ? 'bg-amber-500/15 text-amber-400 border-amber-500/35'
                   : `${theme.innerBoxClass} border ${theme.innerBoxBorderClass} text-zinc-300`
@@ -190,19 +192,19 @@ export const JobCardNaukri: React.FC<JobCardNaukriProps> = ({
       <div className={`grid grid-cols-1 sm:grid-cols-3 gap-2 mt-4 pt-3 border-t ${theme.cardBorderClass} text-xs`}>
         {/* Experience */}
         <div className={`flex items-center gap-2 ${theme.innerBoxClass} border ${theme.innerBoxBorderClass} rounded-xl px-3 py-2 text-zinc-200`}>
-          <Briefcase className="w-4 h-4 text-[#00C896] shrink-0" />
+          <Briefcase className="w-4 h-4 text-[#8B5CF6] shrink-0" />
           <span className="font-medium truncate">{displayExperience}</span>
         </div>
 
         {/* Salary */}
-        <div className="flex items-center gap-2 bg-[#00C896]/10 border border-[#00C896]/25 rounded-xl px-3 py-2 text-[#00C896]">
+        <div className="flex items-center gap-2 bg-[#8B5CF6]/10 border border-[#8B5CF6]/25 rounded-xl px-3 py-2 text-[#A78BFA]">
           <IndianRupee className="w-4 h-4 shrink-0" />
           <span className="font-bold truncate">{displaySalary}</span>
         </div>
 
         {/* Location */}
         <div className={`flex items-center gap-2 ${theme.innerBoxClass} border ${theme.innerBoxBorderClass} rounded-xl px-3 py-2 text-zinc-200`}>
-          <MapPin className="w-4 h-4 text-[#00C896] shrink-0" />
+          <MapPin className="w-4 h-4 text-[#8B5CF6] shrink-0" />
           <span className="font-medium truncate" title={job?.location || 'Pan-India'}>
             {job?.location || 'Pan-India'}
           </span>
@@ -226,11 +228,11 @@ export const JobCardNaukri: React.FC<JobCardNaukriProps> = ({
                 key={idx}
                 className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs border ${
                   isMatched
-                    ? 'bg-[#00C896]/15 text-[#00C896] border-[#00C896]/30 font-semibold'
+                    ? 'bg-[#8B5CF6]/15 text-[#A78BFA] border-[#8B5CF6]/30 font-semibold'
                     : `${theme.innerBoxClass} text-zinc-300 border ${theme.innerBoxBorderClass} font-medium`
                 }`}
               >
-                {isMatched && <CheckCircle2 className="w-3.5 h-3.5 text-[#00C896] shrink-0" />}
+                {isMatched && <CheckCircle2 className="w-3.5 h-3.5 text-[#A78BFA] shrink-0" />}
                 <span>{skill}</span>
               </span>
             );
@@ -249,7 +251,7 @@ export const JobCardNaukri: React.FC<JobCardNaukriProps> = ({
           <button
             type="button"
             onClick={() => setShowConnections(!showConnections)}
-            className="flex items-center gap-1.5 text-xs font-semibold text-[#00C896] hover:underline cursor-pointer"
+            className="flex items-center gap-1.5 text-xs font-semibold text-[#A78BFA] hover:underline cursor-pointer"
           >
             <Sparkles className="w-3.5 h-3.5" />
             <span>
@@ -280,7 +282,7 @@ export const JobCardNaukri: React.FC<JobCardNaukriProps> = ({
                         className={`px-2 py-1 rounded-lg ${theme.innerBoxClass} text-zinc-200 border ${theme.innerBoxBorderClass} flex items-center gap-1 text-[11px]`}
                         title={`Email: ${c.email}`}
                       >
-                        <Mail className="w-3 h-3 text-[#00C896]" />
+                        <Mail className="w-3 h-3 text-[#8B5CF6]" />
                         <span>Email</span>
                       </a>
                     )}
@@ -307,7 +309,7 @@ export const JobCardNaukri: React.FC<JobCardNaukriProps> = ({
       {/* Footer Row: Posted Freshness & Clear Action Buttons */}
       <div className={`flex items-center justify-between gap-3 mt-4 pt-3.5 border-t ${theme.cardBorderClass} flex-wrap sm:flex-nowrap`}>
         <div className="flex items-center gap-1.5 text-xs text-zinc-400 font-medium">
-          <Clock className="w-3.5 h-3.5 text-[#00C896]" />
+          <Clock className="w-3.5 h-3.5 text-[#8B5CF6]" />
           <span>{displayFreshness}</span>
         </div>
 
@@ -315,6 +317,21 @@ export const JobCardNaukri: React.FC<JobCardNaukriProps> = ({
         <div className="flex items-center gap-2 w-full sm:w-auto justify-end flex-wrap sm:flex-nowrap">
           {/* Copy AutoScript */}
           <CopyAutoScriptButton job={job} variant="card" />
+
+          {onOptimizeForJob && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onOptimizeForJob(job);
+              }}
+              title="Tailor your resume specifically for this role with Gemini AI"
+              className="px-3.5 py-2.5 rounded-xl bg-[#8B5CF6]/12 hover:bg-[#8B5CF6]/22 text-[#C4B5FD] hover:text-white border border-[#8B5CF6]/35 hover:border-[#8B5CF6]/65 text-xs font-bold transition-all duration-200 cursor-pointer flex items-center gap-1.5"
+            >
+              <Sparkles className="w-3.5 h-3.5 text-[#A78BFA]" />
+              <span>Tailor Resume</span>
+            </button>
+          )}
 
           {/* View Details - Visible Secondary Button */}
           <button
@@ -325,18 +342,17 @@ export const JobCardNaukri: React.FC<JobCardNaukriProps> = ({
             View Spec
           </button>
 
-          {/* Apply Now - Solid High-Visibility Green Button */}
+          {/* Apply Now - Solid High-Visibility Primary Button */}
           <button
             type="button"
             onClick={(e) => {
               e.stopPropagation();
               onApplyNow?.(job);
             }}
-            style={{ backgroundColor: '#00C896', color: '#05130D' }}
-            className="btn-quickjob-primary flex-1 sm:flex-initial px-5 py-2.5 rounded-xl text-[#05130D] text-xs font-extrabold transition-all duration-200 cursor-pointer flex items-center justify-center gap-1.5 shadow-md shadow-[#00C896]/30 active:scale-[0.98]"
+            className="btn-quickjob-primary flex-1 sm:flex-initial px-5 py-2.5 rounded-xl text-white text-xs font-extrabold transition-all duration-200 cursor-pointer flex items-center justify-center gap-1.5 active:scale-[0.98]"
           >
-            <span className="font-extrabold text-[#05130D]">Apply Now</span>
-            <ExternalLink className="w-3.5 h-3.5 text-[#05130D] stroke-[2.5]" />
+            <span className="font-extrabold text-white">Apply Now</span>
+            <ExternalLink className="w-3.5 h-3.5 text-white stroke-[2.5]" />
           </button>
         </div>
       </div>

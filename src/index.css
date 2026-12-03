@@ -3831,16 +3831,16 @@ html {
 
 /* virtual-fs:file:///styles/auth.css */
 :root {
-  --jobright-teal: #00d4aa;
-  --jobright-teal-light: #26e4c7;
-  --jobright-teal-dark: #00b894;
-  --jobright-mint: #7fffd4;
+  --jobright-teal: #8B5CF6;
+  --jobright-teal-light: #A78BFA;
+  --jobright-teal-dark: #7C3AED;
+  --jobright-mint: #C4B5FD;
   --jobright-gradient:
     linear-gradient(
       135deg,
-      #00d4aa 0%,
-      #26e4c7 50%,
-      #7fffd4 100%);
+      #8B5CF6 0%,
+      #7C3AED 50%,
+      #A78BFA 100%);
   --jobright-text-dark: #1a1a1a;
   --jobright-text-light: #666666;
   --jobright-black: #000000;
@@ -3864,7 +3864,7 @@ html {
   background-color: var(--jobright-teal) !important;
   border-color: var(--jobright-teal) !important;
   color: #fff !important;
-  box-shadow: 0 0 0 2px rgba(0, 212, 170, .28) !important;
+  box-shadow: 0 0 0 2px rgba(139, 92, 246, .28) !important;
 }
 .brand-checkbox[data-state=checked]:hover,
 [data-slot="checkbox"][data-state=checked]:hover {

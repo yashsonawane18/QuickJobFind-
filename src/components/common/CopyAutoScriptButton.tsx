@@ -86,8 +86,8 @@ export const CopyAutoScriptButton: React.FC<CopyAutoScriptButtonProps> = ({
       >
         {copied ? (
           <>
-            <Check className="w-4 h-4 text-emerald-400" />
-            <span className="text-emerald-300">AutoScript Copied!</span>
+            <Check className="w-4 h-4 text-[#A78BFA]" />
+            <span className="text-purple-200">AutoScript Copied!</span>
           </>
         ) : (
           <>
@@ -109,8 +109,8 @@ export const CopyAutoScriptButton: React.FC<CopyAutoScriptButtonProps> = ({
     >
       {copied ? (
         <>
-          <Check className="w-3.5 h-3.5 text-emerald-400" />
-          <span className="text-emerald-300 text-[11px]">Copied</span>
+          <Check className="w-3.5 h-3.5 text-[#A78BFA]" />
+          <span className="text-purple-200 text-[11px]">Copied</span>
         </>
       ) : (
         <>

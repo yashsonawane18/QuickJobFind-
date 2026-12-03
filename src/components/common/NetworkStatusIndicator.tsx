@@ -43,8 +43,8 @@ export const NetworkStatusIndicator: React.FC = () => {
           <span>You are offline. Working with cached job requisitions.</span>
         </div>
       ) : showReconnected ? (
-        <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-emerald-950/95 border border-emerald-500/40 text-emerald-300 shadow-2xl backdrop-blur-md text-xs font-semibold">
-          <Wifi className="w-4 h-4 text-emerald-400 shrink-0" />
+        <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-[#141414]/95 border border-[#8B5CF6]/45 text-purple-200 shadow-2xl backdrop-blur-md text-xs font-semibold">
+          <Wifi className="w-4 h-4 text-[#A78BFA] shrink-0" />
           <span>Internet connection restored. Live sync active.</span>
         </div>
       ) : null}

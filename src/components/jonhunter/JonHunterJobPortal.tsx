@@ -11,6 +11,9 @@ import {
   WifiOff,
   Sparkles,
   Loader2,
+  SlidersHorizontal,
+  ShieldCheck,
+  X,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import {
@@ -39,6 +42,8 @@ import { ResumeAtsBanner } from './ResumeAtsBanner';
 import { SavedJobsView } from './SavedJobsView';
 import { DiscoveredArchiveView } from './DiscoveredArchiveView';
 import { CareerPagesView } from './CareerPagesView';
+import { FiltersSidebar } from './FiltersSidebar';
+import { ResumeOptimizerView, ResumeOptimizerPrefillTarget } from './ResumeOptimizerView';
 import { DiagnosticsModal } from '../common/DiagnosticsModal';
 import { safeStorage } from '../../lib/storage/safeStorage';
 import { searchDirectCorporateAtsJobs } from '../../lib/directAtsClient';
@@ -164,9 +169,11 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
     };
   }, [searching, isAppending, isFiltering]);
 
-  // Modals state
+  // Modals & Studio state
   const [selectedJobForDetail, setSelectedJobForDetail] = useState<JobDetailData | null>(null);
   const [selectedJobForApplication, setSelectedJobForApplication] = useState<DiscoveredJobItem | null>(null);
+  const [showMobileFilters, setShowMobileFilters] = useState<boolean>(false);
+  const [optimizerPrefill, setOptimizerPrefill] = useState<ResumeOptimizerPrefillTarget | null>(null);
 
   // User candidate identity
   const candidateEmail = user?.email || 'candidate@quickjob.internal';
@@ -750,6 +757,34 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
     handleOpenApplicationModal(job);
   };
 
+  // Send selected role to Gemini AI Resume Optimizer Studio
+  const handleOptimizeForJob = (job: DiscoveredJobItem | JobDetailData) => {
+    if (!job) return;
+    const title = ('job_title' in job ? job.job_title : (job as JobDetailData).title) || 'Target Role';
+    const company = job.company || '';
+    const rawDesc = ('job_description' in job ? job.job_description : (job as JobDetailData).description) || '';
+    const skills = ('key_skills' in job ? job.key_skills : (job as JobDetailData).skills) || [];
+    const location = job.location || '';
+    const experience = ('experience_required' in job ? job.experience_required : (job as JobDetailData).experience) || '';
+
+    const structuredSections: string[] = [
+      `Role: ${title}${company ? ` at ${company}` : ''}`,
+      location ? `Location: ${location}` : '',
+      experience ? `Experience: ${experience}` : '',
+      Array.isArray(skills) && skills.length > 0 ? `Required Skills: ${skills.join(', ')}` : '',
+      rawDesc.trim() ? `\nRole Description:\n${rawDesc.trim()}` : '',
+    ].filter(Boolean);
+
+    setOptimizerPrefill({
+      jobTitle: title,
+      company,
+      jobDescription: structuredSections.join('\n'),
+      jobId: job.id,
+    });
+    setActiveNavTab('resume_optimizer');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   // Reset all filters
   const handleResetFilters = () => {
     setSearchError(null);
@@ -985,7 +1020,7 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
 
   return (
     <div
-      className={`min-h-screen text-white font-sans antialiased selection:bg-[#00C896]/20 selection:text-[#00C896] relative ${theme.wrapperClass}`}
+      className={`min-h-screen text-white font-sans antialiased selection:bg-[#8B5CF6]/25 selection:text-[#A78BFA] relative ${theme.wrapperClass}`}
       style={theme.wrapperStyle}
     >
       {/* Ambient background glow if applicable */}
@@ -993,7 +1028,7 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
         <div
           className="pointer-events-none fixed inset-0 z-0 opacity-40 mix-blend-screen"
           style={{
-            background: 'radial-gradient(ellipse 80% 50% at 50% -20%, rgba(18, 128, 92, 0.25), transparent 70%)',
+            background: 'radial-gradient(ellipse 80% 50% at 50% -20%, rgba(139, 92, 246, 0.22), transparent 70%)',
           }}
         />
       )}
@@ -1025,6 +1060,10 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
             locationsList={availableLocations}
             onExecuteSearch={handleManualSearch}
             isSearching={searching && !isAppending}
+            onOpenResumeOptimizer={() => {
+              setActiveNavTab('resume_optimizer');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
           />
 
           {/* Recommendations ("Jobs we think you'll love") - Controlled by discoveryFilters.json */}
@@ -1051,14 +1090,109 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
             </div>
           )}
 
-          {/* Main Discovery Results Feed */}
-          <div id="search-results-section" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 pb-16">
-            <div
-              className={`space-y-5 relative transition-all duration-200 ${
-                isSearchProcessing ? 'cursor-wait select-none' : ''
-              }`}
-              style={isSearchProcessing ? { cursor: 'wait' } : undefined}
-            >
+          {/* Main Discovery Results Workspace (2-Column Executive Outlet) */}
+          <div id="search-results-section" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-16">
+            {/* Mobile Filter Toggle */}
+            <div className="lg:hidden mb-4 flex items-center justify-between gap-3">
+              <button
+                type="button"
+                onClick={() => setShowMobileFilters((prev) => !prev)}
+                className="px-4 py-2.5 rounded-xl bg-[#141418] border border-white/[0.1] text-xs font-bold text-white flex items-center gap-2 cursor-pointer"
+              >
+                <SlidersHorizontal className="w-3.5 h-3.5 text-[#A78BFA]" />
+                <span>{showMobileFilters ? 'Hide Filters' : 'Filters & Skills'}</span>
+                {activeFilterCount > 0 && (
+                  <span className="px-1.5 py-0.5 rounded bg-[#8B5CF6] text-white text-[10px]">
+                    {activeFilterCount}
+                  </span>
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveNavTab('resume_optimizer');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className="px-4 py-2.5 rounded-xl bg-[#8B5CF6]/15 border border-[#8B5CF6]/35 text-xs font-bold text-[#C4B5FD] flex items-center gap-1.5 cursor-pointer"
+              >
+                <Sparkles className="w-3.5 h-3.5 text-[#A78BFA]" />
+                <span>AI Resume Optimizer</span>
+              </button>
+            </div>
+
+            {showMobileFilters && (
+              <div className="lg:hidden mb-5">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-xs font-bold uppercase tracking-wider text-zinc-400">Refine Search</span>
+                  <button
+                    type="button"
+                    onClick={() => setShowMobileFilters(false)}
+                    className="p-1.5 rounded-lg bg-[#141418] text-zinc-400 hover:text-white cursor-pointer"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+                <FiltersSidebar
+                  selectedChannel={selectedChannel}
+                  onChannelChange={handleChannelChange}
+                  selectedSeniority={selectedSeniority}
+                  onSeniorityChange={handleSenioritySelect}
+                  selectedWorkMode={selectedWorkMode}
+                  onWorkModeChange={handleWorkModeChange}
+                  minAtsScoreFilter={minAtsScoreFilter}
+                  onMinAtsScoreChange={handleMinAtsScoreChange}
+                  selectedSkills={selectedSkills}
+                  suggestedSkills={suggestedSkills}
+                  onToggleSkill={handleToggleSkill}
+                  onResetFilters={handleResetFilters}
+                  totalFilteredCount={displayedJobsList.length}
+                  totalDiscoveredCount={allDiscoveredJobs.length > 0 ? allDiscoveredJobs.length : 1500}
+                  savedCount={savedJobIds.length}
+                  appliedCount={appliedCount}
+                  showOnlySaved={showOnlySaved}
+                  hasResume={!!resumeProfile}
+                  onToggleShowSaved={() => setShowOnlySaved((prev) => !prev)}
+                  onShowAllJobs={() => setActiveNavTab('archive')}
+                  onNavigateTracker={onNavigateTracker}
+                />
+              </div>
+            )}
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-7 items-start">
+              {/* Desktop Sticky Filters Rail */}
+              <div className="hidden lg:block lg:col-span-4 xl:col-span-3 lg:sticky lg:top-20">
+                <FiltersSidebar
+                  selectedChannel={selectedChannel}
+                  onChannelChange={handleChannelChange}
+                  selectedSeniority={selectedSeniority}
+                  onSeniorityChange={handleSenioritySelect}
+                  selectedWorkMode={selectedWorkMode}
+                  onWorkModeChange={handleWorkModeChange}
+                  minAtsScoreFilter={minAtsScoreFilter}
+                  onMinAtsScoreChange={handleMinAtsScoreChange}
+                  selectedSkills={selectedSkills}
+                  suggestedSkills={suggestedSkills}
+                  onToggleSkill={handleToggleSkill}
+                  onResetFilters={handleResetFilters}
+                  totalFilteredCount={displayedJobsList.length}
+                  totalDiscoveredCount={allDiscoveredJobs.length > 0 ? allDiscoveredJobs.length : 1500}
+                  savedCount={savedJobIds.length}
+                  appliedCount={appliedCount}
+                  showOnlySaved={showOnlySaved}
+                  hasResume={!!resumeProfile}
+                  onToggleShowSaved={() => setShowOnlySaved((prev) => !prev)}
+                  onShowAllJobs={() => setActiveNavTab('archive')}
+                  onNavigateTracker={onNavigateTracker}
+                />
+              </div>
+
+              {/* Right Main Results Column */}
+              <div
+                className={`lg:col-span-8 xl:col-span-9 space-y-5 relative transition-all duration-200 ${
+                  isSearchProcessing ? 'cursor-wait select-none' : ''
+                }`}
+                style={isSearchProcessing ? { cursor: 'wait' } : undefined}
+              >
                 {/* Resume ATS Scanner Banner */}
                 <ResumeAtsBanner
                   resumeProfile={resumeProfile}
@@ -1066,6 +1200,10 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
                   isParsing={parsingResume}
                   onFileUpload={handleFileUpload}
                   onClearResume={handleClearResume}
+                  onOpenOptimizer={() => {
+                    setActiveNavTab('resume_optimizer');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
                 />
 
                 {/* Results Header Toolbar (High Contrast, Clean Layout) */}
@@ -1082,12 +1220,12 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
                           : 'Job Search Results'}
                       </h2>
                       {isSearchProcessing && !isAppending ? (
-                        <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#00C896]/15 text-[#00C896] border border-[#00C896]/30 flex items-center gap-1.5 animate-pulse">
-                          <Loader2 className="w-3 h-3 animate-spin text-[#00C896]" />
+                        <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#8B5CF6]/15 text-[#A78BFA] border border-[#8B5CF6]/30 flex items-center gap-1.5 animate-pulse">
+                          <Loader2 className="w-3 h-3 animate-spin text-[#A78BFA]" />
                           <span>Scanning Engine</span>
                         </span>
                       ) : activeFilterCount > 0 ? (
-                        <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#00C896]/15 text-[#00C896] border border-[#00C896]/30">
+                        <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#8B5CF6]/15 text-[#A78BFA] border border-[#8B5CF6]/30">
                           {activeFilterCount} active filters
                         </span>
                       ) : null}
@@ -1110,7 +1248,7 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
                         }}
                         className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                           !showOnlySaved && selectedChannel === 'all'
-                            ? 'bg-[#00C896] text-[#0A0A0A] font-bold shadow-sm'
+                            ? 'bg-[#8B5CF6] text-white font-bold shadow-sm'
                             : 'text-zinc-300 hover:text-white'
                         }`}
                       >
@@ -1124,7 +1262,7 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
                         }}
                         className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                           !showOnlySaved && selectedChannel === 'career_page'
-                            ? 'bg-[#00C896] text-[#0A0A0A] font-bold shadow-sm'
+                            ? 'bg-[#8B5CF6] text-white font-bold shadow-sm'
                             : 'text-zinc-300 hover:text-white'
                         }`}
                       >
@@ -1138,7 +1276,7 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
                         }}
                         className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                           !showOnlySaved && selectedChannel === 'linkedin'
-                            ? 'bg-[#00C896] text-[#0A0A0A] font-bold shadow-sm'
+                            ? 'bg-[#8B5CF6] text-white font-bold shadow-sm'
                             : 'text-zinc-300 hover:text-white'
                         }`}
                       >
@@ -1162,7 +1300,7 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
                     <button
                       type="button"
                       onClick={() => setActiveNavTab('archive')}
-                      className="px-3.5 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5 border bg-[#00C896]/15 hover:bg-[#00C896]/25 text-[#00C896] border-[#00C896]/35 shadow-sm"
+                      className="px-3.5 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5 border bg-[#8B5CF6]/15 hover:bg-[#8B5CF6]/25 text-[#A78BFA] border-[#8B5CF6]/35 shadow-sm"
                       title="Explore complete 1000+ discovered repository ordered latest to oldest"
                     >
                       <Archive className="w-3.5 h-3.5" />
@@ -1176,7 +1314,7 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
                       title="Reset seen exclusion cache"
                       className="px-3 py-1.5 rounded-xl text-xs font-semibold text-zinc-200 hover:text-white bg-[#0E1520] hover:bg-[#141E2E] border border-[#1B2636] hover:border-[#2A3B52] transition-colors flex items-center gap-1.5 cursor-pointer"
                     >
-                      <RotateCcw className="w-3.5 h-3.5 text-[#00C896]" />
+                      <RotateCcw className="w-3.5 h-3.5 text-[#A78BFA]" />
                       <span className="hidden sm:inline">Reset</span>
                     </button>
 
@@ -1233,13 +1371,13 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
                     {/* Prominent Animated Search In Progress Card in Middle Section */}
                     <div className={`${theme.cardClass} rounded-2xl ${theme.cardBorderClass} p-8 sm:p-10 shadow-xl border relative overflow-hidden text-center cursor-wait`}>
                       {/* Top Animated Gradient Shimmer Bar */}
-                      <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-[#00C896] to-transparent animate-pulse" />
+                      <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-[#8B5CF6] to-transparent animate-pulse" />
 
                       {/* Concentric Pulsing Radar / Spinner */}
                       <div className="relative w-20 h-20 mx-auto mb-5 flex items-center justify-center">
-                        <div className="absolute inset-0 rounded-full bg-[#00C896]/15 animate-ping" />
-                        <div className="absolute inset-1 rounded-full border-2 border-[#00C896]/30 border-t-[#00C896] animate-spin" />
-                        <div className="w-12 h-12 rounded-2xl bg-[#00C896]/15 border border-[#00C896]/40 flex items-center justify-center text-[#00C896] shadow-[0_0_20px_rgba(0,200,150,0.3)]">
+                        <div className="absolute inset-0 rounded-full bg-[#8B5CF6]/15 animate-ping" />
+                        <div className="absolute inset-1 rounded-full border-2 border-[#8B5CF6]/30 border-t-[#8B5CF6] animate-spin" />
+                        <div className="w-12 h-12 rounded-2xl bg-[#8B5CF6]/15 border border-[#8B5CF6]/40 flex items-center justify-center text-[#A78BFA] shadow-[0_0_20px_rgba(139,92,246,0.3)]">
                           <Search className="w-6 h-6 animate-pulse" />
                         </div>
                       </div>
@@ -1259,15 +1397,15 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
                       {/* Live scanning pill badges */}
                       <div className="flex items-center justify-center gap-2 mt-5 flex-wrap">
                         <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-[#0E1520] text-zinc-200 border border-[#1B2636]">
-                          <span className="w-2 h-2 rounded-full bg-[#00C896] animate-pulse" />
+                          <span className="w-2 h-2 rounded-full bg-[#8B5CF6] animate-pulse" />
                           <span>Direct ATS Feeds</span>
                         </span>
                         <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-[#0E1520] text-zinc-200 border border-[#1B2636]">
-                          <span className="w-2 h-2 rounded-full bg-[#00C896] animate-pulse" />
+                          <span className="w-2 h-2 rounded-full bg-[#8B5CF6] animate-pulse" />
                           <span>Strict Keyword Match</span>
                         </span>
                         <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-[#0E1520] text-zinc-200 border border-[#1B2636]">
-                          <span className="w-2 h-2 rounded-full bg-[#00C896] animate-pulse" />
+                          <span className="w-2 h-2 rounded-full bg-[#8B5CF6] animate-pulse" />
                           <span>Pan-India Executive Band</span>
                         </span>
                       </div>
@@ -1304,10 +1442,10 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
                     {isSearchProcessing && (
                       <div className="absolute inset-0 z-30 bg-[#10131A]/75 backdrop-blur-[2px] rounded-2xl flex flex-col items-center justify-center p-6 min-h-[350px] transition-all duration-200 cursor-wait">
                         <div className="relative w-20 h-20 mb-4 flex items-center justify-center pointer-events-none">
-                          <div className="absolute inset-0 rounded-full bg-[#00C896]/20 animate-ping" />
-                          <div className="absolute inset-1 rounded-full border-2 border-[#00C896]/30 border-t-[#00C896] animate-spin" />
-                          <div className="w-12 h-12 rounded-2xl bg-[#00C896]/15 border border-[#00C896]/40 flex items-center justify-center text-[#00C896] shadow-[0_0_25px_rgba(0,200,150,0.35)]">
-                            <Loader2 className="w-6 h-6 animate-spin text-[#00C896]" />
+                          <div className="absolute inset-0 rounded-full bg-[#8B5CF6]/20 animate-ping" />
+                          <div className="absolute inset-1 rounded-full border-2 border-[#8B5CF6]/30 border-t-[#8B5CF6] animate-spin" />
+                          <div className="w-12 h-12 rounded-2xl bg-[#8B5CF6]/15 border border-[#8B5CF6]/40 flex items-center justify-center text-[#A78BFA] shadow-[0_0_25px_rgba(139,92,246,0.35)]">
+                            <Loader2 className="w-6 h-6 animate-spin text-[#A78BFA]" />
                           </div>
                         </div>
 
@@ -1334,6 +1472,7 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
                           onToggleStar={handleToggleStar}
                           onViewDetails={handleViewDetail}
                           onApplyNow={() => handleApplyNow(job)}
+                          onOptimizeForJob={handleOptimizeForJob}
                           onToggleStatus={handleToggleStatus}
                           onSaveRemark={(j, r) => handleSaveRemark(j, r)}
                         />
@@ -1342,8 +1481,8 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
 
                     {/* Appending Indicator Banner */}
                     {isAppending && (
-                      <div className={`${theme.cardClass} rounded-2xl border border-[#00C896]/30 p-4 flex items-center justify-center gap-3 text-xs text-[#00C896] font-semibold shadow-md animate-pulse`}>
-                        <Loader2 className="w-4 h-4 animate-spin text-[#00C896]" />
+                      <div className={`${theme.cardClass} rounded-2xl border border-[#8B5CF6]/30 p-4 flex items-center justify-center gap-3 text-xs text-[#A78BFA] font-semibold shadow-md animate-pulse`}>
+                        <Loader2 className="w-4 h-4 animate-spin text-[#A78BFA]" />
                         <span>Querying live engine for next 10 verified requisitions...</span>
                       </div>
                     )}
@@ -1359,7 +1498,7 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
                           type="button"
                           disabled={isAppending}
                           onClick={handleLoadMore}
-                          className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-[#00C896] hover:bg-[#00E5AA] text-[#0A0A0A] text-xs font-bold transition-colors cursor-pointer flex items-center justify-center gap-2 shadow-sm disabled:opacity-75"
+                          className="btn-quickjob-primary w-full sm:w-auto px-6 py-2.5 rounded-xl bg-[#8B5CF6] hover:bg-[#A78BFA] text-white text-xs font-bold transition-colors cursor-pointer flex items-center justify-center gap-2 shadow-sm disabled:opacity-75"
                         >
                           {isAppending ? (
                             <>
@@ -1396,7 +1535,7 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
 
                         {searchError.query && (
                           <p className="text-sm font-semibold text-zinc-200 mt-1">
-                            Search could not be completed for role: <span className="text-[#00C896] underline font-bold">"{searchError.query}"</span>
+                            Search could not be completed for role: <span className="text-[#A78BFA] underline font-bold">"{searchError.query}"</span>
                             {searchError.location && <span> in {searchError.location}</span>}
                           </p>
                         )}
@@ -1413,7 +1552,7 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
                           <button
                             type="button"
                             onClick={() => handleManualSearch(searchError.query)}
-                            className="px-5 py-2.5 rounded-xl bg-[#00C896] hover:bg-[#00E5AA] text-[#0A0A0A] text-xs font-bold transition-colors cursor-pointer flex items-center gap-2 shadow-sm"
+                            className="btn-quickjob-primary px-5 py-2.5 rounded-xl bg-[#8B5CF6] hover:bg-[#A78BFA] text-white text-xs font-bold transition-colors cursor-pointer flex items-center gap-2 shadow-sm"
                           >
                             <RefreshCw className="w-3.5 h-3.5" />
                             <span>Retry Search Now</span>
@@ -1424,7 +1563,7 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
                             onClick={() => setIsDiagnosticsOpen(true)}
                             className="px-4 py-2.5 rounded-xl bg-[#0E1520] hover:bg-[#141E2E] text-white border border-[#1B2636] text-xs font-semibold transition-colors cursor-pointer flex items-center gap-2"
                           >
-                            <Activity className="w-3.5 h-3.5 text-[#00C896]" />
+                            <Activity className="w-3.5 h-3.5 text-[#A78BFA]" />
                             <span>Check System Status</span>
                           </button>
 
@@ -1453,7 +1592,7 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
                     <button
                       type="button"
                       onClick={() => setShowOnlySaved(false)}
-                      className="px-6 py-2.5 rounded-xl bg-[#00C896] hover:bg-[#00E5AA] text-[#0A0A0A] text-xs font-bold inline-flex items-center gap-2 cursor-pointer shadow-sm"
+                      className="btn-quickjob-primary px-6 py-2.5 rounded-xl bg-[#8B5CF6] hover:bg-[#A78BFA] text-white text-xs font-bold inline-flex items-center gap-2 cursor-pointer shadow-sm"
                     >
                       <Compass className="w-4 h-4" />
                       <span>Explore All Opportunities</span>
@@ -1462,7 +1601,7 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
                 ) : searchQuery.trim() !== '' ? (
                   /* No Verified Jobs Found for Keyword State */
                   <div className={`${theme.cardClass} rounded-2xl border border-dashed ${theme.cardBorderClass} p-8 sm:p-10 text-center shadow-md`}>
-                    <div className={`w-14 h-14 rounded-2xl ${theme.innerBoxClass} ${theme.innerBoxBorderClass} flex items-center justify-center text-[#00C896] mx-auto mb-4`}>
+                    <div className={`w-14 h-14 rounded-2xl ${theme.innerBoxClass} ${theme.innerBoxBorderClass} flex items-center justify-center text-[#A78BFA] mx-auto mb-4`}>
                       <Search className="w-7 h-7" />
                     </div>
                     <h3 className="text-lg font-bold text-white">
@@ -1476,7 +1615,7 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
                     {/* Quick Suggestion Pills */}
                     <div className="mt-5 max-w-md mx-auto">
                       <p className="text-xs font-semibold text-zinc-400 mb-2.5 flex items-center justify-center gap-1.5">
-                        <Sparkles className="w-3.5 h-3.5 text-[#00C896]" />
+                        <Sparkles className="w-3.5 h-3.5 text-[#8B5CF6]" />
                         <span>Try searching for these verified high-demand roles:</span>
                       </p>
                       <div className="flex flex-wrap justify-center gap-2">
@@ -1492,7 +1631,7 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
                             key={role}
                             type="button"
                             onClick={() => handleQuickSearchSuggestion(role)}
-                            className="px-3 py-1.5 rounded-lg bg-[#0E1520] hover:bg-[#141E2E] text-xs font-semibold text-zinc-200 hover:text-[#00C896] border border-[#1B2636] hover:border-[#00C896]/40 transition-colors cursor-pointer"
+                            className="px-3 py-1.5 rounded-lg bg-[#0E1520] hover:bg-[#141E2E] text-xs font-semibold text-zinc-200 hover:text-[#A78BFA] border border-[#1B2636] hover:border-[#8B5CF6]/40 transition-colors cursor-pointer"
                           >
                             {role}
                           </button>
@@ -1508,7 +1647,7 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
                           setSearchError(null);
                           executeFreshSearch('', selectedLocation, selectedSeniority, selectedChannel, false);
                         }}
-                        className="px-5 py-2.5 rounded-xl bg-[#00C896] hover:bg-[#00E5AA] text-[#0A0A0A] text-xs font-bold inline-flex items-center gap-2 cursor-pointer shadow-sm"
+                        className="btn-quickjob-primary px-5 py-2.5 rounded-xl bg-[#8B5CF6] hover:bg-[#A78BFA] text-white text-xs font-bold inline-flex items-center gap-2 cursor-pointer shadow-sm"
                       >
                         <RotateCcw className="w-4 h-4" />
                         <span>Clear Search & Show All</span>
@@ -1526,7 +1665,7 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
                 ) : (
                   /* Standard Empty State */
                   <div className={`${theme.cardClass} rounded-2xl border border-dashed ${theme.cardBorderClass} p-12 text-center shadow-md`}>
-                    <div className={`w-14 h-14 rounded-2xl ${theme.innerBoxClass} ${theme.innerBoxBorderClass} flex items-center justify-center text-[#00C896] mx-auto mb-4`}>
+                    <div className={`w-14 h-14 rounded-2xl ${theme.innerBoxClass} ${theme.innerBoxBorderClass} flex items-center justify-center text-[#A78BFA] mx-auto mb-4`}>
                       <Compass className="w-7 h-7" />
                     </div>
                     <h3 className="text-lg font-bold text-white">No jobs found matching these filters</h3>
@@ -1536,7 +1675,7 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
                     <button
                       type="button"
                       onClick={handleResetFilters}
-                      className="px-6 py-2.5 rounded-xl bg-[#00C896] hover:bg-[#00E5AA] text-[#0A0A0A] text-xs font-bold inline-flex items-center gap-2 cursor-pointer shadow-sm"
+                      className="btn-quickjob-primary px-6 py-2.5 rounded-xl bg-[#8B5CF6] hover:bg-[#A78BFA] text-white text-xs font-bold inline-flex items-center gap-2 cursor-pointer shadow-sm"
                     >
                       <RotateCcw className="w-4 h-4" />
                       <span>Reset All Filters</span>
@@ -1545,6 +1684,7 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
                 )}
               </div>
             </div>
+          </div>
         </main>
       )}
 
@@ -1557,7 +1697,21 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
             onToggleStar={handleToggleStar}
             onViewDetails={handleViewDetail}
             onApplyNow={handleApplyNow}
+            onOptimizeForJob={handleOptimizeForJob}
             onExploreRoles={() => setActiveNavTab('discover')}
+          />
+        </main>
+      )}
+
+      {/* 2.75. Gemini AI Resume Optimizer Studio View */}
+      {activeNavTab === 'resume_optimizer' && (
+        <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-16">
+          <ResumeOptimizerView
+            activeResumeProfile={resumeProfile}
+            activeResumeFileName={resumeFileName}
+            prefillTarget={optimizerPrefill}
+            onClearPrefill={() => setOptimizerPrefill(null)}
+            onBackToDiscover={() => setActiveNavTab('discover')}
           />
         </main>
       )}
@@ -1618,6 +1772,57 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
         </main>
       )}
 
+      {/* Institutional Executive Footer */}
+      <footer className="border-t border-white/[0.06] bg-[#0B0B0D]/90 relative z-10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="flex items-center gap-2.5 text-xs text-zinc-400">
+            <ShieldCheck className="w-4 h-4 text-[#8B5CF6]" />
+            <span className="font-semibold text-zinc-200">QuickJob Talent Suite</span>
+            <span className="text-zinc-600">&bull;</span>
+            <span>Direct Corporate ATS &amp; Truthful Gemini Resume Tailoring</span>
+          </div>
+          <div className="flex items-center gap-4 text-xs text-zinc-400">
+            <button
+              type="button"
+              onClick={() => {
+                setActiveNavTab('discover');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              className="hover:text-white transition-colors cursor-pointer"
+            >
+              Discover Roles
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setActiveNavTab('career_pages');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              className="hover:text-white transition-colors cursor-pointer"
+            >
+              Career Pages
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setActiveNavTab('resume_optimizer');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              className="text-[#C4B5FD] hover:text-white font-semibold transition-colors cursor-pointer"
+            >
+              Resume Optimizer
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsDiagnosticsOpen(true)}
+              className="hover:text-white transition-colors cursor-pointer"
+            >
+              System Status
+            </button>
+          </div>
+        </div>
+      </footer>
+
       {/* Modals */}
       <ErrorBoundary fallbackTitle="Could not display job details">
         <JobDetailModal
@@ -1626,6 +1831,7 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
           job={selectedJobForDetail}
           candidateProfile={resumeProfile}
           onApply={(jobData) => handleApplyNow(jobData as any)}
+          onOptimizeResume={(jobData) => handleOptimizeForJob(jobData)}
         />
       </ErrorBoundary>
 

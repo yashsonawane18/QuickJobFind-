@@ -113,7 +113,7 @@ export const StepResumeUpload: React.FC<StepResumeUploadProps> = ({ onParsed, on
         onClick={() => !isParsing && fileInputRef.current?.click()}
         className={`border-2 border-dashed rounded-2xl p-8 text-center cursor-pointer transition-all duration-200 ${
           isDragging
-            ? 'border-[#00C896] bg-[#00C896]/10 shadow-lg shadow-[#00C896]/20'
+            ? 'border-[#8B5CF6] bg-[#8B5CF6]/10 shadow-lg shadow-[#8B5CF6]/20'
             : 'border-zinc-700 hover:border-zinc-500 bg-zinc-900/60 hover:bg-zinc-900'
         } ${isParsing ? 'pointer-events-none opacity-80' : ''}`}
       >
@@ -128,8 +128,8 @@ export const StepResumeUpload: React.FC<StepResumeUploadProps> = ({ onParsed, on
         {isParsing ? (
           <div className="py-6 flex flex-col items-center justify-center space-y-4">
             <div className="relative">
-              <div className="w-16 h-16 rounded-full border-4 border-zinc-700 border-t-[#00C896] animate-spin flex items-center justify-center" />
-              <FileText className="w-6 h-6 text-[#00C896] absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />
+              <div className="w-16 h-16 rounded-full border-4 border-zinc-700 border-t-[#8B5CF6] animate-spin flex items-center justify-center" />
+              <FileText className="w-6 h-6 text-[#A78BFA] absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />
             </div>
             <div className="w-full max-w-xs space-y-2">
               <div className="flex justify-between text-xs text-zinc-400 font-medium">
@@ -138,7 +138,7 @@ export const StepResumeUpload: React.FC<StepResumeUploadProps> = ({ onParsed, on
               </div>
               <div className="w-full h-2 bg-zinc-800 rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-gradient-to-r from-emerald-500 to-[#00C896] transition-all duration-300 rounded-full"
+                  className="h-full bg-gradient-to-r from-[#7C3AED] to-[#8B5CF6] transition-all duration-300 rounded-full"
                   style={{ width: `${parseProgress}%` }}
                 />
               </div>
@@ -149,7 +149,7 @@ export const StepResumeUpload: React.FC<StepResumeUploadProps> = ({ onParsed, on
           </div>
         ) : (
           <div className="py-6 flex flex-col items-center justify-center space-y-4">
-            <div className="w-16 h-16 rounded-2xl bg-zinc-800/80 border border-zinc-700 flex items-center justify-center text-[#00C896] shadow-md group-hover:scale-105 transition-transform">
+            <div className="w-16 h-16 rounded-2xl bg-zinc-800/80 border border-zinc-700 flex items-center justify-center text-[#A78BFA] shadow-md group-hover:scale-105 transition-transform">
               <UploadCloud className="w-8 h-8" />
             </div>
             <div className="space-y-1">
@@ -160,7 +160,7 @@ export const StepResumeUpload: React.FC<StepResumeUploadProps> = ({ onParsed, on
                 Supports PDF, DOCX, or TXT (Max 15MB)
               </p>
             </div>
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-medium">
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#8B5CF6]/15 border border-[#8B5CF6]/25 text-[#A78BFA] text-xs font-medium">
               <Sparkles className="w-3.5 h-3.5" />
               <span>Smart AI/ATS Auto-Population</span>
             </div>
@@ -180,7 +180,7 @@ export const StepResumeUpload: React.FC<StepResumeUploadProps> = ({ onParsed, on
             className="px-3.5 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 border-2 border-zinc-600 hover:border-zinc-400 text-xs font-bold text-white flex items-center gap-1.5 transition-all shadow-sm"
           >
             <span>Fill Form Manually</span>
-            <ArrowRight className="w-3.5 h-3.5 text-[#00C896]" />
+            <ArrowRight className="w-3.5 h-3.5 text-[#A78BFA]" />
           </button>
         )}
       </div>

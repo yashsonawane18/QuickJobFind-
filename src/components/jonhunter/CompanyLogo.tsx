@@ -133,7 +133,7 @@ export const CompanyLogo: React.FC<CompanyLogoProps> = ({
   if (!currentSrc || loadErrorStage >= 2) {
     return (
       <div
-        className={`${className} rounded-xl bg-gradient-to-br from-emerald-600/30 to-green-700/20 border border-emerald-500/30 flex items-center justify-center shrink-0 shadow-md text-emerald-400 font-extrabold text-base`}
+        className={`${className} rounded-xl bg-gradient-to-br from-[#8B5CF6]/25 to-[#7C3AED]/15 border border-[#8B5CF6]/35 flex items-center justify-center shrink-0 shadow-md text-[#A78BFA] font-extrabold text-base`}
         title={company}
       >
         <span>{initial}</span>

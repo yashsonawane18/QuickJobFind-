@@ -40,14 +40,14 @@
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
   
-  /* JobRight brand colors */
-  --jobright-teal: #0891b2;
-  --jobright-mint: #10b981;
+  /* Brand accent colors */
+  --jobright-teal: #8B5CF6;
+  --jobright-mint: #A78BFA;
   
   /* Neon colors */
   --neon-purple: #a855f7;
-  --neon-green: #4ade80;
-  --neon-emerald: #059669;
+  --neon-green: #8B5CF6;
+  --neon-emerald: #7C3AED;
   --neon-cyan: #06b6d4;
   --neon-blue: #3b82f6;
 }
@@ -88,14 +88,14 @@
   --sidebar-border: oklch(0.269 0 0);
   --sidebar-ring: oklch(0.439 0 0);
   
-  /* JobRight brand colors - same in dark mode */
-  --jobright-teal: #0891b2;
-  --jobright-mint: #10b981;
+  /* Brand accent colors - same in dark mode */
+  --jobright-teal: #8B5CF6;
+  --jobright-mint: #A78BFA;
   
   /* Neon colors - same in dark mode */
   --neon-purple: #a855f7;
-  --neon-green: #4ade80;
-  --neon-emerald: #059669;
+  --neon-green: #8B5CF6;
+  --neon-emerald: #7C3AED;
   --neon-cyan: #06b6d4;
   --neon-blue: #3b82f6;
 }

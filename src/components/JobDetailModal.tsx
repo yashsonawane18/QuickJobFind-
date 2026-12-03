@@ -53,6 +53,7 @@ interface JobDetailModalProps {
   candidateProfile?: CandidateParsedProfile | null;
   onApply: (job: JobDetailData) => void;
   onUploadResumeClick?: () => void;
+  onOptimizeResume?: (job: JobDetailData) => void;
 }
 
 export const JobDetailModal: React.FC<JobDetailModalProps> = ({
@@ -62,6 +63,7 @@ export const JobDetailModal: React.FC<JobDetailModalProps> = ({
   candidateProfile,
   onApply,
   onUploadResumeClick,
+  onOptimizeResume,
 }) => {
   if (!isOpen || !job) return null;
 
@@ -85,7 +87,7 @@ export const JobDetailModal: React.FC<JobDetailModalProps> = ({
           <div className="flex items-start justify-between gap-4">
             <div className="space-y-1">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#00C896]/15 border border-[#00C896]/30 text-[#00C896]">
+                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#8B5CF6]/15 border border-[#8B5CF6]/30 text-[#A78BFA]">
                   Verified Tech Job
                 </span>
                 {job.posted_time && (
@@ -97,7 +99,7 @@ export const JobDetailModal: React.FC<JobDetailModalProps> = ({
                 {candidateProfile && job.ats_score ? (
                   <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${
                     job.ats_score >= 85
-                      ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400'
+                      ? 'bg-[#8B5CF6]/15 border-[#8B5CF6]/35 text-[#A78BFA]'
                       : job.ats_score >= 70
                       ? 'bg-amber-500/15 border-amber-500/30 text-amber-400'
                       : 'bg-zinc-800 border-zinc-700 text-zinc-300'
@@ -127,7 +129,7 @@ export const JobDetailModal: React.FC<JobDetailModalProps> = ({
                   </span>
                 )}
                 {job.salary && (
-                  <span className="flex items-center gap-1 text-emerald-400 font-semibold">
+                  <span className="flex items-center gap-1 text-[#A78BFA] font-semibold">
                     <DollarSign className="w-3.5 h-3.5" />
                     {job.salary}
                   </span>
@@ -155,13 +157,13 @@ export const JobDetailModal: React.FC<JobDetailModalProps> = ({
         <div className="p-6 overflow-y-auto space-y-6 flex-1 text-sm">
           {/* ATS Analysis Section */}
           {candidateProfile && job.ats_score ? (
-            <div className="p-4 rounded-2xl bg-zinc-900/90 border border-emerald-500/30 space-y-3 shadow-lg shadow-emerald-500/5">
+            <div className="p-4 rounded-2xl bg-zinc-900/90 border border-[#8B5CF6]/30 space-y-3 shadow-lg shadow-[#8B5CF6]/5">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <FileCheck className="w-5 h-5 text-emerald-400" />
+                  <FileCheck className="w-5 h-5 text-[#A78BFA]" />
                   <span className="text-sm font-bold text-white">Real-Time ATS Resume Evaluation</span>
                 </div>
-                <span className="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-400 font-black text-sm">
+                <span className="px-3 py-1 rounded-full bg-[#8B5CF6]/20 text-[#A78BFA] font-black text-sm">
                   {job.ats_score}% Match
                 </span>
               </div>
@@ -170,12 +172,12 @@ export const JobDetailModal: React.FC<JobDetailModalProps> = ({
               )}
               {Array.isArray(job.matched_skills) && job.matched_skills.length > 0 && (
                 <div className="space-y-1">
-                  <span className="text-[11px] font-bold text-emerald-400 uppercase tracking-wider block">
+                  <span className="text-[11px] font-bold text-[#A78BFA] uppercase tracking-wider block">
                     ✓ Matched Skills ({job.matched_skills.length})
                   </span>
                   <div className="flex flex-wrap gap-1">
                     {job.matched_skills.map((s) => (
-                      <span key={s} className="px-2 py-0.5 rounded text-[10px] font-medium bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">
+                      <span key={s} className="px-2 py-0.5 rounded text-[10px] font-medium bg-[#8B5CF6]/15 text-purple-200 border border-[#8B5CF6]/25">
                         {s}
                       </span>
                     ))}
@@ -196,25 +198,58 @@ export const JobDetailModal: React.FC<JobDetailModalProps> = ({
                   </div>
                 </div>
               )}
+              {onOptimizeResume && (
+                <div className="pt-2 border-t border-white/[0.06] flex items-center justify-between gap-3">
+                  <span className="text-[11px] text-zinc-400">
+                    Tailor your bullets &amp; keywords truthfully for this requisition.
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onClose();
+                      onOptimizeResume(job);
+                    }}
+                    className="px-3.5 py-2 rounded-xl bg-[#8B5CF6]/15 hover:bg-[#8B5CF6]/25 text-[#C4B5FD] hover:text-white border border-[#8B5CF6]/35 text-xs font-bold flex items-center gap-1.5 cursor-pointer shrink-0 transition-all"
+                  >
+                    <Sparkles className="w-3.5 h-3.5 text-[#A78BFA]" />
+                    <span>Optimize Resume</span>
+                  </button>
+                </div>
+              )}
             </div>
           ) : (
-            <div className="p-4 rounded-2xl bg-zinc-900/60 border border-zinc-800 flex items-center justify-between gap-4">
+            <div className="p-4 rounded-2xl bg-zinc-900/60 border border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-[#00C896]/10 border border-[#00C896]/20 flex items-center justify-center shrink-0">
-                  <Sparkles className="w-5 h-5 text-[#00C896]" />
+                <div className="w-10 h-10 rounded-xl bg-[#8B5CF6]/10 border border-[#8B5CF6]/25 flex items-center justify-center shrink-0">
+                  <Sparkles className="w-5 h-5 text-[#A78BFA]" />
                 </div>
                 <div>
                   <h4 className="text-xs font-bold text-white">Want to see your live ATS Match Score?</h4>
-                  <p className="text-[11px] text-zinc-400">Upload your resume to check keyword gaps and ATS fit for this opening.</p>
+                  <p className="text-[11px] text-zinc-400">Upload your resume to check keyword gaps and optimize for this opening.</p>
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={() => onApply(job)}
-                className="px-4 py-2 rounded-xl bg-[#00C896] hover:bg-[#00E5AA] text-black text-xs font-black border-2 border-[#00E5AA] shadow-md shadow-[#00C896]/20 shrink-0 transition-all hover:scale-105"
-              >
-                Scan Resume
-              </button>
+              <div className="flex items-center gap-2 shrink-0">
+                {onOptimizeResume && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onClose();
+                      onOptimizeResume(job);
+                    }}
+                    className="px-3.5 py-2 rounded-xl bg-[#18181D] hover:bg-[#22222A] text-[#C4B5FD] hover:text-white border border-[#8B5CF6]/35 text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5"
+                  >
+                    <Sparkles className="w-3.5 h-3.5 text-[#A78BFA]" />
+                    <span>Tailor Resume</span>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => onApply(job)}
+                  className="btn-quickjob-primary px-4 py-2 rounded-xl bg-[#8B5CF6] hover:bg-[#A78BFA] text-white text-xs font-black shrink-0 transition-all hover:scale-105 cursor-pointer"
+                >
+                  Scan Resume
+                </button>
+              </div>
             </div>
           )}
 
@@ -252,7 +287,7 @@ export const JobDetailModal: React.FC<JobDetailModalProps> = ({
           {Array.isArray(job.connections) && job.connections.length > 0 && (
             <div className="space-y-2">
               <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-300 flex items-center gap-1.5">
-                <Users className="w-3.5 h-3.5 text-[#00C896]" />
+                <Users className="w-3.5 h-3.5 text-[#8B5CF6]" />
                 <span>Verified Talent Acquisition / Hiring Team</span>
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -295,7 +330,7 @@ export const JobDetailModal: React.FC<JobDetailModalProps> = ({
               <Share2 className="w-4 h-4" />
             </button>
             <div className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-[11px] text-zinc-300">
-              <CheckCircle2 className="w-3.5 h-3.5 text-[#00C896] shrink-0" />
+              <CheckCircle2 className="w-3.5 h-3.5 text-[#8B5CF6] shrink-0" />
               <span>Verified Direct Company Requisition</span>
             </div>
           </div>
@@ -305,10 +340,10 @@ export const JobDetailModal: React.FC<JobDetailModalProps> = ({
             <button
               type="button"
               onClick={() => onApply(job)}
-              className="px-6 py-3 rounded-xl bg-[#00C896] hover:bg-[#00E5AA] text-black font-black text-sm flex items-center justify-center gap-2 border-2 border-[#00E5AA] shadow-xl shadow-[#00C896]/30 hover:scale-105 transition-all cursor-pointer"
+              className="btn-quickjob-primary px-6 py-3 rounded-xl bg-[#8B5CF6] hover:bg-[#A78BFA] text-white font-black text-sm flex items-center justify-center gap-2 hover:scale-105 transition-all cursor-pointer"
             >
               <span>Apply Now (Direct Opening)</span>
-              <ExternalLink className="w-4 h-4 text-black" />
+              <ExternalLink className="w-4 h-4 text-white" />
             </button>
           </div>
         </div>

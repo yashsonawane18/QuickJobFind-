@@ -58,7 +58,7 @@ export const StepRecommendations: React.FC<StepRecommendationsProps> = ({
             Based on your parsed stack ({candidateProfile.top_skills?.slice(0, 3).join(', ')}), you are a strong match for these active roles.
           </p>
         </div>
-        <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-semibold">
+        <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#8B5CF6]/15 border border-[#8B5CF6]/30 text-[#A78BFA] text-xs font-semibold">
           <Sparkles className="w-3.5 h-3.5" />
           <span>Skill-Matched</span>
         </div>
@@ -66,7 +66,7 @@ export const StepRecommendations: React.FC<StepRecommendationsProps> = ({
 
       {loading ? (
         <div className="py-12 flex flex-col items-center justify-center space-y-3">
-          <Loader2 className="w-8 h-8 text-[#00C896] animate-spin" />
+          <Loader2 className="w-8 h-8 text-[#8B5CF6] animate-spin" />
           <p className="text-xs text-zinc-400">Finding complementary openings matching your profile...</p>
         </div>
       ) : recommendations.length === 0 ? (
@@ -92,13 +92,13 @@ export const StepRecommendations: React.FC<StepRecommendationsProps> = ({
                   onClick={() => onToggleAdditionalJob(job.id)}
                   className={`p-3.5 rounded-xl border transition-all cursor-pointer flex items-start gap-3 ${
                     isSelected
-                      ? 'border-[#00C896] bg-[#00C896]/10 shadow-md shadow-[#00C896]/10'
+                      ? 'border-[#8B5CF6] bg-[#8B5CF6]/10 shadow-md shadow-[#8B5CF6]/10'
                       : 'border-zinc-800 bg-zinc-900/70 hover:border-zinc-700 hover:bg-zinc-900'
                   }`}
                 >
-                  <div className="mt-0.5 text-[#00C896]">
+                  <div className="mt-0.5 text-[#A78BFA]">
                     {isSelected ? (
-                      <CheckSquare className="w-5 h-5 fill-[#00C896] text-black" />
+                      <CheckSquare className="w-5 h-5 fill-[#8B5CF6] text-white" />
                     ) : (
                       <Square className="w-5 h-5 text-zinc-600" />
                     )}
@@ -107,7 +107,7 @@ export const StepRecommendations: React.FC<StepRecommendationsProps> = ({
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-2">
                       <h4 className="text-sm font-bold text-white truncate">{job.job_title}</h4>
-                      <span className="shrink-0 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 border border-emerald-500/30 text-emerald-400">
+                      <span className="shrink-0 px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#8B5CF6]/15 border border-[#8B5CF6]/30 text-[#A78BFA]">
                         🎯 ATS Score: {matchScore}%
                       </span>
                     </div>
@@ -164,7 +164,7 @@ export const StepRecommendations: React.FC<StepRecommendationsProps> = ({
         <button
           type="button"
           onClick={onNext}
-          className="px-7 py-2.5 rounded-xl bg-[#00C896] hover:bg-[#00E5AA] text-black font-black text-xs flex items-center gap-2 border-2 border-[#00E5AA] shadow-xl shadow-[#00C896]/30 hover:scale-105 transition-all"
+          className="btn-quickjob-primary px-7 py-2.5 rounded-xl bg-[#8B5CF6] hover:bg-[#A78BFA] text-white font-black text-xs flex items-center gap-2 hover:scale-105 transition-all cursor-pointer"
         >
           <span>
             {selectedAdditionalJobIds.length > 0

@@ -60,7 +60,7 @@ export const DiagnosticsModal: React.FC<DiagnosticsModalProps> = ({ isOpen, onCl
         {/* Header */}
         <div className="px-5 py-4 border-b border-zinc-800/80 flex items-center justify-between bg-[#141722]">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+            <div className="w-8 h-8 rounded-lg bg-[#8B5CF6]/15 border border-[#8B5CF6]/35 flex items-center justify-center text-[#A78BFA]">
               <Activity className="w-4 h-4" />
             </div>
             <div>
@@ -97,7 +97,7 @@ export const DiagnosticsModal: React.FC<DiagnosticsModalProps> = ({ isOpen, onCl
               <div
                 className={`w-7 h-7 rounded-lg border flex items-center justify-center ${
                   engineStatus === 'online'
-                    ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
+                    ? 'bg-[#8B5CF6]/15 border-[#8B5CF6]/35 text-[#A78BFA]'
                     : engineStatus === 'checking'
                     ? 'bg-amber-500/10 border-amber-500/30 text-amber-400'
                     : 'bg-red-500/10 border-red-500/30 text-red-400'
@@ -127,7 +127,7 @@ export const DiagnosticsModal: React.FC<DiagnosticsModalProps> = ({ isOpen, onCl
           <div className="p-3.5 rounded-xl bg-[#141722] border border-zinc-800/80 space-y-1.5">
             <div className="flex items-center justify-between text-[11px]">
               <span className="text-zinc-400 font-medium">Active Engine Endpoint:</span>
-              <span className="font-mono text-emerald-400">{activeUrl || 'Local fallback / Same-origin'}</span>
+              <span className="font-mono text-[#A78BFA]">{activeUrl || 'Local fallback / Same-origin'}</span>
             </div>
             <div className="text-[10px] text-zinc-300">
               Candidate probes: {candidates.join(' • ') || 'None configured'}
@@ -191,13 +191,13 @@ export const DiagnosticsModal: React.FC<DiagnosticsModalProps> = ({ isOpen, onCl
             onClick={handleCopyReport}
             className="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border border-zinc-700 flex items-center gap-1.5 transition-colors cursor-pointer text-xs font-semibold"
           >
-            {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+            {copied ? <Check className="w-3.5 h-3.5 text-[#A78BFA]" /> : <Copy className="w-3.5 h-3.5" />}
             <span>{copied ? 'Report Copied!' : 'Copy Debug Report'}</span>
           </button>
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-black font-bold transition-colors cursor-pointer text-xs"
+            className="btn-quickjob-primary px-4 py-1.5 rounded-lg bg-[#8B5CF6] hover:bg-[#7C3AED] text-white font-bold transition-colors cursor-pointer text-xs"
           >
             Close
           </button>

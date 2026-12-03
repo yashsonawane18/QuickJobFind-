@@ -21,7 +21,7 @@ import time
 import uuid
 
 from fastapi import FastAPI, HTTPException, Query, UploadFile, File, Form, BackgroundTasks, Depends, Header, Request, status
-from fastapi.responses import JSONResponse, StreamingResponse, FileResponse
+from fastapi.responses import JSONResponse, StreamingResponse, FileResponse, Response
 from fastapi.middleware.cors import CORSMiddleware
 import uvicorn
 from pydantic import BaseModel, EmailStr
@@ -34,7 +34,18 @@ sys.path.append(str(PROJECT_ROOT))
 
 from models import CandidateProfile, JobPosting, CandidateApplication
 from parser import parse_resume
-from deterministic_parser import parse_resume_deterministic
+from deterministic_parser import parse_resume_deterministic, extract_raw_text
+from resume_optimizer import (
+    ResumeOptimizerError,
+    get_gemini_config,
+    clean_text as clean_optimizer_text,
+    build_prompt as build_optimizer_prompt,
+    RESPONSE_SCHEMA as OPTIMIZER_RESPONSE_SCHEMA,
+    generate_gemini_json,
+    post_process as post_process_optimized_resume,
+    build_optimized_docx,
+    docx_filename,
+)
 from consulting_matcher import calculate_consulting_match, extract_consulting_competencies
 from india_locations import INDIA_LOCATION_DROPDOWN_OPTIONS, normalize_location
 from ats_cache_warmer import warm_ats_cache, search_instant_jobs, infer_key_skills, _INDEXED_JOBS
@@ -762,6 +773,180 @@ async def parse_resume_endpoint(file: UploadFile = File(...)):
                 temp_path.unlink()
             except Exception:
                 pass
+
+
+@app.get("/api/resume/optimizer/status")
+async def resume_optimizer_status_endpoint():
+    """Returns whether Gemini API optimization is configured and active model priority."""
+    cfg = get_gemini_config()
+    return {
+        "ok": True,
+        "aiConfigured": bool(cfg.get("api_key")),
+        "models": cfg.get("models", []),
+    }
+
+
+async def _extract_optimizer_inputs(request: Request, cfg: Dict[str, Any]) -> Dict[str, str]:
+    """Parses either multipart/form-data (file or text) or JSON payload for /api/resume/optimize."""
+    content_type = (request.headers.get("content-type") or "").lower()
+    resume_text = ""
+    job_title = ""
+    job_description = ""
+    company = ""
+
+    if "multipart/form-data" in content_type:
+        form = await request.form()
+        job_title = str(form.get("jobTitle") or form.get("job_title") or "").strip()[:150]
+        company = str(form.get("company") or "").strip()[:150]
+        job_description = clean_optimizer_text(str(form.get("jobDescription") or form.get("job_description") or ""))[: cfg["max_jd_chars"]]
+
+        upload_obj = form.get("resume") or form.get("file")
+        if upload_obj is not None and hasattr(upload_obj, "read"):
+            filename = getattr(upload_obj, "filename", "") or "resume.pdf"
+            suffix = Path(filename).suffix.lower()
+            if suffix not in (".pdf", ".docx", ".txt", ".md"):
+                raise ResumeOptimizerError(
+                    415,
+                    f'Unsupported file type "{suffix or "unknown"}". Please upload .pdf, .docx, .txt, or .md.',
+                    "UNSUPPORTED_FILE",
+                )
+            file_bytes = await upload_obj.read()
+            if not file_bytes:
+                raise ResumeOptimizerError(400, "The uploaded file is empty.", "EMPTY_FILE")
+            if len(file_bytes) > cfg["max_file_bytes"]:
+                max_mb = max(1, round(cfg["max_file_bytes"] / (1024 * 1024)))
+                raise ResumeOptimizerError(413, f"File is too large. Maximum size is {max_mb} MB.", "LIMIT_FILE_SIZE")
+
+            if suffix in (".txt", ".md"):
+                resume_text = clean_optimizer_text(file_bytes.decode("utf-8", errors="ignore"))
+            else:
+                upload_dir = PROJECT_ROOT / "temp_uploads"
+                upload_dir.mkdir(parents=True, exist_ok=True)
+                temp_path = upload_dir / f"opt_{uuid.uuid4().hex}_{Path(filename).name}"
+                try:
+                    temp_path.write_bytes(file_bytes)
+                    extracted = await asyncio.to_thread(extract_raw_text, temp_path)
+                    resume_text = clean_optimizer_text(extracted)
+                finally:
+                    if temp_path.exists():
+                        try:
+                            temp_path.unlink()
+                        except Exception:
+                            pass
+            if len(resume_text) < 100:
+                raise ResumeOptimizerError(
+                    422,
+                    "Very little text was found in this file. If it is a scanned PDF, please upload a text-based PDF/DOCX or paste your resume text.",
+                    "NO_TEXT",
+                )
+        else:
+            resume_text = clean_optimizer_text(str(form.get("resumeText") or form.get("resume_text") or ""))
+    else:
+        try:
+            body = await request.json()
+        except Exception:
+            raise ResumeOptimizerError(400, "Invalid JSON request body.", "BAD_REQUEST")
+        if not isinstance(body, dict):
+            body = {}
+        job_title = str(body.get("jobTitle") or body.get("job_title") or "").strip()[:150]
+        company = str(body.get("company") or "").strip()[:150]
+        job_description = clean_optimizer_text(str(body.get("jobDescription") or body.get("job_description") or ""))[: cfg["max_jd_chars"]]
+        resume_text = clean_optimizer_text(str(body.get("resumeText") or body.get("resume_text") or ""))
+
+    if len(resume_text) < 100:
+        raise ResumeOptimizerError(
+            400,
+            "Please upload your resume (PDF/DOCX/TXT) or paste at least 100 characters of resume text.",
+            "NO_RESUME",
+        )
+
+    resume_text = resume_text[: cfg["max_resume_chars"]]
+
+    # A very short JD acts as a target role title.
+    if job_description and len(job_description) < 60 and not job_title:
+        job_title = job_description
+        job_description = ""
+
+    if not job_title and not job_description:
+        raise ResumeOptimizerError(400, "Please enter a target job title or paste the full job description.", "NO_JOB")
+
+    return {
+        "resumeText": resume_text,
+        "jobTitle": job_title,
+        "jobDescription": job_description,
+        "company": company,
+    }
+
+
+@app.post("/api/resume/optimize")
+async def resume_optimize_endpoint(request: Request):
+    """
+    AI Resume Optimizer powered by Gemini + deterministic safety verification.
+    Accepts multipart/form-data (file or text) or JSON payload.
+    """
+    client_ip = request.client.host if request.client else "127.0.0.1"
+    if not check_rate_limit(f"opt:{client_ip}", max_calls=20, window_sec=900):
+        return JSONResponse(
+            status_code=429,
+            content={"error": "Too many optimization requests. Please wait a few minutes and try again.", "code": "RATE_LIMITED"},
+        )
+
+    cfg = get_gemini_config()
+    try:
+        inputs = await _extract_optimizer_inputs(request, cfg)
+        started = time.time()
+        prompt = build_optimizer_prompt(
+            resume_text=inputs["resumeText"],
+            job_title=inputs["jobTitle"],
+            job_description=inputs["jobDescription"],
+            company=inputs["company"],
+        )
+        raw_json, model_used = await generate_gemini_json(prompt, OPTIMIZER_RESPONSE_SCHEMA, cfg)
+        result = post_process_optimized_resume(raw_json, inputs["resumeText"])
+
+        opt_r = result["optimizedResume"]
+        if not opt_r["experience"] and not opt_r["projects"] and not opt_r["summary"]:
+            raise ResumeOptimizerError(502, "The AI returned an incomplete resume. Please try again.", "AI_INCOMPLETE")
+
+        result["meta"] = {
+            "mode": "job_description" if inputs["jobDescription"] else "job_title_only",
+            "jobTitle": inputs["jobTitle"] or result["jdAnalysis"]["targetRole"],
+            "company": inputs["company"],
+            "model": model_used,
+            "tookMs": int((time.time() - started) * 1000),
+            "originalResumeChars": len(inputs["resumeText"]),
+        }
+        return JSONResponse(status_code=200, content=result)
+    except ResumeOptimizerError as exc:
+        return JSONResponse(status_code=exc.status_code, content={"error": exc.message, "code": exc.code})
+    except Exception as exc:
+        print(f"[resume_optimizer] Unexpected failure: {exc}")
+        return JSONResponse(status_code=500, content={"error": "Something went wrong while optimizing the resume. Please try again.", "code": "SERVER_ERROR"})
+
+
+@app.post("/api/resume/export/docx")
+async def resume_export_docx_endpoint(request: Request):
+    """Exports the optimized resume JSON (including inline metric edits) as an ATS-friendly .docx."""
+    try:
+        body = await request.json()
+    except Exception:
+        return JSONResponse(status_code=400, content={"error": 'Send { "optimizedResume": { ... } } in JSON body.', "code": "NO_RESUME"})
+
+    resume_obj = body.get("optimizedResume") if isinstance(body, dict) else None
+    if not isinstance(resume_obj, dict):
+        return JSONResponse(status_code=400, content={"error": 'Send { "optimizedResume": { ... } } in the request body.', "code": "NO_RESUME"})
+
+    try:
+        docx_bytes = await asyncio.to_thread(build_optimized_docx, resume_obj)
+        filename = docx_filename(str(resume_obj.get("name") or "Candidate"))
+        return Response(
+            content=docx_bytes,
+            media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
+    except Exception as exc:
+        print(f"[resume_export_docx] Failed: {exc}")
+        return JSONResponse(status_code=500, content={"error": "Failed to generate Word document.", "code": "DOCX_ERROR"})
 
 
 @app.post("/api/ats-score")

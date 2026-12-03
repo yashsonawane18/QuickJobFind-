@@ -103,12 +103,12 @@ export const ExecutiveCursor: React.FC = () => {
         aria-hidden="true"
         className={`fixed top-0 left-0 pointer-events-none z-[99999] rounded-full transition-transform duration-75 ease-out ${
           isTextInput
-            ? 'w-1 h-4 bg-[#00C896] rounded-xs opacity-70'
+            ? 'w-1 h-4 bg-[#8B5CF6] rounded-xs opacity-70'
             : isClicked
-            ? 'w-1.5 h-1.5 bg-[#00E5AA] scale-75'
+            ? 'w-1.5 h-1.5 bg-[#A78BFA] scale-75'
             : isHovered
-            ? 'w-2 h-2 bg-[#00E5AA] scale-125 shadow-[0_0_8px_#00E5AA]'
-            : 'w-1.5 h-1.5 bg-[#00C896] opacity-90'
+            ? 'w-2 h-2 bg-[#A78BFA] scale-125 shadow-[0_0_8px_#A78BFA]'
+            : 'w-1.5 h-1.5 bg-[#8B5CF6] opacity-90'
         }`}
       />
 
@@ -120,10 +120,10 @@ export const ExecutiveCursor: React.FC = () => {
           isTextInput
             ? 'w-0 h-0 border-transparent opacity-0'
             : isClicked
-            ? 'w-7 h-7 border border-[#00E5AA] bg-[#00C896]/20 scale-90 shadow-[0_0_12px_rgba(0,200,150,0.4)]'
+            ? 'w-7 h-7 border border-[#A78BFA] bg-[#8B5CF6]/20 scale-90 shadow-[0_0_12px_rgba(139,92,246,0.4)]'
             : isHovered
-            ? 'w-11 h-11 border-2 border-[#00E5AA] bg-[#00C896]/15 shadow-[0_0_20px_rgba(0,200,150,0.35)] scale-110'
-            : 'w-7 h-7 border border-[#00C896]/45 bg-transparent opacity-60'
+            ? 'w-11 h-11 border-2 border-[#A78BFA] bg-[#8B5CF6]/15 shadow-[0_0_20px_rgba(139,92,246,0.35)] scale-110'
+            : 'w-7 h-7 border border-[#8B5CF6]/45 bg-transparent opacity-60'
         }`}
       />
     </>

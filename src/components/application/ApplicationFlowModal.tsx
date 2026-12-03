@@ -118,14 +118,14 @@ export const ApplicationFlowModal: React.FC<ApplicationFlowModalProps> = ({
         <div className="flex items-center justify-between px-6 py-4 border-b border-zinc-800/80 bg-zinc-900/50">
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-xs font-bold text-[#00C896] uppercase tracking-wider">
+              <span className="text-xs font-bold text-[#A78BFA] uppercase tracking-wider">
                 Direct Job Application
               </span>
               <span className="text-zinc-600">•</span>
               <span className="text-xs text-zinc-400 font-medium">No Login Required</span>
             </div>
             <h2 className="text-base font-bold text-white truncate max-w-md">
-              Applying for <span className="text-[#00C896]">{job.title}</span> at {job.company}
+              Applying for <span className="text-[#A78BFA]">{job.title}</span> at {job.company}
             </h2>
           </div>
 
@@ -153,9 +153,9 @@ export const ApplicationFlowModal: React.FC<ApplicationFlowModalProps> = ({
                       <div
                         className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold transition-colors ${
                           isPassed
-                            ? 'bg-emerald-500 text-black'
+                            ? 'bg-[#8B5CF6] text-white'
                             : isCurrent
-                            ? 'bg-[#00C896] text-black ring-4 ring-[#00C896]/20'
+                            ? 'bg-[#8B5CF6] text-white ring-4 ring-[#8B5CF6]/25'
                             : 'bg-zinc-800 text-zinc-500'
                         }`}
                       >
@@ -166,7 +166,7 @@ export const ApplicationFlowModal: React.FC<ApplicationFlowModalProps> = ({
                           isCurrent
                             ? 'text-white font-bold'
                             : isPassed
-                            ? 'text-emerald-400'
+                            ? 'text-[#A78BFA]'
                             : 'text-zinc-500'
                         }`}
                       >
@@ -177,7 +177,7 @@ export const ApplicationFlowModal: React.FC<ApplicationFlowModalProps> = ({
                     {idx < stepsConfig.length - 1 && (
                       <div
                         className={`h-0.5 flex-1 mx-2 rounded ${
-                          isPassed ? 'bg-emerald-500' : 'bg-zinc-800'
+                          isPassed ? 'bg-[#8B5CF6]' : 'bg-zinc-800'
                         }`}
                       />
                     )}

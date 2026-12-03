@@ -27,7 +27,7 @@ export const UserFriendlyErrorCard: React.FC<UserFriendlyErrorCardProps> = ({
   return (
     <div className="rounded-2xl border border-zinc-800 bg-[#101218]/95 p-6 sm:p-8 shadow-xl backdrop-blur-md relative overflow-hidden transition-all duration-300">
       {/* Subtle background ambient glow */}
-      <div className="absolute top-0 right-0 w-64 h-64 bg-emerald-500/5 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute top-0 right-0 w-64 h-64 bg-[#8B5CF6]/10 rounded-full blur-3xl pointer-events-none" />
 
       <div className="flex flex-col sm:flex-row items-start gap-5 relative z-10">
         {/* Soft Warning Icon */}
@@ -49,7 +49,7 @@ export const UserFriendlyErrorCard: React.FC<UserFriendlyErrorCardProps> = ({
           {/* Searched Query reminder */}
           {query && (
             <p className="text-xs sm:text-sm font-medium text-zinc-300 mt-1">
-              Active search: <span className="text-[#00C896] font-semibold">"{query}"</span>
+              Active search: <span className="text-[#A78BFA] font-semibold">"{query}"</span>
               {location && location !== 'All India (Remote & Nationwide)' && (
                 <span className="text-zinc-400"> in {location}</span>
               )}
@@ -67,7 +67,7 @@ export const UserFriendlyErrorCard: React.FC<UserFriendlyErrorCardProps> = ({
               type="button"
               onClick={onRetry}
               disabled={isRetrying}
-              className="px-5 py-2.5 rounded-xl bg-[#00C896] hover:bg-[#00E5AA] text-[#0A0A0A] text-xs font-bold transition-all cursor-pointer flex items-center gap-2 shadow-sm disabled:opacity-50 active:scale-95"
+              className="btn-quickjob-primary px-5 py-2.5 rounded-xl bg-[#8B5CF6] hover:bg-[#A78BFA] text-white text-xs font-bold transition-all cursor-pointer flex items-center gap-2 shadow-sm disabled:opacity-50 active:scale-95"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${isRetrying ? 'animate-spin' : ''}`} />
               <span>{isRetrying ? 'Retrying Connection...' : 'Try Again'}</span>
@@ -90,7 +90,7 @@ export const UserFriendlyErrorCard: React.FC<UserFriendlyErrorCardProps> = ({
                 onClick={onViewSaved}
                 className="px-4 py-2.5 rounded-xl bg-zinc-900/60 hover:bg-zinc-800/80 text-zinc-300 border border-zinc-800 text-xs font-medium transition-all cursor-pointer flex items-center gap-2 active:scale-95"
               >
-                <Bookmark className="w-3.5 h-3.5 text-[#00C896]" />
+                <Bookmark className="w-3.5 h-3.5 text-[#A78BFA]" />
                 <span>View Saved Jobs</span>
               </button>
             )}

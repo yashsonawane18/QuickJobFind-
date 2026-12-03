@@ -67,7 +67,7 @@ export const SavedJobsView: React.FC<SavedJobsViewProps> = ({
               value={filterQuery}
               onChange={(e) => setFilterQuery(e.target.value)}
               placeholder="Search saved roles..."
-              className="w-full bg-[#1C1E24] border border-[#2D303B] rounded-xl pl-9 pr-4 py-2 text-xs text-white placeholder-zinc-400 focus:outline-none focus:border-[#00C896]"
+              className="w-full bg-[#1C1E24] border border-[#2D303B] rounded-xl pl-9 pr-4 py-2 text-xs text-white placeholder-zinc-400 focus:outline-none focus:border-[#8B5CF6]"
             />
           </div>
         )}
@@ -96,7 +96,7 @@ export const SavedJobsView: React.FC<SavedJobsViewProps> = ({
           <button
             type="button"
             onClick={() => setFilterQuery('')}
-            className="mt-3 text-xs font-bold text-[#00C896] hover:underline cursor-pointer"
+            className="mt-3 text-xs font-bold text-[#A78BFA] hover:underline cursor-pointer"
           >
             Clear Search
           </button>
@@ -113,7 +113,7 @@ export const SavedJobsView: React.FC<SavedJobsViewProps> = ({
           <button
             type="button"
             onClick={onExploreJobs}
-            className="px-5 py-2.5 rounded-xl bg-[#00C896] hover:bg-[#00E5AA] text-[#0A0A0A] text-xs font-bold inline-flex items-center gap-2 cursor-pointer shadow-sm"
+            className="btn-quickjob-primary px-5 py-2.5 rounded-xl bg-[#8B5CF6] hover:bg-[#A78BFA] text-white text-xs font-bold inline-flex items-center gap-2 cursor-pointer shadow-sm"
           >
             <Compass className="w-4 h-4" />
             <span>Discover Opportunities</span>

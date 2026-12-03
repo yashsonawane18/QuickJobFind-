@@ -158,7 +158,7 @@ export const StepProfileReview: React.FC<StepProfileReviewProps> = ({
             Auto-populated from {resumeFileName ? `"${resumeFileName}"` : 'your resume'}. Verified against {targetJob?.title || 'target role'}.
           </p>
         </div>
-        <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-semibold">
+        <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#8B5CF6]/15 border border-[#8B5CF6]/30 text-[#A78BFA] text-xs font-semibold">
           <Sparkles className="w-3.5 h-3.5" />
           <span>Auto-Populated</span>
         </div>
@@ -166,12 +166,12 @@ export const StepProfileReview: React.FC<StepProfileReviewProps> = ({
 
       {/* Live ATS Compatibility Card */}
       {targetJob && (
-        <div className="p-4 rounded-2xl bg-gradient-to-br from-zinc-900 via-zinc-900/90 to-zinc-950 border border-emerald-500/30 space-y-3 shadow-xl">
+        <div className="p-4 rounded-2xl bg-gradient-to-br from-zinc-900 via-zinc-900/90 to-zinc-950 border border-[#8B5CF6]/30 space-y-3 shadow-xl">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <FileCheck className="w-5 h-5 text-emerald-400" />
+              <FileCheck className="w-5 h-5 text-[#A78BFA]" />
               <div>
-                <h4 className="text-sm font-bold text-white">Live ATS Resume Score for: <span className="text-[#00C896]">{targetJob.title}</span></h4>
+                <h4 className="text-sm font-bold text-white">Live ATS Resume Score for: <span className="text-[#A78BFA]">{targetJob.title}</span></h4>
                 <p className="text-[11px] text-zinc-400">{targetJob.company}</p>
               </div>
             </div>
@@ -184,7 +184,7 @@ export const StepProfileReview: React.FC<StepProfileReviewProps> = ({
               <div className="flex items-center gap-2">
                 <span className={`px-3 py-1 rounded-full text-sm font-black border ${
                   atsResult.ats_score >= 85
-                    ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40'
+                    ? 'bg-[#8B5CF6]/20 text-[#A78BFA] border-[#8B5CF6]/40'
                     : atsResult.ats_score >= 70
                     ? 'bg-amber-500/20 text-amber-400 border-amber-500/40'
                     : 'bg-red-500/20 text-red-400 border-red-500/40'
@@ -201,13 +201,13 @@ export const StepProfileReview: React.FC<StepProfileReviewProps> = ({
               
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                 {atsResult.matched_skills && atsResult.matched_skills.length > 0 && (
-                  <div className="p-2.5 rounded-xl bg-emerald-950/30 border border-emerald-500/20 space-y-1">
-                    <span className="text-[10px] font-bold text-emerald-400 uppercase tracking-wider block">
+                  <div className="p-2.5 rounded-xl bg-[#8B5CF6]/10 border border-[#8B5CF6]/25 space-y-1">
+                    <span className="text-[10px] font-bold text-[#A78BFA] uppercase tracking-wider block">
                       ✓ Matched Skills ({atsResult.matched_skills.length})
                     </span>
                     <div className="flex flex-wrap gap-1">
                       {atsResult.matched_skills.map((s) => (
-                        <span key={s} className="px-1.5 py-0.5 rounded text-[10px] bg-emerald-500/20 text-emerald-300 font-medium">
+                        <span key={s} className="px-1.5 py-0.5 rounded text-[10px] bg-[#8B5CF6]/20 text-purple-200 font-medium">
                           {s}
                         </span>
                       ))}
@@ -254,7 +254,7 @@ export const StepProfileReview: React.FC<StepProfileReviewProps> = ({
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="e.g. John Doe"
-            className="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-[#00C896] transition-colors"
+            className="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-[#8B5CF6] transition-colors"
           />
         </div>
 
@@ -270,7 +270,7 @@ export const StepProfileReview: React.FC<StepProfileReviewProps> = ({
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="e.g. john.doe@example.com"
-            className="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-[#00C896] transition-colors"
+            className="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-[#8B5CF6] transition-colors"
           />
         </div>
 
@@ -285,7 +285,7 @@ export const StepProfileReview: React.FC<StepProfileReviewProps> = ({
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
             placeholder="e.g. +91 98765 43210"
-            className="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-[#00C896] transition-colors"
+            className="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-[#8B5CF6] transition-colors"
           />
         </div>
 
@@ -300,7 +300,7 @@ export const StepProfileReview: React.FC<StepProfileReviewProps> = ({
             value={location}
             onChange={(e) => setLocation(e.target.value)}
             placeholder="e.g. Pune, Maharashtra, India"
-            className="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-[#00C896] transition-colors"
+            className="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-[#8B5CF6] transition-colors"
           />
         </div>
 
@@ -317,7 +317,7 @@ export const StepProfileReview: React.FC<StepProfileReviewProps> = ({
             max="40"
             value={experienceYears}
             onChange={(e) => setExperienceYears(parseFloat(e.target.value) || 0)}
-            className="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-[#00C896] transition-colors"
+            className="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-[#8B5CF6] transition-colors"
           />
         </div>
 
@@ -332,7 +332,7 @@ export const StepProfileReview: React.FC<StepProfileReviewProps> = ({
             value={primaryDomain}
             onChange={(e) => setPrimaryDomain(e.target.value)}
             placeholder="e.g. Backend Engineering / AI"
-            className="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-[#00C896] transition-colors"
+            className="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-[#8B5CF6] transition-colors"
           />
         </div>
       </div>
@@ -375,14 +375,14 @@ export const StepProfileReview: React.FC<StepProfileReviewProps> = ({
               }
             }}
             placeholder="Add a skill (e.g. Docker, PyTorch, FastAPI) and press Enter"
-            className="flex-1 bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-[#00C896]"
+            className="flex-1 bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-[#8B5CF6]"
           />
           <button
             type="button"
             onClick={handleAddSkill}
             className="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-bold text-white flex items-center gap-1 border-2 border-zinc-600 hover:border-zinc-400 transition-all shadow-sm"
           >
-            <Plus className="w-3.5 h-3.5 text-[#00C896]" />
+            <Plus className="w-3.5 h-3.5 text-[#A78BFA]" />
             <span>Add</span>
           </button>
         </div>
@@ -400,7 +400,7 @@ export const StepProfileReview: React.FC<StepProfileReviewProps> = ({
             value={education}
             onChange={(e) => setEducation(e.target.value)}
             placeholder="e.g. B.Tech Computer Science, Pune University"
-            className="w-full bg-zinc-900 border-2 border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-[#00C896]"
+            className="w-full bg-zinc-900 border-2 border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-[#8B5CF6]"
           />
         </div>
 
@@ -414,7 +414,7 @@ export const StepProfileReview: React.FC<StepProfileReviewProps> = ({
             value={linkedin}
             onChange={(e) => setLinkedin(e.target.value)}
             placeholder="https://linkedin.com/in/username"
-            className="w-full bg-zinc-900 border-2 border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-[#00C896]"
+            className="w-full bg-zinc-900 border-2 border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-[#8B5CF6]"
           />
         </div>
       </div>
@@ -432,7 +432,7 @@ export const StepProfileReview: React.FC<StepProfileReviewProps> = ({
 
         <button
           type="submit"
-          className="px-7 py-2.5 rounded-xl bg-[#00C896] hover:bg-[#00E5AA] text-black font-black text-xs flex items-center gap-2 border-2 border-[#00E5AA] shadow-xl shadow-[#00C896]/30 hover:scale-105 transition-all"
+          className="btn-quickjob-primary px-7 py-2.5 rounded-xl bg-[#8B5CF6] hover:bg-[#A78BFA] text-white font-black text-xs flex items-center gap-2 hover:scale-105 transition-all cursor-pointer"
         >
           <span>View Job Recommendations</span>
           <ArrowRight className="w-3.5 h-3.5" />

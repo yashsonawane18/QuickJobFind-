@@ -115,8 +115,8 @@ export const RecommendedJobsSection: React.FC<RecommendedJobsSectionProps> = ({
       {/* Header Block */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-7">
         <div>
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#1C1E24] text-[#00C896] text-xs font-semibold uppercase tracking-wider mb-2 border border-[#2D303B]">
-            <Sparkles className="w-3.5 h-3.5 text-[#00C896]" />
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#1C1E24] text-[#A78BFA] text-xs font-semibold uppercase tracking-wider mb-2 border border-[#2D303B]">
+            <Sparkles className="w-3.5 h-3.5 text-[#8B5CF6]" />
             <span>Curated For Experienced Professionals</span>
           </div>
           <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
@@ -127,11 +127,11 @@ export const RecommendedJobsSection: React.FC<RecommendedJobsSectionProps> = ({
           </p>
         </div>
 
-        {/* View All In Search Action (Clean solid emerald) */}
+        {/* View All In Search Action */}
         <button
           type="button"
           onClick={() => onApplyRoleToSearch(activeRoleObj.keyword, activeRoleObj.seniority)}
-          className="inline-flex items-center gap-1.5 text-sm font-bold text-[#00C896] hover:text-[#00E5AA] transition-colors cursor-pointer shrink-0"
+          className="inline-flex items-center gap-1.5 text-sm font-bold text-[#A78BFA] hover:text-purple-300 transition-colors cursor-pointer shrink-0"
         >
           <span>Explore all {activeRoleObj.name} roles</span>
           <ArrowRight className="w-4 h-4" />
@@ -149,7 +149,7 @@ export const RecommendedJobsSection: React.FC<RecommendedJobsSectionProps> = ({
               onClick={() => setSelectedRoleId(role.id)}
               className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-colors shrink-0 flex items-center gap-2 cursor-pointer border ${
                 isSelected
-                  ? 'bg-[#00C896] text-[#0A0A0A] border-transparent shadow-sm'
+                  ? 'bg-[#8B5CF6] text-white border-transparent shadow-sm'
                   : 'bg-[#1C1E24] hover:bg-[#252832] text-zinc-200 hover:text-white border-[#2D303B] hover:border-[#3D404E]'
               }`}
             >
@@ -157,7 +157,7 @@ export const RecommendedJobsSection: React.FC<RecommendedJobsSectionProps> = ({
               <span
                 className={`text-[10px] px-1.5 py-0.5 rounded-md font-mono ${
                   isSelected
-                    ? 'bg-black/20 text-[#0A0A0A] font-bold'
+                    ? 'bg-white/20 text-white font-bold'
                     : 'bg-[#252832] text-zinc-300'
                 }`}
               >
@@ -204,7 +204,7 @@ export const RecommendedJobsSection: React.FC<RecommendedJobsSectionProps> = ({
             return (
               <div
                 key={job.id}
-                className="bg-[#141519] hover:bg-[#181A20] border border-[#262830] hover:border-[#00C896]/50 rounded-2xl p-5 transition-colors duration-200 flex flex-col justify-between shadow-md"
+                className="bg-[#141519] hover:bg-[#181A20] border border-[#262830] hover:border-[#8B5CF6]/50 rounded-2xl p-5 transition-colors duration-200 flex flex-col justify-between shadow-md"
               >
                 <div>
                   {/* Top: Official Logo, Title, Bookmark */}
@@ -221,7 +221,7 @@ export const RecommendedJobsSection: React.FC<RecommendedJobsSectionProps> = ({
                         </span>
                         <h4
                           onClick={() => onSelectJobForDetail(job)}
-                          className="text-sm font-bold text-white hover:text-[#00C896] transition-colors cursor-pointer line-clamp-1"
+                          className="text-sm font-bold text-white hover:text-[#A78BFA] transition-colors cursor-pointer line-clamp-1"
                           title={job?.job_title}
                         >
                           {job?.job_title}
@@ -247,7 +247,7 @@ export const RecommendedJobsSection: React.FC<RecommendedJobsSectionProps> = ({
                   <div className="space-y-1.5 text-xs text-zinc-200 mb-3 bg-[#1C1E24] border border-[#2D303B] rounded-xl p-3">
                     <div className="flex items-center justify-between">
                       <span className="text-zinc-400 flex items-center gap-1.5">
-                        <Briefcase className="w-3.5 h-3.5 text-[#00C896]" />
+                        <Briefcase className="w-3.5 h-3.5 text-[#8B5CF6]" />
                         <span>Experience</span>
                       </span>
                       <span className="font-semibold text-zinc-100 truncate">{displayExp}</span>
@@ -255,15 +255,15 @@ export const RecommendedJobsSection: React.FC<RecommendedJobsSectionProps> = ({
 
                     <div className="flex items-center justify-between">
                       <span className="text-zinc-400 flex items-center gap-1.5">
-                        <IndianRupee className="w-3.5 h-3.5 text-[#00C896]" />
+                        <IndianRupee className="w-3.5 h-3.5 text-[#8B5CF6]" />
                         <span>Compensation</span>
                       </span>
-                      <span className="font-bold text-[#00C896] truncate">{displaySalary}</span>
+                      <span className="font-bold text-[#A78BFA] truncate">{displaySalary}</span>
                     </div>
 
                     <div className="flex items-center justify-between">
                       <span className="text-zinc-400 flex items-center gap-1.5">
-                        <MapPin className="w-3.5 h-3.5 text-[#00C896]" />
+                        <MapPin className="w-3.5 h-3.5 text-[#8B5CF6]" />
                         <span>Location</span>
                       </span>
                       <span className="font-medium text-zinc-200 truncate max-w-[140px]">
@@ -305,7 +305,7 @@ export const RecommendedJobsSection: React.FC<RecommendedJobsSectionProps> = ({
                   <button
                     type="button"
                     onClick={() => onApplyRoleToSearch(job.job_title)}
-                    className="py-2 px-3.5 rounded-xl bg-[#00C896] hover:bg-[#00E5AA] text-[#0A0A0A] text-xs font-bold transition-colors flex items-center gap-1 cursor-pointer shadow-sm"
+                    className="btn-quickjob-primary py-2 px-3.5 rounded-xl bg-[#8B5CF6] hover:bg-[#A78BFA] text-white text-xs font-bold transition-colors flex items-center gap-1 cursor-pointer shadow-sm"
                     title="Find more jobs like this"
                   >
                     <span>More</span>
@@ -319,7 +319,7 @@ export const RecommendedJobsSection: React.FC<RecommendedJobsSectionProps> = ({
       ) : (
         /* Empty State */
         <div className="bg-[#141519] rounded-2xl border border-dashed border-[#262830] p-10 text-center">
-          <div className="w-12 h-12 rounded-xl bg-[#1C1E24] text-[#00C896] flex items-center justify-center mx-auto mb-3 border border-[#2D303B]">
+          <div className="w-12 h-12 rounded-xl bg-[#1C1E24] text-[#A78BFA] flex items-center justify-center mx-auto mb-3 border border-[#2D303B]">
             <Sparkles className="w-6 h-6" />
           </div>
           <h3 className="text-base font-bold text-white">No live recommendations cached right now</h3>
@@ -329,7 +329,7 @@ export const RecommendedJobsSection: React.FC<RecommendedJobsSectionProps> = ({
           <button
             type="button"
             onClick={() => onApplyRoleToSearch(activeRoleObj.keyword)}
-            className="px-5 py-2.5 rounded-xl bg-[#00C896] hover:bg-[#00E5AA] text-[#0A0A0A] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shadow-sm"
+            className="btn-quickjob-primary px-5 py-2.5 rounded-xl bg-[#8B5CF6] hover:bg-[#A78BFA] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shadow-sm"
           >
             <span>Search {activeRoleObj.name} Roles</span>
             <ArrowRight className="w-3.5 h-3.5" />
