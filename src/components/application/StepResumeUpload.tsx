@@ -129,7 +129,7 @@ export const StepResumeUpload: React.FC<StepResumeUploadProps> = ({ onParsed, on
           <div className="py-6 flex flex-col items-center justify-center space-y-4">
             <div className="relative">
               <div className="w-16 h-16 rounded-full border-4 border-zinc-700 border-t-[#8B5CF6] animate-spin flex items-center justify-center" />
-              <FileText className="w-6 h-6 text-[#A78BFA] absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />
+              <FileText className="w-6 h-6 text-[#8B5CF6] absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />
             </div>
             <div className="w-full max-w-xs space-y-2">
               <div className="flex justify-between text-xs text-zinc-400 font-medium">
@@ -149,7 +149,7 @@ export const StepResumeUpload: React.FC<StepResumeUploadProps> = ({ onParsed, on
           </div>
         ) : (
           <div className="py-6 flex flex-col items-center justify-center space-y-4">
-            <div className="w-16 h-16 rounded-2xl bg-zinc-800/80 border border-zinc-700 flex items-center justify-center text-[#A78BFA] shadow-md group-hover:scale-105 transition-transform">
+            <div className="w-16 h-16 rounded-2xl bg-zinc-800/80 border border-zinc-700 flex items-center justify-center text-[#8B5CF6] shadow-md group-hover:scale-105 transition-transform">
               <UploadCloud className="w-8 h-8" />
             </div>
             <div className="space-y-1">
@@ -160,7 +160,7 @@ export const StepResumeUpload: React.FC<StepResumeUploadProps> = ({ onParsed, on
                 Supports PDF, DOCX, or TXT (Max 15MB)
               </p>
             </div>
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#8B5CF6]/15 border border-[#8B5CF6]/25 text-[#A78BFA] text-xs font-medium">
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#8B5CF6]/10 border border-[#8B5CF6]/25 text-[#A78BFA] text-xs font-medium">
               <Sparkles className="w-3.5 h-3.5" />
               <span>Smart AI/ATS Auto-Population</span>
             </div>
@@ -180,7 +180,7 @@ export const StepResumeUpload: React.FC<StepResumeUploadProps> = ({ onParsed, on
             className="px-3.5 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 border-2 border-zinc-600 hover:border-zinc-400 text-xs font-bold text-white flex items-center gap-1.5 transition-all shadow-sm"
           >
             <span>Fill Form Manually</span>
-            <ArrowRight className="w-3.5 h-3.5 text-[#A78BFA]" />
+            <ArrowRight className="w-3.5 h-3.5 text-[#8B5CF6]" />
           </button>
         )}
       </div>

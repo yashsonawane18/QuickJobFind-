@@ -183,7 +183,7 @@ export function generateAutoScript(data: AutoScriptJobData): string {
   // Output summary
   console.log("%c[QuickJob AutoScript] Summary:", "color: #8B5CF6; font-weight: bold;");
   if (results.filled.length > 0) {
-    console.log("%c✅ Successfully filled:\\n" + results.filled.map(s => "  • " + s).join("\\n"), "color: #10B981;");
+    console.log("%c✅ Successfully filled:\\n" + results.filled.map(s => "  • " + s).join("\\n"), "color: #8B5CF6;");
   }
   if (results.missing.length > 0) {
     console.warn("[QuickJob AutoScript] ⚠️ Could not automatically find selectors for:\\n" + results.missing.map(s => "  • " + s).join("\\n") + "\\nPlease verify the form fields are visible on screen.");

@@ -2,8 +2,7 @@ import React, { useEffect, useState, useRef } from 'react';
 
 /**
  * ExecutiveCursor.tsx
- * Ultra-sleek, precision cursor with interactive hover dynamics for executive web applications.
- * Automatically respects touch/mobile devices and accessibility settings.
+ * Precision purple-and-white interactive cursor with smooth hover dynamics.
  */
 export const ExecutiveCursor: React.FC = () => {
   const [isVisible, setIsVisible] = useState(false);
@@ -12,7 +11,6 @@ export const ExecutiveCursor: React.FC = () => {
   const [isTextInput, setIsTextInput] = useState(false);
   const [isTouchDevice, setIsTouchDevice] = useState(true);
 
-  // Position references for 60fps smooth animation
   const mousePos = useRef({ x: -100, y: -100 });
   const ringPos = useRef({ x: -100, y: -100 });
   const ringRef = useRef<HTMLDivElement>(null);
@@ -20,7 +18,6 @@ export const ExecutiveCursor: React.FC = () => {
   const rafId = useRef<number | null>(null);
 
   useEffect(() => {
-    // Check if device supports fine mouse pointer (desktop/laptop)
     const hasFinePointer = window.matchMedia('(pointer: fine)').matches;
     if (!hasFinePointer) {
       setIsTouchDevice(true);
@@ -32,7 +29,6 @@ export const ExecutiveCursor: React.FC = () => {
       mousePos.current = { x: e.clientX, y: e.clientY };
       if (!isVisible) setIsVisible(true);
 
-      // Check interactive element under cursor
       const target = e.target as HTMLElement | null;
       if (target) {
         const isClickable = Boolean(
@@ -41,7 +37,7 @@ export const ExecutiveCursor: React.FC = () => {
           )
         );
         const isText = Boolean(
-          target.closest('input[type="text"], input[type="email"], input[type="search"], textarea, [contenteditable="true"]')
+          target.closest('input[type="text"], input[type="email"], input[type="password"], input[type="search"], textarea, [contenteditable="true"]')
         );
 
         setIsHovered(isClickable);
@@ -61,9 +57,7 @@ export const ExecutiveCursor: React.FC = () => {
     document.body.addEventListener('mouseleave', onMouseLeave);
     document.body.addEventListener('mouseenter', onMouseEnter);
 
-    // Smooth animation loop for trailing ring
     const animate = () => {
-      // Lerp for smooth spring following effect
       const ease = 0.22;
       ringPos.current.x += (mousePos.current.x - ringPos.current.x) * ease;
       ringPos.current.y += (mousePos.current.y - ringPos.current.y) * ease;
@@ -97,22 +91,22 @@ export const ExecutiveCursor: React.FC = () => {
 
   return (
     <>
-      {/* Precision Inner Dot */}
+      {/* Precision Inner Dot (White & Lilac) */}
       <div
         ref={dotRef}
         aria-hidden="true"
         className={`fixed top-0 left-0 pointer-events-none z-[99999] rounded-full transition-transform duration-75 ease-out ${
           isTextInput
-            ? 'w-1 h-4 bg-[#8B5CF6] rounded-xs opacity-70'
+            ? 'w-1 h-4 bg-[#A78BFA] rounded-xs opacity-75'
             : isClicked
-            ? 'w-1.5 h-1.5 bg-[#A78BFA] scale-75'
+            ? 'w-1.5 h-1.5 bg-white scale-75'
             : isHovered
-            ? 'w-2 h-2 bg-[#A78BFA] scale-125 shadow-[0_0_8px_#A78BFA]'
-            : 'w-1.5 h-1.5 bg-[#8B5CF6] opacity-90'
+            ? 'w-2 h-2 bg-white scale-125 shadow-[0_0_10px_#8B5CF6]'
+            : 'w-1.5 h-1.5 bg-[#A78BFA] opacity-90'
         }`}
       />
 
-      {/* Floating Interactive Outer Ring */}
+      {/* Floating Interactive Outer Ring (Purple Glow) */}
       <div
         ref={ringRef}
         aria-hidden="true"
@@ -120,10 +114,10 @@ export const ExecutiveCursor: React.FC = () => {
           isTextInput
             ? 'w-0 h-0 border-transparent opacity-0'
             : isClicked
-            ? 'w-7 h-7 border border-[#A78BFA] bg-[#8B5CF6]/20 scale-90 shadow-[0_0_12px_rgba(139,92,246,0.4)]'
+            ? 'w-7 h-7 border border-[#A78BFA] bg-[#8B5CF6]/20 scale-90 shadow-[0_0_14px_rgba(139,92,246,0.5)]'
             : isHovered
-            ? 'w-11 h-11 border-2 border-[#A78BFA] bg-[#8B5CF6]/15 shadow-[0_0_20px_rgba(139,92,246,0.35)] scale-110'
-            : 'w-7 h-7 border border-[#8B5CF6]/45 bg-transparent opacity-60'
+            ? 'w-11 h-11 border-2 border-[#A78BFA] bg-[#8B5CF6]/15 shadow-[0_0_24px_rgba(139,92,246,0.45)] scale-110'
+            : 'w-7 h-7 border border-[#8B5CF6]/50 bg-transparent opacity-70'
         }`}
       />
     </>

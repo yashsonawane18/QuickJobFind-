@@ -158,7 +158,7 @@ export const StepProfileReview: React.FC<StepProfileReviewProps> = ({
             Auto-populated from {resumeFileName ? `"${resumeFileName}"` : 'your resume'}. Verified against {targetJob?.title || 'target role'}.
           </p>
         </div>
-        <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#8B5CF6]/15 border border-[#8B5CF6]/30 text-[#A78BFA] text-xs font-semibold">
+        <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#8B5CF6]/10 border border-[#8B5CF6]/25 text-[#A78BFA] text-xs font-semibold">
           <Sparkles className="w-3.5 h-3.5" />
           <span>Auto-Populated</span>
         </div>
@@ -166,12 +166,12 @@ export const StepProfileReview: React.FC<StepProfileReviewProps> = ({
 
       {/* Live ATS Compatibility Card */}
       {targetJob && (
-        <div className="p-4 rounded-2xl bg-gradient-to-br from-zinc-900 via-zinc-900/90 to-zinc-950 border border-[#8B5CF6]/30 space-y-3 shadow-xl">
+        <div className="p-4 rounded-2xl bg-gradient-to-br from-zinc-900 via-zinc-900/90 to-zinc-950 border border-[#8B5CF6]/35 space-y-3 shadow-xl">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <FileCheck className="w-5 h-5 text-[#A78BFA]" />
               <div>
-                <h4 className="text-sm font-bold text-white">Live ATS Resume Score for: <span className="text-[#A78BFA]">{targetJob.title}</span></h4>
+                <h4 className="text-sm font-bold text-white">Live ATS Resume Score for: <span className="text-[#8B5CF6]">{targetJob.title}</span></h4>
                 <p className="text-[11px] text-zinc-400">{targetJob.company}</p>
               </div>
             </div>
@@ -184,7 +184,7 @@ export const StepProfileReview: React.FC<StepProfileReviewProps> = ({
               <div className="flex items-center gap-2">
                 <span className={`px-3 py-1 rounded-full text-sm font-black border ${
                   atsResult.ats_score >= 85
-                    ? 'bg-[#8B5CF6]/20 text-[#A78BFA] border-[#8B5CF6]/40'
+                    ? 'bg-[#8B5CF6]/20 text-[#A78BFA] border-[#8B5CF6]/45'
                     : atsResult.ats_score >= 70
                     ? 'bg-amber-500/20 text-amber-400 border-amber-500/40'
                     : 'bg-red-500/20 text-red-400 border-red-500/40'
@@ -207,7 +207,7 @@ export const StepProfileReview: React.FC<StepProfileReviewProps> = ({
                     </span>
                     <div className="flex flex-wrap gap-1">
                       {atsResult.matched_skills.map((s) => (
-                        <span key={s} className="px-1.5 py-0.5 rounded text-[10px] bg-[#8B5CF6]/20 text-purple-200 font-medium">
+                        <span key={s} className="px-1.5 py-0.5 rounded text-[10px] bg-[#8B5CF6]/20 text-[#C4B5FD] font-medium">
                           {s}
                         </span>
                       ))}
@@ -382,7 +382,7 @@ export const StepProfileReview: React.FC<StepProfileReviewProps> = ({
             onClick={handleAddSkill}
             className="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-bold text-white flex items-center gap-1 border-2 border-zinc-600 hover:border-zinc-400 transition-all shadow-sm"
           >
-            <Plus className="w-3.5 h-3.5 text-[#A78BFA]" />
+            <Plus className="w-3.5 h-3.5 text-[#8B5CF6]" />
             <span>Add</span>
           </button>
         </div>
@@ -432,7 +432,7 @@ export const StepProfileReview: React.FC<StepProfileReviewProps> = ({
 
         <button
           type="submit"
-          className="btn-quickjob-primary px-7 py-2.5 rounded-xl bg-[#8B5CF6] hover:bg-[#A78BFA] text-white font-black text-xs flex items-center gap-2 hover:scale-105 transition-all cursor-pointer"
+          className="px-7 py-2.5 rounded-xl bg-gradient-to-r from-[#8B5CF6] to-[#7C3AED] hover:from-[#A78BFA] hover:to-[#8B5CF6] text-white shadow-[0_0_20px_rgba(139,92,246,0.4)] font-black text-xs flex items-center gap-2 border-2 border-[#A78BFA] shadow-xl shadow-[0_0_20px_rgba(139,92,246,0.4)] hover:scale-105 transition-all"
         >
           <span>View Job Recommendations</span>
           <ArrowRight className="w-3.5 h-3.5" />

@@ -61,13 +61,13 @@ export const StepSuccessReceipt: React.FC<StepSuccessReceiptProps> = ({
 
       {/* Unlocked Official Career Portal / LinkedIn Job Link */}
       {applicationUrl ? (
-        <div className="p-5 rounded-2xl bg-gradient-to-br from-[#8B5CF6]/20 via-zinc-900 to-blue-950/40 border-2 border-[#8B5CF6] max-w-md mx-auto text-left space-y-3 shadow-2xl shadow-[#8B5CF6]/15">
+        <div className="p-5 rounded-2xl bg-gradient-to-br from-[#8B5CF6]/20 via-zinc-900 to-blue-950/40 border-2 border-[#8B5CF6] max-w-md mx-auto text-left space-y-3 shadow-2xl shadow-[#8B5CF6]/10">
           <div className="flex items-center justify-between pb-2 border-b border-zinc-800">
             <div className="flex items-center gap-2">
-              <span className="w-6 h-6 rounded-full bg-[#8B5CF6]/20 flex items-center justify-center text-[#A78BFA]">
+              <span className="w-6 h-6 rounded-full bg-[#8B5CF6]/20 flex items-center justify-center text-[#8B5CF6]">
                 <Unlock className="w-3.5 h-3.5" />
               </span>
-              <span className="text-xs font-bold uppercase tracking-wider text-[#A78BFA]">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#8B5CF6]">
                 Official Requisition Link Unlocked
               </span>
             </div>
@@ -92,7 +92,7 @@ export const StepSuccessReceipt: React.FC<StepSuccessReceiptProps> = ({
             className={`w-full py-3.5 px-4 rounded-xl font-black text-sm flex items-center justify-center gap-2 border-2 shadow-xl transition-all hover:scale-[1.02] ${
               applicationUrl.includes('linkedin.com')
                 ? 'bg-[#0077b5] hover:bg-[#005e93] text-white border-blue-400 shadow-blue-900/40'
-                : 'btn-quickjob-primary bg-[#8B5CF6] hover:bg-[#A78BFA] text-white border-[#A78BFA] shadow-[#8B5CF6]/30'
+                : 'bg-gradient-to-r from-[#8B5CF6] to-[#7C3AED] hover:from-[#A78BFA] hover:to-[#8B5CF6] text-white shadow-[0_0_20px_rgba(139,92,246,0.4)] border-[#A78BFA] shadow-[0_0_20px_rgba(139,92,246,0.4)]'
             }`}
           >
             <span>{applicationUrl.includes('linkedin.com') ? 'Proceed to Official LinkedIn Post' : 'Proceed to Official Career Portal'}</span>
@@ -110,7 +110,7 @@ export const StepSuccessReceipt: React.FC<StepSuccessReceiptProps> = ({
           <button
             type="button"
             onClick={handleCopyId}
-            className="flex items-center gap-1 text-xs font-mono text-[#A78BFA] hover:underline"
+            className="flex items-center gap-1 text-xs font-mono text-[#8B5CF6] hover:underline"
           >
             <Copy className="w-3.5 h-3.5" />
             <span>Copy</span>
@@ -142,7 +142,7 @@ export const StepSuccessReceipt: React.FC<StepSuccessReceiptProps> = ({
       </div>
 
       {/* Recruiter Follow-up Timeline Box */}
-      <div className="p-3.5 rounded-xl bg-[#8B5CF6]/10 border border-[#8B5CF6]/25 max-w-md mx-auto text-xs text-purple-200 space-y-1">
+      <div className="p-3.5 rounded-xl bg-[#8B5CF6]/10 border border-[#8B5CF6]/25 max-w-md mx-auto text-xs text-[#C4B5FD] space-y-1">
         <p className="font-bold">What happens next?</p>
         <p className="text-zinc-400">
           Hiring managers and recruiters typically review submitted applications within <strong>48 to 72 hours</strong>. Keep an eye on your email for interview scheduling.
@@ -154,7 +154,7 @@ export const StepSuccessReceipt: React.FC<StepSuccessReceiptProps> = ({
         <button
           type="button"
           onClick={onDone}
-          className="btn-quickjob-primary px-8 py-3.5 rounded-xl bg-[#8B5CF6] hover:bg-[#A78BFA] text-white font-black text-sm inline-flex items-center gap-2 hover:scale-105 transition-all cursor-pointer"
+          className="px-8 py-3.5 rounded-xl bg-gradient-to-r from-[#8B5CF6] to-[#7C3AED] hover:from-[#A78BFA] hover:to-[#8B5CF6] text-white shadow-[0_0_20px_rgba(139,92,246,0.4)] font-black text-sm inline-flex items-center gap-2 border-2 border-[#A78BFA] shadow-xl shadow-[0_0_20px_rgba(139,92,246,0.4)] hover:scale-105 transition-all"
         >
           <span>Explore More Verified Jobs</span>
           <ArrowRight className="w-4 h-4" />

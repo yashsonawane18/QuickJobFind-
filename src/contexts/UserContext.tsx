@@ -5,7 +5,7 @@ export interface UserProfile {
   full_name: string;
   email: string;
   role: 'user' | 'admin';
-  status: 'pending' | 'approved' | 'rejected';
+  status: 'approved';
   target_role?: string;
   experience_years?: string;
   created_at?: string;
@@ -19,16 +19,8 @@ export interface UserContextType {
   isAdmin: boolean;
   isLoading: boolean;
   login: (email: string, password: string) => Promise<{ success: boolean; status?: string; message?: string }>;
-  signup: (data: {
-    full_name: string;
-    email: string;
-    password: string;
-    target_role?: string;
-    experience_years?: string;
-  }) => Promise<{ success: boolean; status?: string; message?: string }>;
   logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
-  // Backwards compatibility fields
   user_id: string | null;
   isPremiumUser: boolean;
   setUser: (user_id: string, isPremium: boolean, token: string) => void;
@@ -73,7 +65,6 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
-  // Validate session on mount
   const refreshUser = useCallback(async () => {
     const activeToken = token || localStorage.getItem('quickjob_token') || localStorage.getItem('token');
     if (!activeToken) {
@@ -96,7 +87,6 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         localStorage.setItem('quickjob_user', JSON.stringify(userData));
         localStorage.setItem('quickjob_token', activeToken);
       } else {
-        // Invalid or expired token or revoked status
         localStorage.removeItem('quickjob_token');
         localStorage.removeItem('quickjob_user');
         localStorage.removeItem('token');
@@ -104,7 +94,7 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         setUserState(null);
       }
     } catch {
-      // Network offline - keep cached user if approved
+      // Network offline - keep cached session
     } finally {
       setIsLoading(false);
     }
@@ -136,14 +126,6 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         return { success: true, status: 'approved' };
       }
 
-      // Check status gating (403 or specific status)
-      if (data.status === 'pending') {
-        return { success: false, status: 'pending', message: data.message || 'Your account is waiting for admin approval.' };
-      }
-      if (data.status === 'rejected') {
-        return { success: false, status: 'rejected', message: data.message || 'Your request was not approved' };
-      }
-
       return {
         success: false,
         status: 'error',
@@ -154,44 +136,6 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         success: false,
         status: 'error',
         message: err?.message || 'Unable to connect to QuickJob authentication service.',
-      };
-    }
-  };
-
-  const signup = async (data: {
-    full_name: string;
-    email: string;
-    password: string;
-    target_role?: string;
-    experience_years?: string;
-  }): Promise<{ success: boolean; status?: string; message?: string }> => {
-    try {
-      const baseUrl = getApiBaseUrl();
-      const res = await fetch(`${baseUrl}/api/auth/signup`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
-      });
-
-      const resData = await res.json();
-      if (res.ok) {
-        return {
-          success: true,
-          status: 'pending',
-          message: resData.message || 'Your account is waiting for admin approval.',
-        };
-      }
-
-      return {
-        success: false,
-        status: 'error',
-        message: resData.detail || resData.message || 'Registration failed. Please check your inputs.',
-      };
-    } catch (err: any) {
-      return {
-        success: false,
-        status: 'error',
-        message: err?.message || 'Unable to reach the registration server.',
       };
     }
   };
@@ -210,7 +154,7 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     setUserState(null);
   };
 
-  const setUser = (userId: string, isPremium: boolean, authToken: string) => {
+  const setUser = (userId: string, _isPremium: boolean, authToken: string) => {
     setToken(authToken);
     localStorage.setItem('quickjob_token', authToken);
     localStorage.setItem('token', authToken);
@@ -221,7 +165,7 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     logout();
   };
 
-  const isAuthenticated = !!token && !!user && user.status === 'approved';
+  const isAuthenticated = !!token && !!user;
   const isAdmin = !!user && user.role === 'admin';
 
   return (
@@ -233,7 +177,6 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         isAdmin,
         isLoading,
         login,
-        signup,
         logout,
         refreshUser,
         user_id: user ? String(user.id) : null,

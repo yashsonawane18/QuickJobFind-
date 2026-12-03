@@ -87,11 +87,11 @@ export const StepReviewSubmit: React.FC<StepReviewSubmitProps> = ({
       {/* Target Job Card */}
       <div className="p-4 rounded-xl bg-gradient-to-r from-zinc-900 via-zinc-900 to-zinc-900/80 border border-zinc-700 space-y-2">
         <div className="flex items-center justify-between">
-          <span className="text-[11px] font-semibold text-[#A78BFA] uppercase tracking-wider">
+          <span className="text-[11px] font-semibold text-[#8B5CF6] uppercase tracking-wider">
             Primary Target Role
           </span>
           {selectedAdditionalJobIds.length > 0 && (
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#8B5CF6]/20 text-[#A78BFA] border border-[#8B5CF6]/30">
+            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#8B5CF6]/20 text-[#A78BFA] border border-[#8B5CF6]/35">
               +{selectedAdditionalJobIds.length} Recommended Roles Included
             </span>
           )}
@@ -170,7 +170,7 @@ export const StepReviewSubmit: React.FC<StepReviewSubmitProps> = ({
         {/* Attached Resume */}
         <div className="pt-2 border-t border-zinc-800 flex items-center justify-between text-xs">
           <div className="flex items-center gap-2 text-zinc-300">
-            <FileText className="w-4 h-4 text-[#A78BFA]" />
+            <FileText className="w-4 h-4 text-[#8B5CF6]" />
             <span className="font-medium">{resumeFile ? resumeFile.name : 'Candidate_Resume.pdf'}</span>
           </div>
           <span className="text-[11px] text-[#A78BFA] flex items-center gap-1 font-semibold">
@@ -196,7 +196,7 @@ export const StepReviewSubmit: React.FC<StepReviewSubmitProps> = ({
           type="button"
           disabled={isSubmitting}
           onClick={handleSubmit}
-          className="btn-quickjob-primary px-8 py-3 rounded-xl bg-[#8B5CF6] hover:bg-[#A78BFA] text-white font-black text-xs flex items-center gap-2 hover:scale-105 transition-all disabled:opacity-50 cursor-pointer"
+          className="px-8 py-3 rounded-xl bg-gradient-to-r from-[#8B5CF6] to-[#7C3AED] hover:from-[#A78BFA] hover:to-[#8B5CF6] text-white shadow-[0_0_20px_rgba(139,92,246,0.4)] font-black text-xs flex items-center gap-2 border-2 border-[#A78BFA] shadow-xl shadow-[0_0_20px_rgba(139,92,246,0.4)] hover:scale-105 transition-all disabled:opacity-50"
         >
           {isSubmitting ? (
             <>

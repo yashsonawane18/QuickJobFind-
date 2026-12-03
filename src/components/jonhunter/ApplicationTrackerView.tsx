@@ -35,10 +35,10 @@ export const ApplicationTrackerView: React.FC<ApplicationTrackerViewProps> = ({
   return (
     <div className="space-y-6 text-white">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#262830]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#262626]">
         <div>
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-[#8B5CF6]/15 border border-[#8B5CF6]/30 flex items-center justify-center text-[#A78BFA]">
+            <div className="w-8 h-8 rounded-xl bg-[#8B5CF6]/15 border border-[#8B5CF6]/35 flex items-center justify-center text-[#A78BFA]">
               <ClipboardList className="w-4 h-4" />
             </div>
             <h2 className="text-2xl font-extrabold text-white">Application Pipeline</h2>
@@ -52,7 +52,7 @@ export const ApplicationTrackerView: React.FC<ApplicationTrackerViewProps> = ({
           <button
             type="button"
             onClick={onOpenFullTracker}
-            className="px-4 py-2 rounded-xl bg-[#20222A] hover:bg-[#2A2D38] text-white border border-[#343744] hover:border-[#4B4F60] text-xs font-semibold transition-colors flex items-center gap-2 cursor-pointer self-start sm:self-auto"
+            className="px-4 py-2 rounded-xl bg-[#18181B] hover:bg-[#27272A] text-white border border-[#27272A] hover:border-[#8B5CF6]/50 text-xs font-semibold transition-colors flex items-center gap-2 cursor-pointer self-start sm:self-auto"
           >
             <span>Open Executive Dashboard Tracker</span>
             <ArrowRight className="w-4 h-4 text-[#A78BFA]" />
@@ -60,28 +60,26 @@ export const ApplicationTrackerView: React.FC<ApplicationTrackerViewProps> = ({
         )}
       </div>
 
-      {/* Auth Notice if not logged in */}
       {!isAuthenticated && (
-        <div className="bg-[#1C1E24] border border-amber-500/35 rounded-2xl p-4 flex items-center gap-3 text-xs text-amber-200">
-          <AlertCircle className="w-5 h-5 text-amber-400 shrink-0" />
+        <div className="bg-[#141414] border border-[#8B5CF6]/35 rounded-2xl p-4 flex items-center gap-3 text-xs text-zinc-200">
+          <AlertCircle className="w-5 h-5 text-[#A78BFA] shrink-0" />
           <span>
-            Sign in to sync your application notes and interview pipeline across all devices.
+            Sign in to sync your application notes and interview pipeline across sessions.
           </span>
         </div>
       )}
 
-      {/* Applied Jobs List */}
       {appliedJobs.length > 0 ? (
         <div className="space-y-3">
           {appliedJobs.map((job) => (
             <div
               key={job.id}
-              className="bg-[#141519] hover:bg-[#181A20] border border-[#262830] hover:border-[#8B5CF6]/50 rounded-2xl p-5 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-md"
+              className="bg-[#141414] hover:bg-[#18181B] border border-[#262626] hover:border-[#8B5CF6]/55 hover:shadow-[0_0_20px_rgba(139,92,246,0.2)] rounded-2xl p-5 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-md"
             >
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2 mb-1">
                   <span className="text-xs font-bold text-zinc-300">{job.company}</span>
-                  <span className="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-md bg-[#8B5CF6]/15 text-[#A78BFA] font-semibold border border-[#8B5CF6]/30">
+                  <span className="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-md bg-[#8B5CF6]/15 text-[#C4B5FD] font-semibold border border-[#8B5CF6]/35">
                     <CheckCircle2 className="w-3 h-3 text-[#A78BFA]" />
                     <span>Applied</span>
                   </span>
@@ -98,7 +96,7 @@ export const ApplicationTrackerView: React.FC<ApplicationTrackerViewProps> = ({
                   <span>{job.discovered_at || 'Recently applied'}</span>
                 </div>
                 {job.remarks && (
-                  <p className="mt-2 text-xs text-zinc-200 bg-[#1C1E24] border border-[#2D303B] rounded-lg p-2.5">
+                  <p className="mt-2 text-xs text-zinc-200 bg-[#0A0A0A] border border-[#262626] rounded-lg p-2.5">
                     Note: "{job.remarks}"
                   </p>
                 )}
@@ -108,7 +106,7 @@ export const ApplicationTrackerView: React.FC<ApplicationTrackerViewProps> = ({
                 <button
                   type="button"
                   onClick={() => onViewDetails(job)}
-                  className="px-4 py-2 rounded-xl bg-[#20222A] hover:bg-[#2A2D38] text-white border border-[#343744] hover:border-[#4B4F60] text-xs font-semibold transition-colors cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-[#18181B] hover:bg-[#27272A] text-white border border-[#27272A] hover:border-[#8B5CF6]/50 text-xs font-semibold transition-colors cursor-pointer"
                 >
                   View Details
                 </button>
@@ -117,10 +115,10 @@ export const ApplicationTrackerView: React.FC<ApplicationTrackerViewProps> = ({
                     href={job.application_url}
                     target="_blank"
                     rel="noreferrer"
-                    className="p-2 rounded-xl bg-[#20222A] hover:bg-[#2A2D38] text-zinc-200 hover:text-white border border-[#343744] hover:border-[#4B4F60] transition-colors"
+                    className="p-2 rounded-xl bg-[#18181B] hover:bg-[#27272A] text-zinc-200 hover:text-white border border-[#27272A] hover:border-[#8B5CF6]/50 transition-colors"
                     title="Open career portal link"
                   >
-                    <ExternalLink className="w-4 h-4" />
+                    <ExternalLink className="w-4 h-4 text-[#A78BFA]" />
                   </a>
                 )}
               </div>
@@ -128,18 +126,18 @@ export const ApplicationTrackerView: React.FC<ApplicationTrackerViewProps> = ({
           ))}
         </div>
       ) : (
-        <div className="bg-[#141519] rounded-2xl border border-dashed border-[#262830] p-12 text-center">
-          <div className="w-14 h-14 rounded-2xl bg-[#1C1E24] border border-[#2D303B] flex items-center justify-center text-zinc-300 mx-auto mb-4">
+        <div className="bg-[#141414] rounded-2xl border border-dashed border-[#262626] p-12 text-center">
+          <div className="w-14 h-14 rounded-2xl bg-[#18181B] border border-[#27272A] flex items-center justify-center text-[#A78BFA] mx-auto mb-4">
             <ClipboardList className="w-7 h-7" />
           </div>
           <h3 className="text-lg font-bold text-white">No Applied Requisitions Tracked</h3>
           <p className="text-sm text-zinc-300 max-w-md mx-auto mt-1 mb-6 leading-relaxed">
-            When you apply to jobs via QuickJob or mark them as "Applied", they will appear here with real-time status and recruiter follow-ups.
+            When you apply to jobs via QuickJob or mark them as "Applied", they will appear here with real-time status.
           </p>
           <button
             type="button"
             onClick={onExploreJobs}
-            className="btn-quickjob-primary px-5 py-2.5 rounded-xl bg-[#8B5CF6] hover:bg-[#A78BFA] text-white text-xs font-bold inline-flex items-center gap-2 cursor-pointer shadow-sm"
+            className="btn-quickjob-primary px-5 py-2.5 rounded-xl text-white text-xs font-bold inline-flex items-center gap-2 cursor-pointer"
           >
             <Compass className="w-4 h-4" />
             <span>Discover Roles to Apply</span>

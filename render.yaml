@@ -15,10 +15,10 @@ services:
         value: "1"
       - key: DATA_RETENTION_DAYS
         value: "15"
-      - key: ADMIN_EMAIL
-        value: "admin@quickjob.io"
-      - key: ADMIN_PASSWORD
-        value: "QuickJobAdmin2025!"
+      - key: AUTH_EMAIL
+        sync: false
+      - key: AUTH_PASSWORD
+        sync: false
       - key: JWT_SECRET
         generateValue: true
 

@@ -118,14 +118,14 @@ export const ApplicationFlowModal: React.FC<ApplicationFlowModalProps> = ({
         <div className="flex items-center justify-between px-6 py-4 border-b border-zinc-800/80 bg-zinc-900/50">
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-xs font-bold text-[#A78BFA] uppercase tracking-wider">
+              <span className="text-xs font-bold text-[#8B5CF6] uppercase tracking-wider">
                 Direct Job Application
               </span>
               <span className="text-zinc-600">•</span>
-              <span className="text-xs text-zinc-400 font-medium">No Login Required</span>
+              <span className="text-xs text-zinc-400 font-medium">QuickJob Direct Dispatch</span>
             </div>
             <h2 className="text-base font-bold text-white truncate max-w-md">
-              Applying for <span className="text-[#A78BFA]">{job.title}</span> at {job.company}
+              Applying for <span className="text-[#8B5CF6]">{job.title}</span> at {job.company}
             </h2>
           </div>
 
@@ -155,7 +155,7 @@ export const ApplicationFlowModal: React.FC<ApplicationFlowModalProps> = ({
                           isPassed
                             ? 'bg-[#8B5CF6] text-white'
                             : isCurrent
-                            ? 'bg-[#8B5CF6] text-white ring-4 ring-[#8B5CF6]/25'
+                            ? 'bg-[#8B5CF6] text-white ring-4 ring-[#8B5CF6]/20'
                             : 'bg-zinc-800 text-zinc-500'
                         }`}
                       >

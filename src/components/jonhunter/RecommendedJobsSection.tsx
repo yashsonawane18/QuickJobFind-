@@ -2,65 +2,28 @@ import React, { useState, useEffect } from 'react';
 import {
   Sparkles,
   ArrowRight,
-  Bookmark,
+  MapPin,
   Briefcase,
   IndianRupee,
-  MapPin,
+  Bookmark,
 } from 'lucide-react';
 import { DiscoveredJobItem, searchInstantJobs } from '../../lib/quickjobDiscoveryApi';
 import { CompanyLogo } from './CompanyLogo';
 
 export interface RecommendedJobsSectionProps {
-  onApplyRoleToSearch: (role: string, seniority?: 'entry' | 'intermediate' | 'senior' | 'lead' | 'manager') => void;
+  onApplyRoleToSearch: (roleKeyword: string, seniority?: 'intermediate' | 'senior' | 'lead' | 'manager') => void;
   onSelectJobForDetail: (job: DiscoveredJobItem) => void;
   savedJobIds: string[];
   onToggleStar: (job: DiscoveredJobItem) => void;
 }
 
-// 6 required roles for experienced candidates (QuickJob does not apply for freshers)
-export const RECOMMENDED_ROLE_TABS = [
-  {
-    id: 'ai_ml',
-    name: 'AI/ML & GenAI',
-    keyword: 'GenAI Machine Learning LLM',
-    tag: 'High Growth',
-    seniority: 'senior' as const,
-  },
-  {
-    id: 'python_dev',
-    name: 'Python Developer',
-    keyword: 'Python Developer FastAPI Django',
-    tag: 'Hot Demand',
-    seniority: 'intermediate' as const,
-  },
-  {
-    id: 'data_analyst',
-    name: 'Data Analyst',
-    keyword: 'Data Analyst BI SQL',
-    tag: 'Consulting Fit',
-    seniority: 'intermediate' as const,
-  },
-  {
-    id: 'fullstack',
-    name: 'Full Stack Developer',
-    keyword: 'Full Stack Developer React Node',
-    tag: 'Top Volume',
-    seniority: 'intermediate' as const,
-  },
-  {
-    id: 'devops_cloud',
-    name: 'Cloud & DevOps',
-    keyword: 'DevOps Kubernetes AWS Cloud',
-    tag: 'High Salary',
-    seniority: 'senior' as const,
-  },
-  {
-    id: 'java_microservices',
-    name: 'Java & Microservices',
-    keyword: 'Java Spring Boot Microservices',
-    tag: 'Enterprise Fit',
-    seniority: 'senior' as const,
-  },
+const RECOMMENDED_ROLE_TABS = [
+  { id: 'fullstack', name: 'Full Stack Engineering', keyword: 'Full Stack Developer', seniority: 'senior' as const, tag: 'React + Python/Node' },
+  { id: 'backend', name: 'Cloud & Backend', keyword: 'Python Cloud Architect', seniority: 'lead' as const, tag: 'Microservices / AWS' },
+  { id: 'genai', name: 'GenAI & LLM Systems', keyword: 'GenAI & LLM Engineer', seniority: 'senior' as const, tag: 'LangChain / PyTorch' },
+  { id: 'data', name: 'Data & Analytics', keyword: 'Data Engineer', seniority: 'senior' as const, tag: 'PySpark / Snowflake' },
+  { id: 'devops', name: 'DevOps & SRE', keyword: 'DevOps Engineer', seniority: 'lead' as const, tag: 'Kubernetes / Terraform' },
+  { id: 'frontend', name: 'Frontend Architecture', keyword: 'React Frontend Architect', seniority: 'lead' as const, tag: 'Next.js / TypeScript' },
 ];
 
 export const RecommendedJobsSection: React.FC<RecommendedJobsSectionProps> = ({
@@ -69,14 +32,12 @@ export const RecommendedJobsSection: React.FC<RecommendedJobsSectionProps> = ({
   savedJobIds,
   onToggleStar,
 }) => {
-  const [selectedRoleId, setSelectedRoleId] = useState<string>('ai_ml');
+  const [selectedRoleId, setSelectedRoleId] = useState<string>('fullstack');
   const [roleJobs, setRoleJobs] = useState<DiscoveredJobItem[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
 
-  const activeRoleObj =
-    RECOMMENDED_ROLE_TABS.find((t) => t.id === selectedRoleId) || RECOMMENDED_ROLE_TABS[0];
+  const activeRoleObj = RECOMMENDED_ROLE_TABS.find((r) => r.id === selectedRoleId) || RECOMMENDED_ROLE_TABS[0];
 
-  // Fetch real jobs when role tab changes
   useEffect(() => {
     let isCurrent = true;
     const fetchRoleRecommendations = async () => {
@@ -85,19 +46,15 @@ export const RecommendedJobsSection: React.FC<RecommendedJobsSectionProps> = ({
         const res = await searchInstantJobs({
           query: activeRoleObj.keyword,
           location: 'All India (Remote & Nationwide)',
-          seniority: activeRoleObj.seniority,
+          experience_level: activeRoleObj.seniority,
           limit: 6,
+          offset: 0,
         });
 
-        if (isCurrent) {
-          if (res && res.jobs && res.jobs.length > 0) {
-            setRoleJobs(res.jobs.slice(0, 6));
-          } else {
-            setRoleJobs([]);
-          }
+        if (isCurrent && res.status === 'SUCCESS') {
+          setRoleJobs(res.jobs || []);
         }
-      } catch (err) {
-        console.error('Failed to fetch recommendations for role:', err);
+      } catch {
         if (isCurrent) setRoleJobs([]);
       } finally {
         if (isCurrent) setLoading(false);
@@ -111,34 +68,33 @@ export const RecommendedJobsSection: React.FC<RecommendedJobsSectionProps> = ({
   }, [selectedRoleId, activeRoleObj.keyword, activeRoleObj.seniority]);
 
   return (
-    <section className="bg-[#101115] border border-[#262830] rounded-2xl sm:rounded-3xl p-6 sm:p-8 text-white shadow-xl">
-      {/* Header Block */}
+    <section className="bg-[#141414] border border-[#262626] rounded-2xl sm:rounded-3xl p-6 sm:p-8 text-white shadow-xl">
+      {/* Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-7">
         <div>
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#1C1E24] text-[#A78BFA] text-xs font-semibold uppercase tracking-wider mb-2 border border-[#2D303B]">
-            <Sparkles className="w-3.5 h-3.5 text-[#8B5CF6]" />
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#8B5CF6]/15 text-[#C4B5FD] text-xs font-semibold uppercase tracking-wider mb-2 border border-[#8B5CF6]/35">
+            <Sparkles className="w-3.5 h-3.5 text-[#A78BFA]" />
             <span>Curated For Experienced Professionals</span>
           </div>
           <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
             Jobs We Think You'll Love
           </h2>
           <p className="mt-1 text-sm text-zinc-300 max-w-xl">
-            Real openings automatically matched to your domain from direct career portals & verified hiring batches.
+            Real openings automatically matched to your domain from direct career portals &amp; verified hiring batches.
           </p>
         </div>
 
-        {/* View All In Search Action */}
         <button
           type="button"
           onClick={() => onApplyRoleToSearch(activeRoleObj.keyword, activeRoleObj.seniority)}
-          className="inline-flex items-center gap-1.5 text-sm font-bold text-[#A78BFA] hover:text-purple-300 transition-colors cursor-pointer shrink-0"
+          className="inline-flex items-center gap-1.5 text-sm font-bold text-[#A78BFA] hover:text-white transition-colors cursor-pointer shrink-0"
         >
           <span>Explore all {activeRoleObj.name} roles</span>
           <ArrowRight className="w-4 h-4" />
         </button>
       </div>
 
-      {/* 6 Role Pills Navigation (Clean, solid contrast) */}
+      {/* Role Pills */}
       <div className="flex items-center gap-2 overflow-x-auto pb-3 mb-6 no-scrollbar">
         {RECOMMENDED_ROLE_TABS.map((role) => {
           const isSelected = selectedRoleId === role.id;
@@ -147,18 +103,18 @@ export const RecommendedJobsSection: React.FC<RecommendedJobsSectionProps> = ({
               key={role.id}
               type="button"
               onClick={() => setSelectedRoleId(role.id)}
-              className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-colors shrink-0 flex items-center gap-2 cursor-pointer border ${
+              className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all shrink-0 flex items-center gap-2 cursor-pointer border ${
                 isSelected
-                  ? 'bg-[#8B5CF6] text-white border-transparent shadow-sm'
-                  : 'bg-[#1C1E24] hover:bg-[#252832] text-zinc-200 hover:text-white border-[#2D303B] hover:border-[#3D404E]'
+                  ? 'bg-gradient-to-r from-[#8B5CF6] to-[#7C3AED] text-white border-transparent shadow-[0_0_16px_rgba(139,92,246,0.4)]'
+                  : 'bg-[#18181B] hover:bg-[#27272A] text-zinc-200 hover:text-white border-[#27272A] hover:border-[#8B5CF6]/45'
               }`}
             >
               <span>{role.name}</span>
               <span
                 className={`text-[10px] px-1.5 py-0.5 rounded-md font-mono ${
                   isSelected
-                    ? 'bg-white/20 text-white font-bold'
-                    : 'bg-[#252832] text-zinc-300'
+                    ? 'bg-black/30 text-white font-bold'
+                    : 'bg-[#262626] text-zinc-300'
                 }`}
               >
                 {role.tag}
@@ -168,23 +124,23 @@ export const RecommendedJobsSection: React.FC<RecommendedJobsSectionProps> = ({
         })}
       </div>
 
-      {/* Recommendations Cards Grid */}
+      {/* Cards Grid */}
       {loading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {[1, 2, 3, 4, 5, 6].map((i) => (
             <div
               key={i}
-              className="bg-[#141519] border border-[#262830] rounded-2xl p-5 animate-pulse space-y-3"
+              className="bg-[#0A0A0A] border border-[#262626] rounded-2xl p-5 animate-pulse space-y-3"
             >
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 bg-[#20222A] rounded-xl" />
+                <div className="w-12 h-12 bg-[#18181B] rounded-xl" />
                 <div className="space-y-1.5 flex-1">
-                  <div className="h-4 bg-[#20222A] rounded w-3/4" />
-                  <div className="h-3 bg-[#20222A] rounded w-1/2" />
+                  <div className="h-4 bg-[#18181B] rounded w-3/4" />
+                  <div className="h-3 bg-[#18181B] rounded w-1/2" />
                 </div>
               </div>
-              <div className="h-3 bg-[#20222A] rounded w-full" />
-              <div className="h-8 bg-[#20222A] rounded-xl w-full" />
+              <div className="h-3 bg-[#18181B] rounded w-full" />
+              <div className="h-8 bg-[#18181B] rounded-xl w-full" />
             </div>
           ))}
         </div>
@@ -204,10 +160,9 @@ export const RecommendedJobsSection: React.FC<RecommendedJobsSectionProps> = ({
             return (
               <div
                 key={job.id}
-                className="bg-[#141519] hover:bg-[#181A20] border border-[#262830] hover:border-[#8B5CF6]/50 rounded-2xl p-5 transition-colors duration-200 flex flex-col justify-between shadow-md"
+                className="bg-[#0A0A0A] hover:bg-[#18181B] border border-[#262626] hover:border-[#8B5CF6]/55 hover:shadow-[0_0_20px_rgba(139,92,246,0.2)] rounded-2xl p-5 transition-all duration-200 flex flex-col justify-between"
               >
                 <div>
-                  {/* Top: Official Logo, Title, Bookmark */}
                   <div className="flex items-start justify-between gap-3 mb-3">
                     <div className="flex items-center gap-3 min-w-0 flex-1">
                       <CompanyLogo
@@ -235,19 +190,18 @@ export const RecommendedJobsSection: React.FC<RecommendedJobsSectionProps> = ({
                       aria-label="Save job"
                       className={`w-8 h-8 rounded-lg border flex items-center justify-center transition-colors cursor-pointer shrink-0 ${
                         isSaved
-                          ? 'bg-amber-500/20 border-amber-500/40 text-amber-400'
-                          : 'bg-[#20222A] hover:bg-[#2A2D38] border-[#343744] text-zinc-300 hover:text-white'
+                          ? 'bg-[#8B5CF6]/20 border-[#8B5CF6]/50 text-[#C4B5FD]'
+                          : 'bg-[#141414] hover:bg-[#27272A] border-[#262626] text-zinc-300 hover:text-white'
                       }`}
                     >
-                      <Bookmark className={`w-3.5 h-3.5 ${isSaved ? 'fill-amber-400 text-amber-400' : ''}`} />
+                      <Bookmark className={`w-3.5 h-3.5 ${isSaved ? 'fill-[#8B5CF6] text-[#A78BFA]' : ''}`} />
                     </button>
                   </div>
 
-                  {/* Highlights Block (Solid background, clear text) */}
-                  <div className="space-y-1.5 text-xs text-zinc-200 mb-3 bg-[#1C1E24] border border-[#2D303B] rounded-xl p-3">
+                  <div className="space-y-1.5 text-xs text-zinc-200 mb-3 bg-[#141414] border border-[#262626] rounded-xl p-3">
                     <div className="flex items-center justify-between">
                       <span className="text-zinc-400 flex items-center gap-1.5">
-                        <Briefcase className="w-3.5 h-3.5 text-[#8B5CF6]" />
+                        <Briefcase className="w-3.5 h-3.5 text-[#A78BFA]" />
                         <span>Experience</span>
                       </span>
                       <span className="font-semibold text-zinc-100 truncate">{displayExp}</span>
@@ -255,15 +209,15 @@ export const RecommendedJobsSection: React.FC<RecommendedJobsSectionProps> = ({
 
                     <div className="flex items-center justify-between">
                       <span className="text-zinc-400 flex items-center gap-1.5">
-                        <IndianRupee className="w-3.5 h-3.5 text-[#8B5CF6]" />
+                        <IndianRupee className="w-3.5 h-3.5 text-[#A78BFA]" />
                         <span>Compensation</span>
                       </span>
-                      <span className="font-bold text-[#A78BFA] truncate">{displaySalary}</span>
+                      <span className="font-bold text-[#C4B5FD] truncate">{displaySalary}</span>
                     </div>
 
                     <div className="flex items-center justify-between">
                       <span className="text-zinc-400 flex items-center gap-1.5">
-                        <MapPin className="w-3.5 h-3.5 text-[#8B5CF6]" />
+                        <MapPin className="w-3.5 h-3.5 text-[#A78BFA]" />
                         <span>Location</span>
                       </span>
                       <span className="font-medium text-zinc-200 truncate max-w-[140px]">
@@ -272,13 +226,12 @@ export const RecommendedJobsSection: React.FC<RecommendedJobsSectionProps> = ({
                     </div>
                   </div>
 
-                  {/* Skills badges */}
                   {Array.isArray(job?.key_skills) && job.key_skills.length > 0 && (
                     <div className="flex items-center gap-1.5 flex-wrap mb-4">
                       {job.key_skills.slice(0, 3).map((s, idx) => (
                         <span
                           key={idx}
-                          className="text-[11px] px-2 py-0.5 rounded-md bg-[#1C1E24] text-zinc-300 border border-[#2D303B] font-medium"
+                          className="text-[11px] px-2 py-0.5 rounded-md bg-[#141414] text-zinc-300 border border-[#262626] font-medium"
                         >
                           {s}
                         </span>
@@ -292,12 +245,11 @@ export const RecommendedJobsSection: React.FC<RecommendedJobsSectionProps> = ({
                   )}
                 </div>
 
-                {/* Bottom Actions: Both Clearly Visible */}
-                <div className="flex items-center gap-2 pt-2 border-t border-[#262830]">
+                <div className="flex items-center gap-2 pt-2 border-t border-[#262626]">
                   <button
                     type="button"
                     onClick={() => onSelectJobForDetail(job)}
-                    className="flex-1 py-2 px-3 rounded-xl bg-[#20222A] hover:bg-[#2A2D38] text-white text-xs font-semibold border border-[#343744] hover:border-[#4B4F60] transition-colors text-center cursor-pointer"
+                    className="flex-1 py-2 px-3 rounded-xl bg-[#141414] hover:bg-[#27272A] text-white text-xs font-semibold border border-[#262626] hover:border-[#8B5CF6]/50 transition-colors text-center cursor-pointer"
                   >
                     View Details
                   </button>
@@ -305,7 +257,7 @@ export const RecommendedJobsSection: React.FC<RecommendedJobsSectionProps> = ({
                   <button
                     type="button"
                     onClick={() => onApplyRoleToSearch(job.job_title)}
-                    className="btn-quickjob-primary py-2 px-3.5 rounded-xl bg-[#8B5CF6] hover:bg-[#A78BFA] text-white text-xs font-bold transition-colors flex items-center gap-1 cursor-pointer shadow-sm"
+                    className="btn-quickjob-primary py-2 px-3.5 rounded-xl text-white text-xs font-bold transition-all flex items-center gap-1 cursor-pointer"
                     title="Find more jobs like this"
                   >
                     <span>More</span>
@@ -317,9 +269,8 @@ export const RecommendedJobsSection: React.FC<RecommendedJobsSectionProps> = ({
           })}
         </div>
       ) : (
-        /* Empty State */
-        <div className="bg-[#141519] rounded-2xl border border-dashed border-[#262830] p-10 text-center">
-          <div className="w-12 h-12 rounded-xl bg-[#1C1E24] text-[#A78BFA] flex items-center justify-center mx-auto mb-3 border border-[#2D303B]">
+        <div className="bg-[#0A0A0A] rounded-2xl border border-dashed border-[#262626] p-10 text-center">
+          <div className="w-12 h-12 rounded-xl bg-[#141414] text-[#A78BFA] flex items-center justify-center mx-auto mb-3 border border-[#262626]">
             <Sparkles className="w-6 h-6" />
           </div>
           <h3 className="text-base font-bold text-white">No live recommendations cached right now</h3>
@@ -329,7 +280,7 @@ export const RecommendedJobsSection: React.FC<RecommendedJobsSectionProps> = ({
           <button
             type="button"
             onClick={() => onApplyRoleToSearch(activeRoleObj.keyword)}
-            className="btn-quickjob-primary px-5 py-2.5 rounded-xl bg-[#8B5CF6] hover:bg-[#A78BFA] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shadow-sm"
+            className="btn-quickjob-primary px-5 py-2.5 rounded-xl text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
           >
             <span>Search {activeRoleObj.name} Roles</span>
             <ArrowRight className="w-3.5 h-3.5" />

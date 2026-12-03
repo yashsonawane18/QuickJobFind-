@@ -45,11 +45,11 @@ export const SavedJobsView: React.FC<SavedJobsViewProps> = ({
   return (
     <div className="space-y-6 text-white">
       {/* Header Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#262830]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#262626]">
         <div>
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-500/35 flex items-center justify-center text-amber-400">
-              <Bookmark className="w-4 h-4 fill-amber-400" />
+            <div className="w-8 h-8 rounded-xl bg-[#8B5CF6]/15 border border-[#8B5CF6]/35 flex items-center justify-center text-[#A78BFA]">
+              <Bookmark className="w-4 h-4 fill-[#8B5CF6]" />
             </div>
             <h2 className="text-2xl font-extrabold text-white">Saved Opportunities</h2>
           </div>
@@ -58,16 +58,15 @@ export const SavedJobsView: React.FC<SavedJobsViewProps> = ({
           </p>
         </div>
 
-        {/* Filter Input */}
         {savedJobs.length > 0 && (
           <div className="relative w-full sm:w-72">
-            <Search className="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-[#A78BFA] absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={filterQuery}
               onChange={(e) => setFilterQuery(e.target.value)}
               placeholder="Search saved roles..."
-              className="w-full bg-[#1C1E24] border border-[#2D303B] rounded-xl pl-9 pr-4 py-2 text-xs text-white placeholder-zinc-400 focus:outline-none focus:border-[#8B5CF6]"
+              className="w-full bg-[#141414] border border-[#262626] rounded-xl pl-9 pr-4 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-[#8B5CF6]"
             />
           </div>
         )}
@@ -91,7 +90,7 @@ export const SavedJobsView: React.FC<SavedJobsViewProps> = ({
           ))}
         </div>
       ) : savedJobs.length > 0 ? (
-        <div className="bg-[#141519] rounded-2xl border border-[#262830] p-12 text-center">
+        <div className="bg-[#141414] rounded-2xl border border-[#262626] p-12 text-center">
           <p className="text-sm text-zinc-300">No saved jobs matching "{filterQuery}"</p>
           <button
             type="button"
@@ -102,8 +101,8 @@ export const SavedJobsView: React.FC<SavedJobsViewProps> = ({
           </button>
         </div>
       ) : (
-        <div className="bg-[#141519] rounded-2xl border border-dashed border-[#262830] p-12 text-center">
-          <div className="w-14 h-14 rounded-2xl bg-[#1C1E24] border border-[#2D303B] flex items-center justify-center text-zinc-300 mx-auto mb-4">
+        <div className="bg-[#141414] rounded-2xl border border-dashed border-[#262626] p-12 text-center">
+          <div className="w-14 h-14 rounded-2xl bg-[#18181B] border border-[#27272A] flex items-center justify-center text-[#A78BFA] mx-auto mb-4">
             <Bookmark className="w-7 h-7" />
           </div>
           <h3 className="text-lg font-bold text-white">No Saved Jobs Yet</h3>
@@ -113,7 +112,7 @@ export const SavedJobsView: React.FC<SavedJobsViewProps> = ({
           <button
             type="button"
             onClick={onExploreJobs}
-            className="btn-quickjob-primary px-5 py-2.5 rounded-xl bg-[#8B5CF6] hover:bg-[#A78BFA] text-white text-xs font-bold inline-flex items-center gap-2 cursor-pointer shadow-sm"
+            className="btn-quickjob-primary px-5 py-2.5 rounded-xl text-white text-xs font-bold inline-flex items-center gap-2 cursor-pointer"
           >
             <Compass className="w-4 h-4" />
             <span>Discover Opportunities</span>
