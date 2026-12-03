@@ -42,7 +42,6 @@ export const JobCardNaukri: React.FC<JobCardNaukriProps> = ({
 }) => {
   const [showConnections, setShowConnections] = useState<boolean>(false);
 
-  // Normalize salary display
   const displaySalary = React.useMemo(() => {
     if (!job?.salary || job.salary === '0') return 'Salary Not Disclosed';
     if (typeof job.salary === 'string' && job.salary.toLowerCase() === 'not disclosed') {
@@ -51,7 +50,6 @@ export const JobCardNaukri: React.FC<JobCardNaukriProps> = ({
     return String(job.salary);
   }, [job?.salary]);
 
-  // Normalize experience display
   const displayExperience = React.useMemo(() => {
     if (!job?.experience_required) return '2-5 Yrs Exp';
     if (typeof job.experience_required === 'string' && job.experience_required.toLowerCase().includes('any')) {
@@ -60,12 +58,11 @@ export const JobCardNaukri: React.FC<JobCardNaukriProps> = ({
     return String(job.experience_required);
   }, [job?.experience_required]);
 
-  // Format posted time with clean modern relative timestamps
   const displayFreshness = React.useMemo(() => {
     if (job?.posted_time) {
       const clean = job.posted_time.replace(/^\?\s*/, '').replace(/^[^\w\s<]+/, '').trim();
       if (clean) {
-        return clean.toLowerCase().startsWith('posted') ? `⚡ ${clean}` : `⚡ Posted ${clean}`;
+        return clean.toLowerCase().startsWith('posted') ? clean : `Posted ${clean}`;
       }
     }
     if (job?.discovered_at) {
@@ -73,16 +70,15 @@ export const JobCardNaukri: React.FC<JobCardNaukriProps> = ({
         const d = new Date(job.discovered_at);
         const now = new Date();
         const diffHours = (now.getTime() - d.getTime()) / (1000 * 60 * 60);
-        if (diffHours < 24) return '⚡ Posted Today';
-        if (diffHours < 48) return '⚡ Posted Yesterday';
+        if (diffHours < 24) return 'Posted Today';
+        if (diffHours < 48) return 'Posted Yesterday';
         const diffDays = Math.floor(diffHours / 24);
-        if (diffDays <= 7) return `⚡ Posted ${diffDays}d ago`;
+        if (diffDays <= 7) return `Posted ${diffDays}d ago`;
       } catch {}
     }
-    return '⚡ Verified Active Today';
+    return 'Verified Active Today';
   }, [job?.posted_time, job?.discovered_at]);
 
-  // Skills slicing
   const allSkills = React.useMemo(() => {
     const list: string[] = [];
     if (Array.isArray(job?.matched_skills)) list.push(...job.matched_skills);
@@ -102,14 +98,12 @@ export const JobCardNaukri: React.FC<JobCardNaukriProps> = ({
     (typeof job?.apply_type === 'string' && job.apply_type.toLowerCase().includes('career'));
 
   const atsScore = job?.ats_score || job?.match_score || 0;
-
   const theme = getActiveTheme();
 
   return (
-    <article className={`group ${theme.cardClass} ${theme.cardHoverClass} rounded-2xl border ${theme.cardBorderClass} p-5 sm:p-6 transition-all duration-200 text-white shadow-md`}>
-      {/* Top Row: Official Logo, Title, Bookmark */}
+    <article className={`group ${theme.cardClass} ${theme.cardHoverClass} rounded-2xl border ${theme.cardBorderClass} p-5 sm:p-6 transition-all duration-200 text-white`}>
+      {/* Top Row: Official Logo, Title, ATS Score & Bookmark */}
       <div className="flex items-start justify-between gap-4">
-        {/* Left: Official Company Logo & Title Block */}
         <div className="flex items-start gap-4 min-w-0 flex-1">
           <CompanyLogo
             company={job?.company || ''}
@@ -120,22 +114,21 @@ export const JobCardNaukri: React.FC<JobCardNaukriProps> = ({
           <div className="min-w-0 flex-1">
             <h3
               onClick={() => onViewDetails?.(job)}
-              className="text-base sm:text-lg font-bold text-white hover:text-[#00C896] transition-colors cursor-pointer line-clamp-1 flex items-center gap-1.5"
+              className="text-base sm:text-lg font-bold text-white hover:text-[#A78BFA] transition-colors cursor-pointer line-clamp-1 flex items-center gap-1.5"
               title={job?.job_title}
             >
               <span>{job?.job_title}</span>
-              <ArrowUpRight className="w-4 h-4 opacity-70 group-hover:opacity-100 text-[#00C896] shrink-0" />
+              <ArrowUpRight className="w-4 h-4 opacity-70 group-hover:opacity-100 text-[#A78BFA] shrink-0" />
             </h3>
 
             <div className="flex items-center gap-2.5 mt-1 flex-wrap">
               <span className="text-sm font-semibold text-zinc-200">{job?.company}</span>
 
-              {/* Source Badge */}
               <span
                 className={`inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold border ${
                   isCareerPage
-                    ? 'bg-[#00C896]/15 text-[#00C896] border-[#00C896]/30'
-                    : 'bg-sky-500/15 text-sky-400 border-sky-500/30'
+                    ? 'bg-[#8B5CF6]/15 text-[#C4B5FD] border-[#8B5CF6]/35'
+                    : 'bg-white/5 text-zinc-200 border-white/15'
                 }`}
               >
                 {isCareerPage ? 'Direct Career Portal' : 'LinkedIn Post'}
@@ -148,25 +141,24 @@ export const JobCardNaukri: React.FC<JobCardNaukriProps> = ({
           </div>
         </div>
 
-        {/* Right: Actions (ATS Score & Interactive Bookmark) */}
+        {/* Right: ATS Score & Bookmark */}
         <div className="flex items-center gap-2.5 shrink-0">
           {hasResume && atsScore > 0 && (
             <div
               className={`hidden sm:flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-bold border ${
                 atsScore >= 80
-                  ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/35'
+                  ? 'bg-[#8B5CF6]/20 text-[#C4B5FD] border-[#8B5CF6]/45 shadow-[0_0_12px_rgba(139,92,246,0.25)]'
                   : atsScore >= 65
-                  ? 'bg-amber-500/15 text-amber-400 border-amber-500/35'
+                  ? 'bg-purple-500/10 text-purple-200 border-purple-500/30'
                   : `${theme.innerBoxClass} border ${theme.innerBoxBorderClass} text-zinc-300`
               }`}
               title={`Live Resume ATS Match: ${atsScore}%`}
             >
-              <Target className="w-3.5 h-3.5" />
+              <Target className="w-3.5 h-3.5 text-[#A78BFA]" />
               <span>{atsScore}% ATS Match</span>
             </div>
           )}
 
-          {/* Interactive Bookmark Save Button */}
           <button
             type="button"
             onClick={(e) => {
@@ -175,41 +167,38 @@ export const JobCardNaukri: React.FC<JobCardNaukriProps> = ({
             }}
             className={`p-2 rounded-xl border transition-all duration-200 cursor-pointer ${
               isSaved
-                ? 'bg-amber-500/20 border-amber-500/50 text-amber-300 shadow-sm'
-                : `${theme.innerBoxClass} border ${theme.innerBoxBorderClass} text-zinc-400 hover:text-white hover:border-zinc-500`
+                ? 'bg-[#8B5CF6]/20 border-[#8B5CF6]/60 text-[#C4B5FD] shadow-[0_0_12px_rgba(139,92,246,0.3)]'
+                : `${theme.innerBoxClass} border ${theme.innerBoxBorderClass} text-zinc-400 hover:text-white hover:border-[#8B5CF6]/45`
             }`}
             title={isSaved ? 'Saved in collection (click to remove)' : 'Save opportunity'}
             aria-label={isSaved ? 'Saved in collection' : 'Save opportunity'}
           >
-            <Bookmark className={`w-4 h-4 ${isSaved ? 'fill-amber-400 text-amber-400' : ''}`} />
+            <Bookmark className={`w-4 h-4 ${isSaved ? 'fill-[#8B5CF6] text-[#A78BFA]' : ''}`} />
           </button>
         </div>
       </div>
 
-      {/* Specifications Row: Experience, Salary, Location (Solid, high contrast) */}
+      {/* Specifications Row */}
       <div className={`grid grid-cols-1 sm:grid-cols-3 gap-2 mt-4 pt-3 border-t ${theme.cardBorderClass} text-xs`}>
-        {/* Experience */}
         <div className={`flex items-center gap-2 ${theme.innerBoxClass} border ${theme.innerBoxBorderClass} rounded-xl px-3 py-2 text-zinc-200`}>
-          <Briefcase className="w-4 h-4 text-[#00C896] shrink-0" />
+          <Briefcase className="w-4 h-4 text-[#A78BFA] shrink-0" />
           <span className="font-medium truncate">{displayExperience}</span>
         </div>
 
-        {/* Salary */}
-        <div className="flex items-center gap-2 bg-[#00C896]/10 border border-[#00C896]/25 rounded-xl px-3 py-2 text-[#00C896]">
-          <IndianRupee className="w-4 h-4 shrink-0" />
+        <div className="flex items-center gap-2 bg-[#8B5CF6]/12 border border-[#8B5CF6]/30 rounded-xl px-3 py-2 text-[#DDD6FE]">
+          <IndianRupee className="w-4 h-4 text-[#A78BFA] shrink-0" />
           <span className="font-bold truncate">{displaySalary}</span>
         </div>
 
-        {/* Location */}
         <div className={`flex items-center gap-2 ${theme.innerBoxClass} border ${theme.innerBoxBorderClass} rounded-xl px-3 py-2 text-zinc-200`}>
-          <MapPin className="w-4 h-4 text-[#00C896] shrink-0" />
+          <MapPin className="w-4 h-4 text-[#A78BFA] shrink-0" />
           <span className="font-medium truncate" title={job?.location || 'Pan-India'}>
             {job?.location || 'Pan-India'}
           </span>
         </div>
       </div>
 
-      {/* Snippet / Description Preview */}
+      {/* Snippet Preview */}
       {job?.job_description && (
         <p className="mt-3 text-xs sm:text-sm text-zinc-300 line-clamp-2 leading-relaxed">
           {job.job_description.replace(/^(Job Description|Role Overview):?\s*/i, '')}
@@ -226,11 +215,11 @@ export const JobCardNaukri: React.FC<JobCardNaukriProps> = ({
                 key={idx}
                 className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs border ${
                   isMatched
-                    ? 'bg-[#00C896]/15 text-[#00C896] border-[#00C896]/30 font-semibold'
+                    ? 'bg-[#8B5CF6]/15 text-[#DDD6FE] border-[#8B5CF6]/40 font-semibold'
                     : `${theme.innerBoxClass} text-zinc-300 border ${theme.innerBoxBorderClass} font-medium`
                 }`}
               >
-                {isMatched && <CheckCircle2 className="w-3.5 h-3.5 text-[#00C896] shrink-0" />}
+                {isMatched && <CheckCircle2 className="w-3.5 h-3.5 text-[#A78BFA] shrink-0" />}
                 <span>{skill}</span>
               </span>
             );
@@ -243,13 +232,13 @@ export const JobCardNaukri: React.FC<JobCardNaukriProps> = ({
         </div>
       )}
 
-      {/* Recruiter Connections Preview (Controlled via discoveryFilters.json - hidden when false) */}
+      {/* Recruiter Connections Preview */}
       {discoveryFiltersConfig?.showLeadershipContacts && Array.isArray(job?.connections) && job.connections.length > 0 && (
         <div className={`mt-3 pt-3 border-t ${theme.cardBorderClass}`}>
           <button
             type="button"
             onClick={() => setShowConnections(!showConnections)}
-            className="flex items-center gap-1.5 text-xs font-semibold text-[#00C896] hover:underline cursor-pointer"
+            className="flex items-center gap-1.5 text-xs font-semibold text-[#A78BFA] hover:underline cursor-pointer"
           >
             <Sparkles className="w-3.5 h-3.5" />
             <span>
@@ -277,10 +266,10 @@ export const JobCardNaukri: React.FC<JobCardNaukriProps> = ({
                     {c.email && (
                       <a
                         href={`mailto:${c.email}`}
-                        className={`px-2 py-1 rounded-lg ${theme.innerBoxClass} text-zinc-200 border ${theme.innerBoxBorderClass} flex items-center gap-1 text-[11px]`}
+                        className={`px-2 py-1 rounded-lg ${theme.innerBoxClass} text-zinc-200 border ${theme.innerBoxBorderClass} hover:border-[#8B5CF6]/40 flex items-center gap-1 text-[11px]`}
                         title={`Email: ${c.email}`}
                       >
-                        <Mail className="w-3 h-3 text-[#00C896]" />
+                        <Mail className="w-3 h-3 text-[#A78BFA]" />
                         <span>Email</span>
                       </a>
                     )}
@@ -289,10 +278,10 @@ export const JobCardNaukri: React.FC<JobCardNaukriProps> = ({
                         href={c.emailOrLinkedIn}
                         target="_blank"
                         rel="noreferrer"
-                        className={`px-2 py-1 rounded-lg ${theme.innerBoxClass} text-zinc-200 border ${theme.innerBoxBorderClass} flex items-center gap-1 text-[11px]`}
+                        className={`px-2 py-1 rounded-lg ${theme.innerBoxClass} text-zinc-200 border ${theme.innerBoxBorderClass} hover:border-[#8B5CF6]/40 flex items-center gap-1 text-[11px]`}
                         title="LinkedIn Profile"
                       >
-                        <Linkedin className="w-3 h-3 text-sky-400" />
+                        <Linkedin className="w-3 h-3 text-[#A78BFA]" />
                         <span>Profile</span>
                       </a>
                     )}
@@ -304,39 +293,34 @@ export const JobCardNaukri: React.FC<JobCardNaukriProps> = ({
         </div>
       )}
 
-      {/* Footer Row: Posted Freshness & Clear Action Buttons */}
+      {/* Footer Row */}
       <div className={`flex items-center justify-between gap-3 mt-4 pt-3.5 border-t ${theme.cardBorderClass} flex-wrap sm:flex-nowrap`}>
         <div className="flex items-center gap-1.5 text-xs text-zinc-400 font-medium">
-          <Clock className="w-3.5 h-3.5 text-[#00C896]" />
+          <Clock className="w-3.5 h-3.5 text-[#A78BFA]" />
           <span>{displayFreshness}</span>
         </div>
 
-        {/* Clear, High-Contrast Action Buttons */}
         <div className="flex items-center gap-2 w-full sm:w-auto justify-end flex-wrap sm:flex-nowrap">
-          {/* Copy AutoScript */}
           <CopyAutoScriptButton job={job} variant="card" />
 
-          {/* View Details - Visible Secondary Button */}
           <button
             type="button"
             onClick={() => onViewDetails?.(job)}
-            className={`px-4 py-2.5 rounded-xl ${theme.innerBoxClass} hover:bg-white/10 text-zinc-200 hover:text-white border ${theme.innerBoxBorderClass} hover:border-zinc-500 text-xs font-semibold transition-all duration-200 cursor-pointer`}
+            className={`px-4 py-2.5 rounded-xl ${theme.innerBoxClass} hover:bg-[#27272A] text-zinc-200 hover:text-white border ${theme.innerBoxBorderClass} hover:border-[#8B5CF6]/50 text-xs font-semibold transition-all duration-200 cursor-pointer`}
           >
             View Spec
           </button>
 
-          {/* Apply Now - Solid High-Visibility Green Button */}
           <button
             type="button"
             onClick={(e) => {
               e.stopPropagation();
               onApplyNow?.(job);
             }}
-            style={{ backgroundColor: '#00C896', color: '#05130D' }}
-            className="btn-quickjob-primary flex-1 sm:flex-initial px-5 py-2.5 rounded-xl text-[#05130D] text-xs font-extrabold transition-all duration-200 cursor-pointer flex items-center justify-center gap-1.5 shadow-md shadow-[#00C896]/30 active:scale-[0.98]"
+            className="btn-quickjob-primary flex-1 sm:flex-initial px-5 py-2.5 rounded-xl text-white text-xs font-bold transition-all duration-200 cursor-pointer flex items-center justify-center gap-1.5 active:scale-[0.98]"
           >
-            <span className="font-extrabold text-[#05130D]">Apply Now</span>
-            <ExternalLink className="w-3.5 h-3.5 text-[#05130D] stroke-[2.5]" />
+            <span className="font-bold text-white">Apply Now</span>
+            <ExternalLink className="w-3.5 h-3.5 text-white stroke-[2.5]" />
           </button>
         </div>
       </div>

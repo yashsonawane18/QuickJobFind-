@@ -51,7 +51,6 @@ import { getActiveTheme } from '../../config/themeConfig';
 export interface JonHunterJobPortalProps {
   onNavigateHome?: () => void;
   onNavigateSignIn?: () => void;
-  onNavigateAdmin?: () => void;
   onNavigateTracker?: () => void;
 }
 
@@ -94,7 +93,6 @@ const sanitizeJobsForCache = (jobs: DiscoveredJobItem[]): DiscoveredJobItem[] =>
 export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
   onNavigateHome,
   onNavigateSignIn,
-  onNavigateAdmin,
   onNavigateTracker,
 }) => {
   const { user } = useUser();
@@ -985,7 +983,7 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
 
   return (
     <div
-      className={`min-h-screen text-white font-sans antialiased selection:bg-[#00C896]/20 selection:text-[#00C896] relative ${theme.wrapperClass}`}
+      className={`min-h-screen text-white font-sans antialiased selection:bg-[#8B5CF6]/20 selection:text-[#8B5CF6] relative ${theme.wrapperClass}`}
       style={theme.wrapperStyle}
     >
       {/* Ambient background glow if applicable */}
@@ -993,7 +991,7 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
         <div
           className="pointer-events-none fixed inset-0 z-0 opacity-40 mix-blend-screen"
           style={{
-            background: 'radial-gradient(ellipse 80% 50% at 50% -20%, rgba(18, 128, 92, 0.25), transparent 70%)',
+            background: 'radial-gradient(ellipse 80% 50% at 50% -20%, rgba(139, 92, 246, 0.22), transparent 70%)',
           }}
         />
       )}
@@ -1007,7 +1005,6 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
         totalDiscoveredCount={allDiscoveredJobs.length > 0 ? allDiscoveredJobs.length : 1500}
         onNavigateHome={onNavigateHome}
         onNavigateSignIn={onNavigateSignIn}
-        onNavigateAdmin={onNavigateAdmin}
         engineOnline={engineOnline}
       />
 
@@ -1082,12 +1079,12 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
                           : 'Job Search Results'}
                       </h2>
                       {isSearchProcessing && !isAppending ? (
-                        <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#00C896]/15 text-[#00C896] border border-[#00C896]/30 flex items-center gap-1.5 animate-pulse">
-                          <Loader2 className="w-3 h-3 animate-spin text-[#00C896]" />
+                        <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#8B5CF6]/15 text-[#8B5CF6] border border-[#8B5CF6]/30 flex items-center gap-1.5 animate-pulse">
+                          <Loader2 className="w-3 h-3 animate-spin text-[#8B5CF6]" />
                           <span>Scanning Engine</span>
                         </span>
                       ) : activeFilterCount > 0 ? (
-                        <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#00C896]/15 text-[#00C896] border border-[#00C896]/30">
+                        <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#8B5CF6]/15 text-[#8B5CF6] border border-[#8B5CF6]/30">
                           {activeFilterCount} active filters
                         </span>
                       ) : null}
@@ -1110,7 +1107,7 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
                         }}
                         className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                           !showOnlySaved && selectedChannel === 'all'
-                            ? 'bg-[#00C896] text-[#0A0A0A] font-bold shadow-sm'
+                            ? 'bg-[#8B5CF6] text-white font-bold shadow-sm'
                             : 'text-zinc-300 hover:text-white'
                         }`}
                       >
@@ -1124,7 +1121,7 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
                         }}
                         className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                           !showOnlySaved && selectedChannel === 'career_page'
-                            ? 'bg-[#00C896] text-[#0A0A0A] font-bold shadow-sm'
+                            ? 'bg-[#8B5CF6] text-white font-bold shadow-sm'
                             : 'text-zinc-300 hover:text-white'
                         }`}
                       >
@@ -1138,7 +1135,7 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
                         }}
                         className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                           !showOnlySaved && selectedChannel === 'linkedin'
-                            ? 'bg-[#00C896] text-[#0A0A0A] font-bold shadow-sm'
+                            ? 'bg-[#8B5CF6] text-white font-bold shadow-sm'
                             : 'text-zinc-300 hover:text-white'
                         }`}
                       >
@@ -1149,11 +1146,11 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
                         onClick={() => setShowOnlySaved((prev) => !prev)}
                         className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5 ${
                           showOnlySaved
-                            ? 'bg-amber-400 text-[#0A0A0A] font-bold shadow-sm'
-                            : 'text-zinc-300 hover:text-amber-300'
+                            ? 'bg-gradient-to-r from-[#8B5CF6] to-[#7C3AED] text-white font-bold shadow-[0_0_14px_rgba(139,92,246,0.4)]'
+                            : 'text-zinc-300 hover:text-[#C4B5FD]'
                         }`}
                       >
-                        <Bookmark className={`w-3.5 h-3.5 ${showOnlySaved ? 'fill-black text-black' : 'text-amber-400'}`} />
+                        <Bookmark className={`w-3.5 h-3.5 ${showOnlySaved ? 'fill-white text-white' : 'text-[#A78BFA]'}`} />
                         <span>Saved ({savedJobIds.length})</span>
                       </button>
                     </div>
@@ -1162,7 +1159,7 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
                     <button
                       type="button"
                       onClick={() => setActiveNavTab('archive')}
-                      className="px-3.5 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5 border bg-[#00C896]/15 hover:bg-[#00C896]/25 text-[#00C896] border-[#00C896]/35 shadow-sm"
+                      className="px-3.5 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5 border bg-[#8B5CF6]/15 hover:bg-[#8B5CF6]/25 text-[#C4B5FD] hover:text-white border-[#8B5CF6]/40 shadow-[0_0_14px_rgba(139,92,246,0.2)]"
                       title="Explore complete 1000+ discovered repository ordered latest to oldest"
                     >
                       <Archive className="w-3.5 h-3.5" />
@@ -1174,9 +1171,9 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
                       type="button"
                       onClick={handleResetSeenHistory}
                       title="Reset seen exclusion cache"
-                      className="px-3 py-1.5 rounded-xl text-xs font-semibold text-zinc-200 hover:text-white bg-[#0E1520] hover:bg-[#141E2E] border border-[#1B2636] hover:border-[#2A3B52] transition-colors flex items-center gap-1.5 cursor-pointer"
+                      className="px-3 py-1.5 rounded-xl text-xs font-semibold text-zinc-200 hover:text-white bg-[#18181B] hover:bg-[#27272A] border border-[#27272A] hover:border-[#3F3F46] transition-colors flex items-center gap-1.5 cursor-pointer"
                     >
-                      <RotateCcw className="w-3.5 h-3.5 text-[#00C896]" />
+                      <RotateCcw className="w-3.5 h-3.5 text-[#8B5CF6]" />
                       <span className="hidden sm:inline">Reset</span>
                     </button>
 
@@ -1185,7 +1182,7 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
                       type="button"
                       onClick={() => setIsDiagnosticsOpen(true)}
                       title="Inspect engine connection & diagnostics"
-                      className="px-2.5 py-1.5 rounded-xl text-xs font-semibold text-zinc-300 hover:text-white bg-[#0E1520] hover:bg-[#141E2E] border border-[#1B2636] hover:border-[#2A3B52] transition-colors flex items-center gap-1.5 cursor-pointer"
+                      className="px-2.5 py-1.5 rounded-xl text-xs font-semibold text-zinc-300 hover:text-white bg-[#18181B] hover:bg-[#27272A] border border-[#27272A] hover:border-[#3F3F46] transition-colors flex items-center gap-1.5 cursor-pointer"
                     >
                       <Activity className="w-3.5 h-3.5 text-zinc-400" />
                       <span className="hidden lg:inline text-[11px]">System Status</span>
@@ -1195,9 +1192,9 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
 
                 {/* Offline Cache Recovery Banner */}
                 {isUsingOfflineCache && (
-                  <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs shadow-md">
+                  <div className="p-4 rounded-2xl bg-[#141414] border border-[#8B5CF6]/40 text-zinc-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs shadow-md">
                     <div className="flex items-center gap-2.5">
-                      <div className="w-8 h-8 rounded-xl bg-amber-500/20 flex items-center justify-center text-amber-400 shrink-0">
+                      <div className="w-8 h-8 rounded-xl bg-[#8B5CF6]/20 flex items-center justify-center text-[#A78BFA] shrink-0">
                         <AlertTriangle className="w-4 h-4" />
                       </div>
                       <div>
@@ -1211,7 +1208,7 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
                       <button
                         type="button"
                         onClick={handleManualSearch}
-                        className="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer shadow-sm"
+                        className="px-3.5 py-1.5 rounded-xl btn-quickjob-primary text-white text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer shadow-sm"
                       >
                         <RefreshCw className="w-3 h-3" />
                         <span>Retry Live</span>
@@ -1233,13 +1230,13 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
                     {/* Prominent Animated Search In Progress Card in Middle Section */}
                     <div className={`${theme.cardClass} rounded-2xl ${theme.cardBorderClass} p-8 sm:p-10 shadow-xl border relative overflow-hidden text-center cursor-wait`}>
                       {/* Top Animated Gradient Shimmer Bar */}
-                      <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-[#00C896] to-transparent animate-pulse" />
+                      <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-[#8B5CF6] to-transparent animate-pulse" />
 
                       {/* Concentric Pulsing Radar / Spinner */}
                       <div className="relative w-20 h-20 mx-auto mb-5 flex items-center justify-center">
-                        <div className="absolute inset-0 rounded-full bg-[#00C896]/15 animate-ping" />
-                        <div className="absolute inset-1 rounded-full border-2 border-[#00C896]/30 border-t-[#00C896] animate-spin" />
-                        <div className="w-12 h-12 rounded-2xl bg-[#00C896]/15 border border-[#00C896]/40 flex items-center justify-center text-[#00C896] shadow-[0_0_20px_rgba(0,200,150,0.3)]">
+                        <div className="absolute inset-0 rounded-full bg-[#8B5CF6]/15 animate-ping" />
+                        <div className="absolute inset-1 rounded-full border-2 border-[#8B5CF6]/30 border-t-[#8B5CF6] animate-spin" />
+                        <div className="w-12 h-12 rounded-2xl bg-[#8B5CF6]/15 border border-[#8B5CF6]/40 flex items-center justify-center text-[#8B5CF6] shadow-[0_0_20px_rgba(139,92,246,0.3)]">
                           <Search className="w-6 h-6 animate-pulse" />
                         </div>
                       </div>
@@ -1258,16 +1255,16 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
 
                       {/* Live scanning pill badges */}
                       <div className="flex items-center justify-center gap-2 mt-5 flex-wrap">
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-[#0E1520] text-zinc-200 border border-[#1B2636]">
-                          <span className="w-2 h-2 rounded-full bg-[#00C896] animate-pulse" />
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-[#18181B] text-zinc-200 border border-[#27272A]">
+                          <span className="w-2 h-2 rounded-full bg-[#8B5CF6] animate-pulse" />
                           <span>Direct ATS Feeds</span>
                         </span>
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-[#0E1520] text-zinc-200 border border-[#1B2636]">
-                          <span className="w-2 h-2 rounded-full bg-[#00C896] animate-pulse" />
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-[#18181B] text-zinc-200 border border-[#27272A]">
+                          <span className="w-2 h-2 rounded-full bg-[#8B5CF6] animate-pulse" />
                           <span>Strict Keyword Match</span>
                         </span>
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-[#0E1520] text-zinc-200 border border-[#1B2636]">
-                          <span className="w-2 h-2 rounded-full bg-[#00C896] animate-pulse" />
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-[#18181B] text-zinc-200 border border-[#27272A]">
+                          <span className="w-2 h-2 rounded-full bg-[#8B5CF6] animate-pulse" />
                           <span>Pan-India Executive Band</span>
                         </span>
                       </div>
@@ -1302,12 +1299,12 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
                   <div className="space-y-4 relative">
                     {/* Middle Section Center Loading Overlay Animation when search/filter is processing */}
                     {isSearchProcessing && (
-                      <div className="absolute inset-0 z-30 bg-[#10131A]/75 backdrop-blur-[2px] rounded-2xl flex flex-col items-center justify-center p-6 min-h-[350px] transition-all duration-200 cursor-wait">
+                      <div className="absolute inset-0 z-30 bg-[#0A0A0A]/75 backdrop-blur-[2px] rounded-2xl flex flex-col items-center justify-center p-6 min-h-[350px] transition-all duration-200 cursor-wait">
                         <div className="relative w-20 h-20 mb-4 flex items-center justify-center pointer-events-none">
-                          <div className="absolute inset-0 rounded-full bg-[#00C896]/20 animate-ping" />
-                          <div className="absolute inset-1 rounded-full border-2 border-[#00C896]/30 border-t-[#00C896] animate-spin" />
-                          <div className="w-12 h-12 rounded-2xl bg-[#00C896]/15 border border-[#00C896]/40 flex items-center justify-center text-[#00C896] shadow-[0_0_25px_rgba(0,200,150,0.35)]">
-                            <Loader2 className="w-6 h-6 animate-spin text-[#00C896]" />
+                          <div className="absolute inset-0 rounded-full bg-[#8B5CF6]/20 animate-ping" />
+                          <div className="absolute inset-1 rounded-full border-2 border-[#8B5CF6]/30 border-t-[#8B5CF6] animate-spin" />
+                          <div className="w-12 h-12 rounded-2xl bg-[#8B5CF6]/15 border border-[#8B5CF6]/40 flex items-center justify-center text-[#8B5CF6] shadow-[0_0_25px_rgba(139,92,246,0.35)]">
+                            <Loader2 className="w-6 h-6 animate-spin text-[#8B5CF6]" />
                           </div>
                         </div>
 
@@ -1342,8 +1339,8 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
 
                     {/* Appending Indicator Banner */}
                     {isAppending && (
-                      <div className={`${theme.cardClass} rounded-2xl border border-[#00C896]/30 p-4 flex items-center justify-center gap-3 text-xs text-[#00C896] font-semibold shadow-md animate-pulse`}>
-                        <Loader2 className="w-4 h-4 animate-spin text-[#00C896]" />
+                      <div className={`${theme.cardClass} rounded-2xl border border-[#8B5CF6]/30 p-4 flex items-center justify-center gap-3 text-xs text-[#8B5CF6] font-semibold shadow-md animate-pulse`}>
+                        <Loader2 className="w-4 h-4 animate-spin text-[#8B5CF6]" />
                         <span>Querying live engine for next 10 verified requisitions...</span>
                       </div>
                     )}
@@ -1359,7 +1356,7 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
                           type="button"
                           disabled={isAppending}
                           onClick={handleLoadMore}
-                          className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-[#00C896] hover:bg-[#00E5AA] text-[#0A0A0A] text-xs font-bold transition-colors cursor-pointer flex items-center justify-center gap-2 shadow-sm disabled:opacity-75"
+                          className="w-full sm:w-auto px-6 py-2.5 rounded-xl btn-quickjob-primary text-white text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-2 disabled:opacity-75"
                         >
                           {isAppending ? (
                             <>
@@ -1396,12 +1393,12 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
 
                         {searchError.query && (
                           <p className="text-sm font-semibold text-zinc-200 mt-1">
-                            Search could not be completed for role: <span className="text-[#00C896] underline font-bold">"{searchError.query}"</span>
+                            Search could not be completed for role: <span className="text-[#8B5CF6] underline font-bold">"{searchError.query}"</span>
                             {searchError.location && <span> in {searchError.location}</span>}
                           </p>
                         )}
 
-                        <div className="mt-3 p-3.5 rounded-xl bg-[#0C0E14] border border-[#272A32] text-xs text-zinc-300 font-mono leading-relaxed break-words">
+                        <div className="mt-3 p-3.5 rounded-xl bg-[#0A0A0A] border border-[#262626] text-xs text-zinc-300 font-mono leading-relaxed break-words">
                           {searchError.reason}
                         </div>
 
@@ -1413,7 +1410,7 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
                           <button
                             type="button"
                             onClick={() => handleManualSearch(searchError.query)}
-                            className="px-5 py-2.5 rounded-xl bg-[#00C896] hover:bg-[#00E5AA] text-[#0A0A0A] text-xs font-bold transition-colors cursor-pointer flex items-center gap-2 shadow-sm"
+                            className="px-5 py-2.5 rounded-xl btn-quickjob-primary text-white text-xs font-bold transition-all cursor-pointer flex items-center gap-2"
                           >
                             <RefreshCw className="w-3.5 h-3.5" />
                             <span>Retry Search Now</span>
@@ -1422,9 +1419,9 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
                           <button
                             type="button"
                             onClick={() => setIsDiagnosticsOpen(true)}
-                            className="px-4 py-2.5 rounded-xl bg-[#0E1520] hover:bg-[#141E2E] text-white border border-[#1B2636] text-xs font-semibold transition-colors cursor-pointer flex items-center gap-2"
+                            className="px-4 py-2.5 rounded-xl bg-[#18181B] hover:bg-[#27272A] text-white border border-[#27272A] text-xs font-semibold transition-colors cursor-pointer flex items-center gap-2"
                           >
-                            <Activity className="w-3.5 h-3.5 text-[#00C896]" />
+                            <Activity className="w-3.5 h-3.5 text-[#8B5CF6]" />
                             <span>Check System Status</span>
                           </button>
 
@@ -1443,8 +1440,8 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
                 ) : showOnlySaved ? (
                   /* Empty State for Saved Jobs */
                   <div className={`${theme.cardClass} rounded-2xl border border-dashed ${theme.cardBorderClass} p-12 text-center shadow-md`}>
-                    <div className="w-14 h-14 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 mx-auto mb-4">
-                      <Bookmark className="w-7 h-7 fill-amber-400" />
+                    <div className="w-14 h-14 rounded-2xl bg-[#8B5CF6]/15 border border-[#8B5CF6]/35 flex items-center justify-center text-[#A78BFA] mx-auto mb-4">
+                      <Bookmark className="w-7 h-7 fill-[#8B5CF6] text-[#A78BFA]" />
                     </div>
                     <h3 className="text-lg font-bold text-white">No Saved Jobs Yet</h3>
                     <p className="text-sm text-zinc-300 max-w-md mx-auto mt-1 mb-6 leading-relaxed">
@@ -1453,7 +1450,7 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
                     <button
                       type="button"
                       onClick={() => setShowOnlySaved(false)}
-                      className="px-6 py-2.5 rounded-xl bg-[#00C896] hover:bg-[#00E5AA] text-[#0A0A0A] text-xs font-bold inline-flex items-center gap-2 cursor-pointer shadow-sm"
+                      className="px-6 py-2.5 rounded-xl btn-quickjob-primary text-white text-xs font-bold inline-flex items-center gap-2 cursor-pointer"
                     >
                       <Compass className="w-4 h-4" />
                       <span>Explore All Opportunities</span>
@@ -1462,7 +1459,7 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
                 ) : searchQuery.trim() !== '' ? (
                   /* No Verified Jobs Found for Keyword State */
                   <div className={`${theme.cardClass} rounded-2xl border border-dashed ${theme.cardBorderClass} p-8 sm:p-10 text-center shadow-md`}>
-                    <div className={`w-14 h-14 rounded-2xl ${theme.innerBoxClass} ${theme.innerBoxBorderClass} flex items-center justify-center text-[#00C896] mx-auto mb-4`}>
+                    <div className={`w-14 h-14 rounded-2xl ${theme.innerBoxClass} ${theme.innerBoxBorderClass} flex items-center justify-center text-[#8B5CF6] mx-auto mb-4`}>
                       <Search className="w-7 h-7" />
                     </div>
                     <h3 className="text-lg font-bold text-white">
@@ -1476,7 +1473,7 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
                     {/* Quick Suggestion Pills */}
                     <div className="mt-5 max-w-md mx-auto">
                       <p className="text-xs font-semibold text-zinc-400 mb-2.5 flex items-center justify-center gap-1.5">
-                        <Sparkles className="w-3.5 h-3.5 text-[#00C896]" />
+                        <Sparkles className="w-3.5 h-3.5 text-[#8B5CF6]" />
                         <span>Try searching for these verified high-demand roles:</span>
                       </p>
                       <div className="flex flex-wrap justify-center gap-2">
@@ -1492,7 +1489,7 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
                             key={role}
                             type="button"
                             onClick={() => handleQuickSearchSuggestion(role)}
-                            className="px-3 py-1.5 rounded-lg bg-[#0E1520] hover:bg-[#141E2E] text-xs font-semibold text-zinc-200 hover:text-[#00C896] border border-[#1B2636] hover:border-[#00C896]/40 transition-colors cursor-pointer"
+                            className="px-3 py-1.5 rounded-lg bg-[#18181B] hover:bg-[#27272A] text-xs font-semibold text-zinc-200 hover:text-[#8B5CF6] border border-[#27272A] hover:border-[#8B5CF6]/40 transition-colors cursor-pointer"
                           >
                             {role}
                           </button>
@@ -1508,7 +1505,7 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
                           setSearchError(null);
                           executeFreshSearch('', selectedLocation, selectedSeniority, selectedChannel, false);
                         }}
-                        className="px-5 py-2.5 rounded-xl bg-[#00C896] hover:bg-[#00E5AA] text-[#0A0A0A] text-xs font-bold inline-flex items-center gap-2 cursor-pointer shadow-sm"
+                        className="px-5 py-2.5 rounded-xl btn-quickjob-primary text-white text-xs font-bold inline-flex items-center gap-2 cursor-pointer"
                       >
                         <RotateCcw className="w-4 h-4" />
                         <span>Clear Search & Show All</span>
@@ -1517,7 +1514,7 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
                       <button
                         type="button"
                         onClick={handleResetFilters}
-                        className="px-4 py-2.5 rounded-xl bg-[#0E1520] hover:bg-[#141E2E] text-zinc-300 hover:text-white border border-[#1B2636] text-xs font-medium inline-flex items-center gap-2 cursor-pointer"
+                        className="px-4 py-2.5 rounded-xl bg-[#18181B] hover:bg-[#27272A] text-zinc-300 hover:text-white border border-[#27272A] text-xs font-medium inline-flex items-center gap-2 cursor-pointer"
                       >
                         <span>Reset All Filters</span>
                       </button>
@@ -1526,7 +1523,7 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
                 ) : (
                   /* Standard Empty State */
                   <div className={`${theme.cardClass} rounded-2xl border border-dashed ${theme.cardBorderClass} p-12 text-center shadow-md`}>
-                    <div className={`w-14 h-14 rounded-2xl ${theme.innerBoxClass} ${theme.innerBoxBorderClass} flex items-center justify-center text-[#00C896] mx-auto mb-4`}>
+                    <div className={`w-14 h-14 rounded-2xl ${theme.innerBoxClass} ${theme.innerBoxBorderClass} flex items-center justify-center text-[#8B5CF6] mx-auto mb-4`}>
                       <Compass className="w-7 h-7" />
                     </div>
                     <h3 className="text-lg font-bold text-white">No jobs found matching these filters</h3>
@@ -1536,7 +1533,7 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
                     <button
                       type="button"
                       onClick={handleResetFilters}
-                      className="px-6 py-2.5 rounded-xl bg-[#00C896] hover:bg-[#00E5AA] text-[#0A0A0A] text-xs font-bold inline-flex items-center gap-2 cursor-pointer shadow-sm"
+                      className="px-6 py-2.5 rounded-xl btn-quickjob-primary text-white text-xs font-bold inline-flex items-center gap-2 cursor-pointer"
                     >
                       <RotateCcw className="w-4 h-4" />
                       <span>Reset All Filters</span>

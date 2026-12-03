@@ -8,8 +8,6 @@ import {
   Layers,
   MapPin,
   Check,
-  Archive,
-  Bookmark,
   CheckCircle2,
   ShieldCheck,
   Zap,
@@ -40,7 +38,6 @@ export interface FiltersSidebarProps {
   onNavigateTracker?: () => void;
 }
 
-// Experienced-only seniority bands (QuickJob does not apply for freshers - Market POV)
 const EXPERIENCED_SENIORITY_LEVELS = [
   { id: 'all', label: 'All Seniority Levels', sub: '2-15+ Yrs', badge: '2+ Yrs' },
   { id: 'intermediate', label: 'Mid-Level Engineer', sub: 'Individual Contributor', badge: '2-5 Yrs' },
@@ -74,7 +71,6 @@ export const FiltersSidebar: React.FC<FiltersSidebarProps> = ({
 }) => {
   const theme = getActiveTheme();
 
-  // Active filters calculation for clean visual counter
   const activeFiltersCount = React.useMemo(() => {
     let count = 0;
     if (selectedChannel !== 'all') count++;
@@ -95,17 +91,17 @@ export const FiltersSidebar: React.FC<FiltersSidebarProps> = ({
 
   return (
     <aside className={`${theme.cardClass} border ${theme.cardBorderClass} rounded-2xl p-5 shadow-xl text-white space-y-6 transition-all duration-200`}>
-      {/* 1. Header: Clean Minimalist Title & Reset */}
+      {/* Header */}
       <div className={`flex items-center justify-between pb-4 border-b ${theme.cardBorderClass}`}>
         <div className="flex items-center gap-2.5">
-          <div className={`w-8 h-8 rounded-xl ${theme.innerBoxClass} border ${theme.innerBoxBorderClass} flex items-center justify-center text-[#00C896]`}>
+          <div className={`w-8 h-8 rounded-xl ${theme.innerBoxClass} border ${theme.innerBoxBorderClass} flex items-center justify-center text-[#A78BFA]`}>
             <Filter className="w-4 h-4" />
           </div>
           <div>
             <div className="flex items-center gap-2">
               <h3 className="text-sm font-bold text-white tracking-tight">Refine Openings</h3>
               {activeFiltersCount > 0 && (
-                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-[#00C896]/20 text-[#00C896] border border-[#00C896]/35">
+                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-[#8B5CF6]/20 text-[#C4B5FD] border border-[#8B5CF6]/40">
                   {activeFiltersCount}
                 </span>
               )}
@@ -120,48 +116,46 @@ export const FiltersSidebar: React.FC<FiltersSidebarProps> = ({
           <button
             type="button"
             onClick={onResetFilters}
-            className="text-[11px] font-semibold text-zinc-400 hover:text-[#00C896] transition-colors cursor-pointer flex items-center gap-1"
+            className="text-[11px] font-semibold text-zinc-400 hover:text-[#C4B5FD] transition-colors cursor-pointer flex items-center gap-1"
             title="Reset all filters"
           >
-            <RotateCcw className="w-3 h-3 text-[#00C896]" />
+            <RotateCcw className="w-3 h-3 text-[#A78BFA]" />
             <span>Clear all</span>
           </button>
         )}
       </div>
 
-      {/* 2. Business POV: QuickJob Executive Verified Badge & Pipeline Strip */}
+      {/* Verified Pipeline Summary */}
       <div className={`p-4 rounded-xl ${theme.innerBoxClass} border ${theme.innerBoxBorderClass} relative overflow-hidden space-y-3`}>
-        {/* Subtle accent glow */}
-        <div className="absolute top-0 right-0 w-24 h-24 bg-[#00C896]/5 rounded-full blur-xl pointer-events-none" />
+        <div className="absolute top-0 right-0 w-24 h-24 bg-[#8B5CF6]/10 rounded-full blur-xl pointer-events-none" />
 
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#00C896] opacity-75" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-[#00C896]" />
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#8B5CF6] opacity-75" />
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-[#8B5CF6]" />
             </span>
             <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-200">
               Verified Pipeline
             </span>
           </div>
-          <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-md bg-[#00C896]/15 text-[#00C896] border border-[#00C896]/30">
+          <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-md bg-[#8B5CF6]/15 text-[#C4B5FD] border border-[#8B5CF6]/35">
             {totalDiscoveredCount > 0 ? `${totalDiscoveredCount}+ Roles` : '1500+ Roles'}
           </span>
         </div>
 
         <p className="text-[11px] text-zinc-400 leading-relaxed">
-          Direct openings from corporate career portals & verified hiring leadership. Exclusively for experienced candidates.
+          Direct openings from corporate career portals &amp; verified hiring leadership.
         </p>
 
-        {/* Minimalist 3-Pill Pipeline Strip */}
+        {/* 3-Pill Pipeline Strip */}
         <div className="grid grid-cols-3 gap-1.5 pt-1">
-          {/* All */}
           <button
             type="button"
             onClick={onShowAllJobs}
             className={`py-1.5 px-2 rounded-lg text-center transition-all cursor-pointer border ${
               !showOnlySaved
-                ? 'bg-[#00C896]/15 border-[#00C896]/40 text-[#00C896] font-bold shadow-xs'
+                ? 'bg-[#8B5CF6]/20 border-[#8B5CF6]/50 text-[#C4B5FD] font-bold'
                 : `${theme.cardClass} border ${theme.cardBorderClass} text-zinc-300 hover:text-white`
             }`}
           >
@@ -169,37 +163,35 @@ export const FiltersSidebar: React.FC<FiltersSidebarProps> = ({
             <span className="block text-xs font-bold">{totalDiscoveredCount > 0 ? totalDiscoveredCount : '1500+'}</span>
           </button>
 
-          {/* Saved */}
           <button
             type="button"
             onClick={onToggleShowSaved}
             className={`py-1.5 px-2 rounded-lg text-center transition-all cursor-pointer border ${
               showOnlySaved
-                ? 'bg-amber-500/20 border-amber-500/50 text-amber-300 font-bold shadow-xs'
-                : `${theme.cardClass} border ${theme.cardBorderClass} text-zinc-300 hover:text-amber-300`
+                ? 'bg-[#8B5CF6]/25 border-[#8B5CF6]/60 text-white font-bold'
+                : `${theme.cardClass} border ${theme.cardBorderClass} text-zinc-300 hover:text-[#C4B5FD]`
             }`}
           >
             <span className="block text-[10px] uppercase font-medium text-zinc-400">Saved</span>
-            <span className="block text-xs font-bold text-amber-300">{savedCount}</span>
+            <span className="block text-xs font-bold text-[#C4B5FD]">{savedCount}</span>
           </button>
 
-          {/* Applied */}
           <button
             type="button"
             onClick={onNavigateTracker}
-            className={`py-1.5 px-2 rounded-lg text-center transition-all cursor-pointer border ${theme.cardClass} border ${theme.cardBorderClass} text-zinc-300 hover:text-emerald-300`}
+            className={`py-1.5 px-2 rounded-lg text-center transition-all cursor-pointer border ${theme.cardClass} border ${theme.cardBorderClass} text-zinc-300 hover:text-white hover:border-[#8B5CF6]/45`}
             title="Open Application Tracker"
           >
             <span className="block text-[10px] uppercase font-medium text-zinc-400">Applied</span>
-            <span className="block text-xs font-bold text-emerald-400">{appliedCount}</span>
+            <span className="block text-xs font-bold text-white">{appliedCount}</span>
           </button>
         </div>
       </div>
 
-      {/* 3. Work Mode - Segmented Control (Minimal, 1 Horizontal Line) */}
+      {/* Work Mode */}
       <div className="space-y-2">
         <label className="text-xs font-bold text-zinc-200 uppercase tracking-wider flex items-center gap-1.5">
-          <MapPin className="w-3.5 h-3.5 text-[#00C896]" />
+          <MapPin className="w-3.5 h-3.5 text-[#A78BFA]" />
           <span>Work Mode</span>
         </label>
         <div className={`grid grid-cols-4 p-1 rounded-xl ${theme.innerBoxClass} border ${theme.innerBoxBorderClass} gap-1`}>
@@ -217,7 +209,7 @@ export const FiltersSidebar: React.FC<FiltersSidebarProps> = ({
                 onClick={() => onWorkModeChange(wm.id as any)}
                 className={`py-1.5 rounded-lg text-xs font-semibold text-center transition-all cursor-pointer ${
                   isSelected
-                    ? 'bg-[#00C896] text-[#0A0A0A] font-bold shadow-sm'
+                    ? 'bg-gradient-to-r from-[#8B5CF6] to-[#7C3AED] text-white font-bold shadow-[0_0_14px_rgba(139,92,246,0.4)]'
                     : 'text-zinc-400 hover:text-white'
                 }`}
               >
@@ -228,10 +220,10 @@ export const FiltersSidebar: React.FC<FiltersSidebarProps> = ({
         </div>
       </div>
 
-      {/* 4. Job Source / Application Channel (Naukri-Style Clean Selectable Rows) */}
+      {/* Job Channel */}
       <div className="space-y-2">
         <label className="text-xs font-bold text-zinc-200 uppercase tracking-wider flex items-center gap-1.5">
-          <Layers className="w-3.5 h-3.5 text-[#00C896]" />
+          <Layers className="w-3.5 h-3.5 text-[#A78BFA]" />
           <span>Job Channel</span>
         </label>
         <div className="space-y-1">
@@ -248,8 +240,8 @@ export const FiltersSidebar: React.FC<FiltersSidebarProps> = ({
                 onClick={() => onChannelChange(ch.id as any)}
                 className={`w-full text-left px-3 py-2 rounded-xl border text-xs transition-colors flex items-center justify-between cursor-pointer ${
                   isSelected
-                    ? 'bg-[#00C896]/15 border-[#00C896]/50 text-[#00C896] font-semibold'
-                    : `${theme.innerBoxClass} border ${theme.innerBoxBorderClass} text-zinc-300 hover:text-white hover:border-[#00C896]/30`
+                    ? 'bg-[#8B5CF6]/15 border-[#8B5CF6]/55 text-[#DDD6FE] font-semibold'
+                    : `${theme.innerBoxClass} border ${theme.innerBoxBorderClass} text-zinc-300 hover:text-white hover:border-[#8B5CF6]/35`
                 }`}
               >
                 <div className="min-w-0 pr-2">
@@ -257,15 +249,14 @@ export const FiltersSidebar: React.FC<FiltersSidebarProps> = ({
                   <div className="text-[10px] text-zinc-400 truncate">{ch.hint}</div>
                 </div>
 
-                {/* Custom radio pill */}
                 <div
                   className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 transition-colors ${
                     isSelected
-                      ? 'border-[#00C896] bg-[#00C896]'
+                      ? 'border-[#8B5CF6] bg-[#8B5CF6]'
                       : 'border-zinc-600 bg-transparent'
                   }`}
                 >
-                  {isSelected && <Check className="w-2.5 h-2.5 text-black stroke-[3]" />}
+                  {isSelected && <Check className="w-2.5 h-2.5 text-white stroke-[3]" />}
                 </div>
               </button>
             );
@@ -273,14 +264,14 @@ export const FiltersSidebar: React.FC<FiltersSidebarProps> = ({
         </div>
       </div>
 
-      {/* 5. Experience Level - Seniority Bands (Experienced Talent Only) */}
+      {/* Experience Level */}
       <div className="space-y-2">
         <div className="flex items-center justify-between">
           <label className="text-xs font-bold text-zinc-200 uppercase tracking-wider flex items-center gap-1.5">
-            <Briefcase className="w-3.5 h-3.5 text-[#00C896]" />
+            <Briefcase className="w-3.5 h-3.5 text-[#A78BFA]" />
             <span>Experience Band</span>
           </label>
-          <span className="text-[10px] font-semibold text-[#00C896]">2+ to 15+ Yrs</span>
+          <span className="text-[10px] font-semibold text-[#C4B5FD]">2+ to 15+ Yrs</span>
         </div>
 
         <div className="space-y-1">
@@ -293,16 +284,16 @@ export const FiltersSidebar: React.FC<FiltersSidebarProps> = ({
                 onClick={() => onSeniorityChange(sen.id as any)}
                 className={`w-full text-left px-3 py-2 rounded-xl text-xs flex items-center justify-between transition-colors cursor-pointer border ${
                   isSelected
-                    ? 'bg-[#00C896]/15 border-[#00C896]/50 text-[#00C896] font-semibold'
-                    : `${theme.innerBoxClass} border ${theme.innerBoxBorderClass} text-zinc-300 hover:text-white hover:border-[#00C896]/30`
+                    ? 'bg-[#8B5CF6]/15 border-[#8B5CF6]/55 text-[#DDD6FE] font-semibold'
+                    : `${theme.innerBoxClass} border ${theme.innerBoxBorderClass} text-zinc-300 hover:text-white hover:border-[#8B5CF6]/35`
                 }`}
               >
                 <span className="truncate">{sen.label}</span>
                 <span
                   className={`text-[10px] font-mono px-1.5 py-0.5 rounded ${
                     isSelected
-                      ? 'bg-[#00C896]/20 text-[#00C896] font-bold'
-                      : 'bg-[#252832] text-zinc-400'
+                      ? 'bg-[#8B5CF6]/25 text-white font-bold'
+                      : 'bg-[#262626] text-zinc-400'
                   }`}
                 >
                   {sen.badge}
@@ -313,11 +304,11 @@ export const FiltersSidebar: React.FC<FiltersSidebarProps> = ({
         </div>
       </div>
 
-      {/* 6. Resume ATS Compatibility Score (ONLY shown when resume is uploaded) */}
+      {/* Resume ATS Compatibility Score */}
       {hasResume && (
         <div className="space-y-2">
           <label className="text-xs font-bold text-zinc-200 uppercase tracking-wider flex items-center gap-1.5">
-            <Target className="w-3.5 h-3.5 text-[#00C896]" />
+            <Target className="w-3.5 h-3.5 text-[#A78BFA]" />
             <span>Resume ATS Match</span>
           </label>
           <div className="grid grid-cols-4 gap-1">
@@ -335,7 +326,7 @@ export const FiltersSidebar: React.FC<FiltersSidebarProps> = ({
                   onClick={() => onMinAtsScoreChange(score.id as any)}
                   className={`py-1.5 rounded-lg text-xs font-bold border text-center transition-colors cursor-pointer ${
                     isSelected
-                      ? 'bg-[#00C896] text-[#0A0A0A] border-transparent shadow-sm'
+                      ? 'bg-gradient-to-r from-[#8B5CF6] to-[#7C3AED] text-white border-transparent shadow-[0_0_12px_rgba(139,92,246,0.4)]'
                       : `${theme.innerBoxClass} border ${theme.innerBoxBorderClass} text-zinc-300 hover:text-white`
                   }`}
                 >
@@ -347,16 +338,16 @@ export const FiltersSidebar: React.FC<FiltersSidebarProps> = ({
         </div>
       )}
 
-      {/* 7. Target Skills - Compact Modern Chip Cloud */}
+      {/* Target Skills */}
       {suggestedSkills.length > 0 && (
         <div className={`pt-4 border-t ${theme.cardBorderClass} space-y-2.5`}>
           <div className="flex items-center justify-between">
             <label className="text-xs font-bold text-zinc-200 uppercase tracking-wider flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-[#00C896]" />
+              <Sparkles className="w-3.5 h-3.5 text-[#A78BFA]" />
               <span>In-Demand Skills</span>
             </label>
             {selectedSkills.length > 0 && (
-              <span className="text-[10px] text-[#00C896] font-semibold">
+              <span className="text-[10px] text-[#C4B5FD] font-semibold">
                 {selectedSkills.length} selected
               </span>
             )}
@@ -372,13 +363,13 @@ export const FiltersSidebar: React.FC<FiltersSidebarProps> = ({
                   onClick={() => onToggleSkill(skill)}
                   className={`text-[11px] px-2.5 py-1 rounded-full border transition-all cursor-pointer flex items-center gap-1 ${
                     isSelected
-                      ? 'bg-[#00C896]/20 border-[#00C896] text-[#00C896] font-semibold shadow-xs'
-                      : `${theme.innerBoxClass} border ${theme.innerBoxBorderClass} text-zinc-300 hover:text-white hover:border-zinc-500`
+                      ? 'bg-[#8B5CF6]/20 border-[#8B5CF6] text-white font-semibold shadow-[0_0_10px_rgba(139,92,246,0.25)]'
+                      : `${theme.innerBoxClass} border ${theme.innerBoxBorderClass} text-zinc-300 hover:text-white hover:border-[#8B5CF6]/45`
                   }`}
                 >
                   <span>{skill}</span>
                   {isSelected ? (
-                    <Check className="w-2.5 h-2.5 text-[#00C896]" />
+                    <Check className="w-2.5 h-2.5 text-[#C4B5FD]" />
                   ) : (
                     <span className="text-zinc-500 text-[10px]">+</span>
                   )}
@@ -389,30 +380,30 @@ export const FiltersSidebar: React.FC<FiltersSidebarProps> = ({
         </div>
       )}
 
-      {/* 8. Business POV: Executive Placement Marketing Card (Consulting Authority) */}
-      <div className={`p-4 rounded-xl border border-[#00C896]/30 bg-gradient-to-br from-[#00C896]/10 via-[#00C896]/5 to-transparent space-y-2.5`}>
+      {/* QuickJob Highlights Card */}
+      <div className="p-4 rounded-xl border border-[#8B5CF6]/35 bg-gradient-to-br from-[#8B5CF6]/12 via-[#8B5CF6]/5 to-transparent space-y-2.5">
         <div className="flex items-center gap-2">
-          <div className="w-6 h-6 rounded-lg bg-[#00C896]/20 border border-[#00C896]/40 flex items-center justify-center text-[#00C896]">
+          <div className="w-6 h-6 rounded-lg bg-[#8B5CF6]/20 border border-[#8B5CF6]/45 flex items-center justify-center text-[#C4B5FD]">
             <ShieldCheck className="w-3.5 h-3.5" />
           </div>
           <div>
-            <h4 className="text-xs font-bold text-white">QuickJob Direct Apply Concierge</h4>
-            <span className="text-[10px] text-[#00C896] font-medium">Executive Placement Guarantee</span>
+            <h4 className="text-xs font-bold text-white">QuickJob Direct Apply Engine</h4>
+            <span className="text-[10px] text-[#C4B5FD] font-medium">1-Click AutoScript &amp; ATS Fit</span>
           </div>
         </div>
 
         <p className="text-[11px] text-zinc-300 leading-relaxed">
-          Tired of endless manual job applications? We customize your resume for ATS and apply directly to hiring decision-makers on your behalf.
+          Scan your resume, score ATS compatibility, and copy AutoScript snippets to populate tracker forms instantly.
         </p>
 
         <div className="space-y-1 pt-1 text-[10px] text-zinc-300 font-medium">
           <div className="flex items-center gap-1.5">
-            <Zap className="w-3 h-3 text-[#00C896] shrink-0" />
-            <span>Fast-track HR interview scheduling</span>
+            <Zap className="w-3 h-3 text-[#A78BFA] shrink-0" />
+            <span>Fast-track direct ATS application URLs</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <CheckCircle2 className="w-3 h-3 text-[#00C896] shrink-0" />
-            <span>100% verified corporate career portals</span>
+            <CheckCircle2 className="w-3 h-3 text-[#A78BFA] shrink-0" />
+            <span>Verified corporate hiring portals</span>
           </div>
         </div>
       </div>

@@ -1,8 +1,18 @@
 import React, { useState, useEffect } from 'react';
-import { X, Activity, Copy, Check, Trash2, Wifi, Database, Server } from 'lucide-react';
+import {
+  WifiOff,
+  Wifi,
+  Activity,
+  Trash2,
+  Copy,
+  Check,
+  X,
+  Server,
+  Database,
+} from 'lucide-react';
+import { errorLogger, ErrorLogEntry } from '../../lib/errors/errorLogger';
+import { checkJobEngineHealth, getJobEngineCandidates } from '../../lib/quickjobDiscoveryApi';
 import { toast } from 'sonner';
-import { errorLogger, LogEntry } from '../../lib/errors/errorLogger';
-import { checkJobEngineHealth, getCachedWorkingEngineUrl, getJobEngineCandidates } from '../../lib/quickjobDiscoveryApi';
 
 interface DiagnosticsModalProps {
   isOpen: boolean;
@@ -10,37 +20,49 @@ interface DiagnosticsModalProps {
 }
 
 export const DiagnosticsModal: React.FC<DiagnosticsModalProps> = ({ isOpen, onClose }) => {
-  const [logs, setLogs] = useState<LogEntry[]>([]);
-  const [copied, setCopied] = useState(false);
+  const [logs, setLogs] = useState<ErrorLogEntry[]>([]);
   const [engineStatus, setEngineStatus] = useState<'checking' | 'online' | 'offline'>('checking');
-  const [activeUrl, setActiveUrl] = useState<string | null>(null);
+  const [activeUrl, setActiveUrl] = useState<string>('');
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     if (!isOpen) return;
+    setLogs(errorLogger.getAll());
 
-    // Load logs and subscribe
-    setLogs(errorLogger.getRecentLogs());
-    const unsubscribe = errorLogger.subscribe((updated) => setLogs(updated));
-
-    // Check engine
-    setActiveUrl(getCachedWorkingEngineUrl());
-    checkJobEngineHealth().then((isOnline) => {
-      setEngineStatus(isOnline ? 'online' : 'offline');
-      setActiveUrl(getCachedWorkingEngineUrl());
-    });
-
-    return () => unsubscribe();
+    const checkEngine = async () => {
+      setEngineStatus('checking');
+      try {
+        const res = await checkJobEngineHealth();
+        if (res.online) {
+          setEngineStatus('online');
+          setActiveUrl(res.activeUrl);
+        } else {
+          setEngineStatus('offline');
+        }
+      } catch {
+        setEngineStatus('offline');
+      }
+    };
+    checkEngine();
   }, [isOpen]);
 
   if (!isOpen) return null;
 
-  const handleCopyReport = async () => {
-    const report = errorLogger.exportDiagnosticsReport();
+  const handleCopyReport = () => {
+    const report = {
+      timestamp: new Date().toISOString(),
+      userAgent: navigator.userAgent,
+      online: navigator.onLine,
+      engineStatus,
+      activeUrl,
+      candidates: getJobEngineCandidates(),
+      logs: logs.slice(0, 20),
+    };
     try {
-      await navigator.clipboard.writeText(report);
+      navigator.clipboard.writeText(JSON.stringify(report, null, 2));
       setCopied(true);
-      toast.success('Diagnostics report copied to clipboard');
-      setTimeout(() => setCopied(false), 2500);
+      toast.success('Diagnostic report copied to clipboard');
+      setTimeout(() => setCopied(false), 2000);
     } catch {
       toast.error('Failed to copy report to clipboard');
     }
@@ -56,22 +78,22 @@ export const DiagnosticsModal: React.FC<DiagnosticsModalProps> = ({ isOpen, onCl
 
   return (
     <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="w-full max-w-2xl bg-[#10131a] border border-zinc-800 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh] text-zinc-200">
+      <div className="w-full max-w-2xl bg-[#141414] border border-[#262626] rounded-2xl shadow-[0_0_40px_rgba(139,92,246,0.2)] overflow-hidden flex flex-col max-h-[85vh] text-zinc-200">
         {/* Header */}
-        <div className="px-5 py-4 border-b border-zinc-800/80 flex items-center justify-between bg-[#141722]">
+        <div className="px-5 py-4 border-b border-[#262626] flex items-center justify-between bg-[#0A0A0A]">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+            <div className="w-8 h-8 rounded-lg bg-[#8B5CF6]/15 border border-[#8B5CF6]/35 flex items-center justify-center text-[#A78BFA]">
               <Activity className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-white">QuickJob System & Error Diagnostics</h3>
+              <h3 className="text-sm font-bold text-white">QuickJob System &amp; Error Diagnostics</h3>
               <p className="text-[11px] text-zinc-400">Telemetry and service connectivity inspection</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="w-7 h-7 rounded-lg hover:bg-zinc-800 text-zinc-400 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+            className="w-7 h-7 rounded-lg hover:bg-[#262626] text-zinc-400 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -79,11 +101,9 @@ export const DiagnosticsModal: React.FC<DiagnosticsModalProps> = ({ isOpen, onCl
 
         {/* Content */}
         <div className="p-5 overflow-y-auto space-y-5 text-xs">
-          {/* Status Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            {/* Internet */}
-            <div className="p-3 rounded-xl bg-zinc-900/60 border border-zinc-800 flex items-center gap-3">
-              <div className="w-7 h-7 rounded-lg bg-blue-500/10 border border-blue-500/30 flex items-center justify-center text-blue-400">
+            <div className="p-3 rounded-xl bg-[#0A0A0A] border border-[#262626] flex items-center gap-3">
+              <div className="w-7 h-7 rounded-lg bg-[#8B5CF6]/15 border border-[#8B5CF6]/35 flex items-center justify-center text-[#A78BFA]">
                 <Wifi className="w-3.5 h-3.5" />
               </div>
               <div>
@@ -92,15 +112,14 @@ export const DiagnosticsModal: React.FC<DiagnosticsModalProps> = ({ isOpen, onCl
               </div>
             </div>
 
-            {/* Engine Probe */}
-            <div className="p-3 rounded-xl bg-zinc-900/60 border border-zinc-800 flex items-center gap-3">
+            <div className="p-3 rounded-xl bg-[#0A0A0A] border border-[#262626] flex items-center gap-3">
               <div
                 className={`w-7 h-7 rounded-lg border flex items-center justify-center ${
                   engineStatus === 'online'
-                    ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
+                    ? 'bg-[#8B5CF6]/15 border-[#8B5CF6]/35 text-[#C4B5FD]'
                     : engineStatus === 'checking'
                     ? 'bg-amber-500/10 border-amber-500/30 text-amber-400'
-                    : 'bg-red-500/10 border-red-500/30 text-red-400'
+                    : 'bg-rose-500/10 border-rose-500/30 text-rose-400'
                 }`}
               >
                 <Server className="w-3.5 h-3.5" />
@@ -111,9 +130,8 @@ export const DiagnosticsModal: React.FC<DiagnosticsModalProps> = ({ isOpen, onCl
               </div>
             </div>
 
-            {/* Storage */}
-            <div className="p-3 rounded-xl bg-zinc-900/60 border border-zinc-800 flex items-center gap-3">
-              <div className="w-7 h-7 rounded-lg bg-purple-500/10 border border-purple-500/30 flex items-center justify-center text-purple-400">
+            <div className="p-3 rounded-xl bg-[#0A0A0A] border border-[#262626] flex items-center gap-3">
+              <div className="w-7 h-7 rounded-lg bg-[#8B5CF6]/15 border border-[#8B5CF6]/35 flex items-center justify-center text-[#A78BFA]">
                 <Database className="w-3.5 h-3.5" />
               </div>
               <div>
@@ -123,18 +141,16 @@ export const DiagnosticsModal: React.FC<DiagnosticsModalProps> = ({ isOpen, onCl
             </div>
           </div>
 
-          {/* Active URL & Candidates */}
-          <div className="p-3.5 rounded-xl bg-[#141722] border border-zinc-800/80 space-y-1.5">
+          <div className="p-3.5 rounded-xl bg-[#0A0A0A] border border-[#262626] space-y-1.5">
             <div className="flex items-center justify-between text-[11px]">
               <span className="text-zinc-400 font-medium">Active Engine Endpoint:</span>
-              <span className="font-mono text-emerald-400">{activeUrl || 'Local fallback / Same-origin'}</span>
+              <span className="font-mono text-[#C4B5FD]">{activeUrl || 'Local fallback / Same-origin'}</span>
             </div>
             <div className="text-[10px] text-zinc-300">
               Candidate probes: {candidates.join(' • ') || 'None configured'}
             </div>
           </div>
 
-          {/* Log Stream */}
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <span className="font-bold text-zinc-200">Recent Session Logs ({logs.length})</span>
@@ -142,7 +158,7 @@ export const DiagnosticsModal: React.FC<DiagnosticsModalProps> = ({ isOpen, onCl
                 <button
                   type="button"
                   onClick={handleClearLogs}
-                  className="text-[11px] text-zinc-400 hover:text-red-400 flex items-center gap-1 transition-colors cursor-pointer"
+                  className="text-[11px] text-zinc-400 hover:text-rose-400 flex items-center gap-1 transition-colors cursor-pointer"
                 >
                   <Trash2 className="w-3 h-3" />
                   <span>Clear</span>
@@ -152,7 +168,7 @@ export const DiagnosticsModal: React.FC<DiagnosticsModalProps> = ({ isOpen, onCl
 
             <div className="max-h-56 overflow-y-auto space-y-2 pr-1 font-mono text-[11px]">
               {logs.length === 0 ? (
-                <div className="p-6 text-center text-zinc-400 bg-zinc-900/40 rounded-xl border border-zinc-800/60 font-sans">
+                <div className="p-6 text-center text-zinc-400 bg-[#0A0A0A] rounded-xl border border-[#262626] font-sans">
                   No errors or warnings recorded in this session. All systems operating normally.
                 </div>
               ) : (
@@ -161,10 +177,10 @@ export const DiagnosticsModal: React.FC<DiagnosticsModalProps> = ({ isOpen, onCl
                     key={log.id}
                     className={`p-2.5 rounded-lg border text-left ${
                       log.severity === 'error' || log.severity === 'fatal'
-                        ? 'bg-red-950/20 border-red-500/25 text-red-200'
+                        ? 'bg-rose-950/20 border-rose-500/25 text-rose-200'
                         : log.severity === 'warning'
                         ? 'bg-amber-950/20 border-amber-500/25 text-amber-200'
-                        : 'bg-zinc-900/40 border-zinc-800 text-zinc-300'
+                        : 'bg-[#0A0A0A] border-[#262626] text-zinc-300'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2 text-[10px] text-zinc-400 mb-1 font-sans">
@@ -185,19 +201,19 @@ export const DiagnosticsModal: React.FC<DiagnosticsModalProps> = ({ isOpen, onCl
         </div>
 
         {/* Footer */}
-        <div className="px-5 py-3.5 border-t border-zinc-800/80 bg-[#141722] flex items-center justify-between">
+        <div className="px-5 py-3.5 border-t border-[#262626] bg-[#0A0A0A] flex items-center justify-between">
           <button
             type="button"
             onClick={handleCopyReport}
-            className="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border border-zinc-700 flex items-center gap-1.5 transition-colors cursor-pointer text-xs font-semibold"
+            className="px-3 py-1.5 rounded-lg bg-[#18181B] hover:bg-[#27272A] text-zinc-200 border border-[#27272A] flex items-center gap-1.5 transition-colors cursor-pointer text-xs font-semibold"
           >
-            {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+            {copied ? <Check className="w-3.5 h-3.5 text-[#A78BFA]" /> : <Copy className="w-3.5 h-3.5 text-[#A78BFA]" />}
             <span>{copied ? 'Report Copied!' : 'Copy Debug Report'}</span>
           </button>
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-black font-bold transition-colors cursor-pointer text-xs"
+            className="btn-quickjob-primary px-4 py-1.5 rounded-lg text-white font-bold transition-all cursor-pointer text-xs"
           >
             Close
           </button>
