@@ -285,39 +285,73 @@ DOMAINS_TAXONOMY = [
 ]
 
 
+def _clean_pdf_text(text: str) -> str:
+    """Removes PDF Private Use Area icon glyphs and stray symbol prefixes before contact fields."""
+    if not text:
+        return ""
+    cleaned = re.sub(r"[\uE000-\uF8FF\uFFFD]", " ", text)
+    # Strip single-character icon-font artifacts (e.g. 'H 9158...', '# user@...', 'ï LinkedIn', '§ GitHub')
+    cleaned = re.sub(
+        r"(?m)^[ \t]*(?:[H#ï§•●▪◦♦❖➢➤]|[^\w\s@+(/])+[ \t]+(?=(?:[A-Za-z0-9._%+-]+@|\+?\d[\d\s().-]{7,}|LinkedIn\b|GitHub\b|Portfolio\b|https?://))",
+        "",
+        cleaned,
+        flags=re.IGNORECASE,
+    )
+    cleaned = re.sub(r"[ \t]{2,}", " ", cleaned)
+    return cleaned.strip()
+
+
 def _extract_text_fitz(path: Path) -> str:
-    """High-speed PyMuPDF text extraction."""
+    """High-speed PyMuPDF text and embedded hyperlink extraction."""
     if not HAVE_FITZ:
         return ""
     try:
         doc = fitz.open(path)
         pages = []
+        extracted_urls: List[str] = []
         for page in doc:
-            t = page.get_text()
-            if t and t.strip():
-                pages.append(t.strip())
-        return "\n\n".join(pages).strip()
+            t = _clean_pdf_text(page.get_text() or "")
+            if t:
+                pages.append(t)
+            for link in page.get_links() or []:
+                uri = str(link.get("uri") or "").strip()
+                if uri.lower().startswith(("http://", "https://")) and uri not in extracted_urls:
+                    extracted_urls.append(uri)
+        combined = "\n\n".join(pages).strip()
+        missing_urls = [u for u in extracted_urls if u.lower() not in combined.lower()]
+        if missing_urls:
+            combined = f"{combined}\n\nLinks: {' | '.join(missing_urls)}".strip()
+        return combined
     except Exception:
         return ""
 
 
 def _extract_text_pdfplumber(path: Path) -> str:
-    """Fallback pdfplumber extraction."""
+    """Fallback pdfplumber text and hyperlink extraction."""
     if not HAVE_PDFPLUMBER:
         return ""
     try:
         chunks = []
+        extracted_urls: List[str] = []
         with pdfplumber.open(path) as pdf:
             for page in pdf.pages:
-                text = page.extract_text()
+                text = _clean_pdf_text(page.extract_text() or "")
                 if text:
                     chunks.append(text)
+                for link in getattr(page, "hyperlinks", []) or []:
+                    uri = str(link.get("uri") or "").strip()
+                    if uri.lower().startswith(("http://", "https://")) and uri not in extracted_urls:
+                        extracted_urls.append(uri)
                 tables = page.extract_tables()
                 for table in tables:
                     table_text = "\n".join(" | ".join(cell for cell in row if cell) for row in table if any(row))
                     if table_text:
                         chunks.append(table_text)
-        return "\n\n".join(chunks).strip()
+        combined = "\n\n".join(chunks).strip()
+        missing_urls = [u for u in extracted_urls if u.lower() not in combined.lower()]
+        if missing_urls:
+            combined = f"{combined}\n\nLinks: {' | '.join(missing_urls)}".strip()
+        return combined
     except Exception:
         return ""
 
