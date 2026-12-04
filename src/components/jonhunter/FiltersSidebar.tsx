@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import {
   Filter,
   RotateCcw,
@@ -11,8 +11,14 @@ import {
   CheckCircle2,
   ShieldCheck,
   Zap,
+  Upload,
+  FileText,
+  X,
+  ArrowRight,
 } from 'lucide-react';
+import { toast } from 'sonner';
 import { getActiveTheme } from '../../config/themeConfig';
+import { CandidateParsedProfile } from '../../lib/applicationApi';
 
 export interface FiltersSidebarProps {
   selectedChannel: 'all' | 'career_page' | 'linkedin';
@@ -33,6 +39,12 @@ export interface FiltersSidebarProps {
   appliedCount?: number;
   showOnlySaved?: boolean;
   hasResume?: boolean;
+  resumeProfile?: CandidateParsedProfile | null;
+  resumeFileName?: string;
+  isParsingResume?: boolean;
+  onResumeUpload?: (file: File) => void;
+  onClearResume?: () => void;
+  onOpenOptimizer?: () => void;
   onToggleShowSaved?: () => void;
   onShowAllJobs?: () => void;
   onNavigateTracker?: () => void;
@@ -65,11 +77,34 @@ export const FiltersSidebar: React.FC<FiltersSidebarProps> = ({
   appliedCount = 0,
   showOnlySaved = false,
   hasResume = false,
+  resumeProfile = null,
+  resumeFileName = '',
+  isParsingResume = false,
+  onResumeUpload,
+  onClearResume,
+  onOpenOptimizer,
   onToggleShowSaved,
   onShowAllJobs,
   onNavigateTracker,
 }) => {
   const theme = getActiveTheme();
+  const sidebarFileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleSidebarFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (sidebarFileInputRef.current) sidebarFileInputRef.current.value = '';
+    if (file.size > 10 * 1024 * 1024) {
+      toast.error('File exceeds 10MB limit.');
+      return;
+    }
+    const lower = file.name.toLowerCase();
+    if (!['.pdf', '.docx', '.doc', '.txt'].some((ext) => lower.endsWith(ext))) {
+      toast.error('Please upload a PDF, DOCX, or TXT resume.');
+      return;
+    }
+    onResumeUpload?.(file);
+  };
 
   const activeFiltersCount = React.useMemo(() => {
     let count = 0;
@@ -121,6 +156,98 @@ export const FiltersSidebar: React.FC<FiltersSidebarProps> = ({
           >
             <RotateCcw className="w-3 h-3 text-[#A78BFA]" />
             <span>Clear all</span>
+          </button>
+        )}
+      </div>
+
+      {/* Resume Upload & AI Job Recommender */}
+      <div className="p-4 rounded-xl bg-[#0A0A0A] border border-[#8B5CF6]/35 space-y-3 relative overflow-hidden">
+        <input
+          ref={sidebarFileInputRef}
+          type="file"
+          accept=".pdf,.docx,.doc,.txt"
+          onChange={handleSidebarFileChange}
+          className="hidden"
+        />
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <div className="w-7 h-7 rounded-lg bg-[#8B5CF6]/20 border border-[#8B5CF6]/45 flex items-center justify-center text-[#C4B5FD]">
+              <FileText className="w-3.5 h-3.5" />
+            </div>
+            <div>
+              <h4 className="text-xs font-bold text-white leading-tight">Resume Match &amp; AI</h4>
+              <span className="text-[10px] text-[#A78BFA] font-medium">
+                {hasResume ? 'Auto-recommending best jobs' : 'Upload to match & tailor'}
+              </span>
+            </div>
+          </div>
+          {hasResume && onClearResume && (
+            <button
+              type="button"
+              onClick={onClearResume}
+              title="Clear uploaded resume"
+              className="p-1 rounded-md text-zinc-400 hover:text-rose-400 hover:bg-white/5 transition-colors cursor-pointer"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          )}
+        </div>
+
+        {hasResume && resumeProfile ? (
+          <div className="space-y-2">
+            <div className="px-2.5 py-2 rounded-lg bg-[#141414] border border-[#262626] text-[11px]">
+              <div className="font-semibold text-white truncate" title={resumeFileName}>
+                {resumeFileName || resumeProfile.name || 'Resume Active'}
+              </div>
+              <div className="text-[10px] text-zinc-400 mt-0.5 truncate">
+                {resumeProfile.target_roles?.[0] || resumeProfile.primary_domain || 'Profile Indexed'} &bull; {resumeProfile.total_experience_years || 0} Yrs
+              </div>
+            </div>
+            <div className="flex gap-1.5">
+              <button
+                type="button"
+                disabled={isParsingResume}
+                onClick={() => sidebarFileInputRef.current?.click()}
+                className="flex-1 py-1.5 px-2.5 rounded-lg bg-[#18181B] hover:bg-[#27272A] border border-[#27272A] text-[11px] font-semibold text-zinc-200 hover:text-white transition-colors cursor-pointer"
+              >
+                {isParsingResume ? 'Scanning...' : 'Replace'}
+              </button>
+              <button
+                type="button"
+                onClick={() => onMinAtsScoreChange(minAtsScoreFilter === '70' ? 'all' : '70')}
+                className={`flex-1 py-1.5 px-2.5 rounded-lg border text-[11px] font-bold transition-colors cursor-pointer ${
+                  minAtsScoreFilter !== 'all'
+                    ? 'bg-[#8B5CF6] text-white border-[#8B5CF6]'
+                    : 'bg-[#8B5CF6]/15 text-[#C4B5FD] border-[#8B5CF6]/35 hover:bg-[#8B5CF6]/25'
+                }`}
+              >
+                {minAtsScoreFilter !== 'all' ? '70%+ Active' : 'Top 70%+ Fit'}
+              </button>
+            </div>
+          </div>
+        ) : (
+          <button
+            type="button"
+            disabled={isParsingResume}
+            onClick={() => sidebarFileInputRef.current?.click()}
+            className="btn-quickjob-primary w-full py-2 px-3 rounded-xl text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-70"
+          >
+            <Upload className="w-3.5 h-3.5" />
+            <span>{isParsingResume ? 'Scanning Resume...' : 'Upload Resume (PDF/DOCX)'}</span>
+          </button>
+        )}
+
+        {onOpenOptimizer && (
+          <button
+            type="button"
+            onClick={onOpenOptimizer}
+            className="w-full py-2 px-3 rounded-xl bg-[#141414] hover:bg-[#1C1929] border border-[#8B5CF6]/40 hover:border-[#A78BFA] text-[#C4B5FD] hover:text-white text-[11px] font-bold flex items-center justify-between transition-all cursor-pointer"
+          >
+            <span className="flex items-center gap-1.5">
+              <Sparkles className="w-3.5 h-3.5 text-[#A78BFA]" />
+              <span>AI Optimizer (Title / JD)</span>
+            </span>
+            <ArrowRight className="w-3.5 h-3.5" />
           </button>
         )}
       </div>

@@ -971,12 +971,19 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
       });
     }
 
-    // 7. ATS Score Filter (ONLY applied if candidate uploaded a resume)
-    if (!resumeProfile || minAtsScoreFilter === 'all') {
-      return list;
+    // 7. Resume-Based Recommendation Sorting & ATS Score Filter
+    if (resumeProfile) {
+      list = [...list].sort((a, b) => {
+        const scoreB = b.ats_score ?? (b as any).match_score ?? 0;
+        const scoreA = a.ats_score ?? (a as any).match_score ?? 0;
+        return scoreB - scoreA;
+      });
+      if (minAtsScoreFilter !== 'all') {
+        const minThreshold = parseInt(minAtsScoreFilter, 10);
+        list = list.filter((j) => ((j.ats_score ?? (j as any).match_score ?? 0) >= minThreshold));
+      }
     }
-    const minThreshold = parseInt(minAtsScoreFilter, 10);
-    return list.filter((j) => ((j.ats_score ?? (j as any).match_score ?? 0) >= minThreshold));
+    return list;
   }, [
     jobsList,
     allDiscoveredJobs,
@@ -1151,6 +1158,15 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
                   appliedCount={appliedCount}
                   showOnlySaved={showOnlySaved}
                   hasResume={!!resumeProfile}
+                  resumeProfile={resumeProfile}
+                  resumeFileName={resumeFileName}
+                  isParsingResume={parsingResume}
+                  onResumeUpload={handleFileUpload}
+                  onClearResume={handleClearResume}
+                  onOpenOptimizer={() => {
+                    setActiveNavTab('resume_optimizer');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
                   onToggleShowSaved={() => setShowOnlySaved((prev) => !prev)}
                   onShowAllJobs={() => setActiveNavTab('archive')}
                   onNavigateTracker={onNavigateTracker}
@@ -1180,6 +1196,15 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
                   appliedCount={appliedCount}
                   showOnlySaved={showOnlySaved}
                   hasResume={!!resumeProfile}
+                  resumeProfile={resumeProfile}
+                  resumeFileName={resumeFileName}
+                  isParsingResume={parsingResume}
+                  onResumeUpload={handleFileUpload}
+                  onClearResume={handleClearResume}
+                  onOpenOptimizer={() => {
+                    setActiveNavTab('resume_optimizer');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
                   onToggleShowSaved={() => setShowOnlySaved((prev) => !prev)}
                   onShowAllJobs={() => setActiveNavTab('archive')}
                   onNavigateTracker={onNavigateTracker}
