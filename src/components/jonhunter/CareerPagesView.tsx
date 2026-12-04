@@ -66,7 +66,7 @@ const ARCHETYPES = [
 
 const ATS_PROVIDERS = [
   { id: 'all', label: 'All ATS Platforms', count: 859 },
-  { id: 'greenhouse', label: 'Greenhouse', color: 'text-emerald-400 border-emerald-500/30 bg-emerald-500/10' },
+  { id: 'greenhouse', label: 'Greenhouse', color: 'text-[#C4B5FD] border-[#8B5CF6]/35 bg-[#8B5CF6]/15' },
   { id: 'ashby', label: 'Ashby', color: 'text-purple-400 border-purple-500/30 bg-purple-500/10' },
   { id: 'lever', label: 'Lever', color: 'text-blue-400 border-blue-500/30 bg-blue-500/10' },
   { id: 'smartrecruiters', label: 'SmartRecruiters', color: 'text-amber-400 border-amber-500/30 bg-amber-500/10' },

@@ -30,7 +30,6 @@ export interface JonHunterNavProps {
   totalDiscoveredCount?: number;
   onNavigateHome?: () => void;
   onNavigateSignIn?: () => void;
-  onNavigateAdmin?: () => void;
   engineOnline?: boolean | null;
 }
 
@@ -38,12 +37,11 @@ export const JonHunterNav: React.FC<JonHunterNavProps> = ({
   activeTab,
   onTabChange,
   savedCount = 0,
-  onNavigateAdmin,
   onNavigateSignIn,
   engineOnline = null,
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const { user, isAdmin, isAuthenticated, logout } = useUser();
+  const { user, isAuthenticated, logout } = useUser();
 
   const navItems: {
     id: JonHunterNavTab;
