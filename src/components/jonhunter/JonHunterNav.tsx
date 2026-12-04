@@ -7,7 +7,6 @@ import {
   Sparkles,
   Menu,
   X,
-  Shield,
   LogOut,
 } from 'lucide-react';
 import { QuickJobLogo } from '../common/QuickJobLogo';
@@ -187,18 +186,6 @@ export const JonHunterNav: React.FC<JonHunterNavProps> = ({
               <span className="font-mono">{statusLabel}</span>
             </div>
 
-            {isAdmin && onNavigateAdmin && (
-              <button
-                type="button"
-                onClick={onNavigateAdmin}
-                className="px-3 py-1.5 rounded-full bg-[#8B5CF6]/15 hover:bg-[#8B5CF6]/25 border border-[#8B5CF6]/40 text-[#A78BFA] text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer"
-                title="Open Admin User Approval Console"
-              >
-                <Shield className="w-3.5 h-3.5 text-[#8B5CF6]" />
-                <span>Admin</span>
-              </button>
-            )}
-
             {isAuthenticated && user ? (
               <div className="flex items-center gap-2 pl-2.5 border-l border-white/[0.08]">
                 <div className="flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#121216] border border-white/[0.08] text-xs text-zinc-200">
@@ -232,15 +219,6 @@ export const JonHunterNav: React.FC<JonHunterNavProps> = ({
 
           {/* Mobile Menu Controls */}
           <div className="flex lg:hidden items-center gap-2">
-            {isAdmin && onNavigateAdmin && (
-              <button
-                type="button"
-                onClick={onNavigateAdmin}
-                className="sm:hidden px-2.5 py-1 rounded-full bg-[#8B5CF6]/20 text-[#A78BFA] border border-[#8B5CF6]/40 text-xs font-bold"
-              >
-                Admin
-              </button>
-            )}
             <button
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
