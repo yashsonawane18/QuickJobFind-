@@ -46,8 +46,7 @@ function MainApp() {
 
   // Main Job Portal Dashboard
   return (
-    <div className="size-full min-h-screen bg-[#0A0A0A] text-white selection:bg-[#8B5CF6]/30 selection:text-white">
-      <ExecutiveCursor />
+    <div className="size-full min-h-screen bg-[#09090B] text-white antialiased selection:bg-[#8B5CF6]/30 selection:text-white">
       <ErrorBoundary fallbackTitle="QuickJob Portal Recovered">
         <JonHunterJobPortal onNavigateSignIn={() => setScreen('login')} />
       </ErrorBoundary>

@@ -40,24 +40,23 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
   };
 
   return (
-    <div className="min-h-screen w-full bg-[#0A0A0A] flex flex-col items-center justify-center p-4 sm:p-6 relative overflow-hidden font-sans selection:bg-[#8B5CF6]/30 selection:text-white">
-      {/* Subtle Purple Ambient Glow */}
-      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[560px] h-[340px] bg-[#8B5CF6]/15 blur-[140px] rounded-full pointer-events-none" />
-      <div className="absolute bottom-0 right-1/4 w-[320px] h-[220px] bg-[#7C3AED]/10 blur-[120px] rounded-full pointer-events-none" />
+    <div className="min-h-screen w-full bg-[#09090B] flex flex-col items-center justify-center p-4 sm:p-6 relative overflow-hidden font-sans antialiased selection:bg-[#8B5CF6]/30 selection:text-white">
+      {/* Subtle Ambient Glow */}
+      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[480px] h-[260px] bg-[#8B5CF6]/10 blur-[140px] rounded-full pointer-events-none" />
 
-      <div className="w-full max-w-md relative z-10 space-y-6">
+      <div className="w-full max-w-[400px] relative z-10 space-y-6">
         {/* Brand Header */}
-        <div className="text-center space-y-2.5">
+        <div className="text-center space-y-2">
           <div className="inline-flex items-center justify-center">
             <QuickJobLogo size="xl" />
           </div>
-          <p className="text-sm text-[#A1A1AA] font-medium tracking-wide">
+          <p className="text-[13px] text-zinc-400 font-medium tracking-tight">
             Find it fast. Land it faster.
           </p>
         </div>
 
         {/* Login Card */}
-        <div className="bg-[#141414] border border-[#262626] rounded-2xl p-6 sm:p-8 shadow-2xl backdrop-blur-md transition-all duration-300 hover:border-[#8B5CF6]/50 hover:shadow-[0_0_30px_rgba(139,92,246,0.2)]">
+        <div className="bg-[#111114] border border-white/[0.08] rounded-2xl p-6 sm:p-7 shadow-[0_24px_60px_rgba(0,0,0,0.65)]">
           <div className="mb-6">
             <h1 className="text-xl font-bold text-white tracking-tight">Sign In</h1>
             <p className="text-xs text-[#A1A1AA] mt-1">

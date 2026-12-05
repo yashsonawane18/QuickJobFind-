@@ -341,95 +341,54 @@ export const ResumeOptimizerView: React.FC<ResumeOptimizerViewProps> = ({
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 text-white">
-      {/* Executive Studio Header Banner */}
-      <div className="relative overflow-hidden rounded-3xl bg-[#141414] border border-[#262626] p-6 sm:p-8 shadow-2xl">
-        <div className="absolute top-0 right-0 -mt-12 -mr-12 w-80 h-80 rounded-full bg-[#8B5CF6]/15 blur-3xl pointer-events-none" />
-
-        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div className="max-w-3xl space-y-3">
-            <div className="flex items-center gap-2 flex-wrap">
-              {onBackToDiscover && (
-                <button
-                  type="button"
-                  onClick={onBackToDiscover}
-                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#0A0A0A] border border-[#262626] hover:border-[#8B5CF6]/40 text-xs font-semibold text-zinc-300 hover:text-white transition-colors cursor-pointer"
-                >
-                  <ArrowLeft className="w-3.5 h-3.5" />
-                  <span>Back to Feed</span>
-                </button>
-              )}
-
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-[#8B5CF6]/15 text-[#A78BFA] border border-[#8B5CF6]/35">
-                <Sparkles className="w-3.5 h-3.5 text-[#8B5CF6]" />
-                <span>Gemini AI Resume Optimizer</span>
-              </span>
-
-              <span
-                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border ${
-                  status?.aiConfigured
-                    ? 'bg-[#8B5CF6]/15 text-purple-200 border-[#8B5CF6]/40'
-                    : 'bg-amber-500/10 text-amber-300 border-amber-500/30'
-                }`}
+      {/* Minimal Fintech Header */}
+      <div className="bg-[#111114] border border-white/[0.08] rounded-2xl px-6 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="space-y-1.5">
+          <div className="flex items-center gap-2.5 flex-wrap">
+            {onBackToDiscover && (
+              <button
+                type="button"
+                onClick={onBackToDiscover}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/[0.04] border border-white/[0.08] hover:border-[#8B5CF6]/50 text-xs font-medium text-zinc-300 hover:text-white transition-colors cursor-pointer"
               >
-                <KeyRound className="w-3 h-3" />
-                <span>
-                  {status === null
-                    ? 'Checking AI Config...'
-                    : status.aiConfigured
-                    ? status.fallbackEnabled
-                      ? `Gemini Ready (${status.keyCount || 2}-Key Fallback)`
-                      : 'Gemini Key Connected'
-                    : 'Awaiting GEMINI_API_KEY in .env'}
-                </span>
-              </span>
-            </div>
-
-            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white tracking-tight">
-              ATS Resume <span className="text-[#A78BFA]">Tailoring Studio</span>
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>Back</span>
+              </button>
+            )}
+            <h1 className="text-xl sm:text-2xl font-bold text-white tracking-[-0.02em]">
+              AI Resume <span className="text-[#A78BFA]">Optimizer</span>
             </h1>
-
-            <p className="text-sm text-[#A1A1AA] leading-relaxed max-w-2xl">
-              Rewrites your summary, skills, and experience bullets around target requisitions with zero fabricated employers, dates, or fake numbers — plus code-verified keyword coverage and single-column Word (.docx) export.
-            </p>
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/[0.05] border border-white/[0.08] text-[11px] font-medium text-zinc-300">
+              <span
+                className={`w-1.5 h-1.5 rounded-full ${
+                  status?.aiConfigured ? 'bg-[#8B5CF6]' : 'bg-amber-400'
+                }`}
+              />
+              {status === null
+                ? 'Connecting...'
+                : status.aiConfigured
+                ? status.fallbackEnabled
+                  ? `Gemini Ready (${status.keyCount || 2}-Key Fallback)`
+                  : 'Gemini Ready'
+                : 'Awaiting GEMINI_API_KEY'}
+            </span>
           </div>
+          <p className="text-[13px] text-zinc-400 max-w-2xl">
+            Tailor your summary, skills, and experience bullets to any role with code-verified keyword coverage and ATS-ready .DOCX export.
+          </p>
+        </div>
+      </div>
 
-          {/* Value Metrics Strip */}
-          <div className="grid grid-cols-3 gap-2.5 shrink-0 lg:w-[400px]">
-            <div className="p-3.5 rounded-2xl bg-[#0A0A0A] border border-[#262626]">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 block">
-                Safety Layer
-              </span>
-              <span className="text-sm font-extrabold text-white mt-1 block">Zero Fake Data</span>
-              <span className="text-[11px] text-[#A78BFA]">Code-verified</span>
-            </div>
-            <div className="p-3.5 rounded-2xl bg-[#0A0A0A] border border-[#262626]">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 block">
-                Metrics Policy
-              </span>
-              <span className="text-sm font-extrabold text-white mt-1 block">Guided Fill</span>
-              <span className="text-[11px] text-zinc-400">[ADD METRIC]</span>
-            </div>
-            <div className="p-3.5 rounded-2xl bg-[#0A0A0A] border border-[#262626]">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 block">
-                Export Ready
-              </span>
-              <span className="text-sm font-extrabold text-white mt-1 block">.DOCX & PDF</span>
-              <span className="text-[11px] text-zinc-400">ATS single-col</span>
-            </div>
+      {status && !status.aiConfigured && (
+        <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-start gap-3 text-xs text-amber-200">
+          <KeyRound className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+          <div>
+            <span className="font-bold text-amber-300">Gemini API Key Pending Setup:</span>{' '}
+            Add <code className="px-1.5 py-0.5 rounded bg-black/40 font-mono text-amber-200">GEMINI_API_KEY=...</code> in your project{' '}
+            <code className="px-1.5 py-0.5 rounded bg-black/40 font-mono text-amber-200">.env</code> file to activate live optimization.
           </div>
         </div>
-
-        {status && !status.aiConfigured && (
-          <div className="relative z-10 mt-5 p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-start gap-3 text-xs text-amber-200">
-            <KeyRound className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
-            <div>
-              <span className="font-bold text-amber-300">Gemini API Key Pending Setup:</span>{' '}
-              Add <code className="px-1.5 py-0.5 rounded bg-black/40 font-mono text-amber-200">GEMINI_API_KEY=...</code> in your project{' '}
-              <code className="px-1.5 py-0.5 rounded bg-black/40 font-mono text-amber-200">.env</code> file to activate live optimization. Everything else is wired and ready.
-            </div>
-          </div>
-        )}
-      </div>
+      )}
 
       {/* Input Workbench (auto-collapses after optimization so results appear above the fold) */}
       {inputsCollapsed && result ? (
