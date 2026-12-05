@@ -1039,7 +1039,7 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
         savedCount={savedJobIds.length}
         archiveCount={allDiscoveredJobs.length}
         resumeFileName={resumeFileName}
-        resumeSkillCount={activeResumeProfile?.skills?.length || 0}
+        resumeSkillCount={resumeProfile?.skills?.length || 0}
         onUploadResumeClick={() => {
           setActiveNavTab('discover');
           setTimeout(() => {
