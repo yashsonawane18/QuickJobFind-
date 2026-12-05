@@ -50,9 +50,10 @@ export function getJobEngineCandidates(): string[] {
     }
   }
 
-  const apiBase = (import.meta as any).env?.VITE_API_BASE_URL;
+  const apiBase = ((import.meta as any).env?.VITE_API_BASE_URL || '').trim();
   if (apiBase) {
-    candidates.push(apiBase.replace(/\/$/, ''));
+    const cleanBase = apiBase.replace(/\/$/, '');
+    candidates.push(cleanBase.startsWith('http') ? cleanBase : `https://${cleanBase}`);
   }
 
   return Array.from(new Set(candidates));

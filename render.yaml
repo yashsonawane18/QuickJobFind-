@@ -21,6 +21,14 @@ services:
         sync: false
       - key: JWT_SECRET
         generateValue: true
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY_FALLBACK
+        sync: false
+      - key: GEMINI_MODELS
+        value: "gemini-2.5-flash,gemini-2.5-flash-lite,gemini-3.8-flash,gemini-3.5-flash-lite"
+      - key: GEMINI_THINKING_LEVEL
+        value: "low"
 
   # QuickJob Frontend Static Web App (Vite React)
   - type: web
