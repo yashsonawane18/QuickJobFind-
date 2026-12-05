@@ -34,6 +34,7 @@ import {
 } from '../../lib/applicationApi';
 
 import { JonHunterNav, JonHunterNavTab } from './JonHunterNav';
+import { WorkspaceSidebar } from './WorkspaceSidebar';
 import { JonHunterHero } from './JonHunterHero';
 import { RecommendedJobsSection } from './RecommendedJobsSection';
 import { JobCardNaukri } from './JobCardNaukri';
@@ -1027,33 +1028,30 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
 
   return (
     <div
-      className={`min-h-screen text-white font-sans antialiased selection:bg-[#8B5CF6]/25 selection:text-[#A78BFA] relative ${theme.wrapperClass}`}
+      className={`min-h-screen flex flex-col lg:flex-row text-white font-sans antialiased selection:bg-[#8B5CF6]/25 selection:text-[#A78BFA] relative bg-[#09090B] ${theme.wrapperClass}`}
       style={theme.wrapperStyle}
     >
-      {/* Ambient background glow if applicable */}
-      {theme.accentGlowSvg && (
-        <div
-          className="pointer-events-none fixed inset-0 z-0 opacity-40 mix-blend-screen"
-          style={{
-            background: 'radial-gradient(ellipse 80% 50% at 50% -20%, rgba(139, 92, 246, 0.22), transparent 70%)',
-          }}
-        />
-      )}
-
-      {/* 1. Sub-Header Navigation Bar */}
-      <JonHunterNav
+      {/* 1. Left Workspace Sidebar (Stitch Fintech Layout) */}
+      <WorkspaceSidebar
         activeTab={activeNavTab}
         onTabChange={setActiveNavTab}
+        matchedCount={filteredJobs.length}
         savedCount={savedJobIds.length}
-        appliedCount={appliedCount}
-        totalDiscoveredCount={allDiscoveredJobs.length > 0 ? allDiscoveredJobs.length : 1500}
-        onNavigateHome={onNavigateHome}
-        onNavigateSignIn={onNavigateSignIn}
-        onNavigateAdmin={onNavigateAdmin}
+        archiveCount={allDiscoveredJobs.length}
+        resumeFileName={resumeFileName}
+        resumeSkillCount={activeResumeProfile?.skills?.length || 0}
+        onUploadResumeClick={() => {
+          setActiveNavTab('discover');
+          setTimeout(() => {
+            document.getElementById('sidebar-resume-upload')?.click();
+          }, 50);
+        }}
+        onSignOut={onNavigateSignIn}
         engineOnline={engineOnline}
       />
 
-      {/* 2. Main View Selection */}
+      {/* 2. Main Workspace Content */}
+      <div className="flex-1 min-w-0 flex flex-col">
       {activeNavTab === 'discover' && (
         <main>
           {/* Hero Section */}
@@ -1875,6 +1873,7 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
         isOpen={isDiagnosticsOpen}
         onClose={() => setIsDiagnosticsOpen(false)}
       />
+      </div>
     </div>
   );
 };
