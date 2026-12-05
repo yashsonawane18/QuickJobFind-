@@ -1035,7 +1035,7 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
       <WorkspaceSidebar
         activeTab={activeNavTab}
         onTabChange={setActiveNavTab}
-        matchedCount={filteredJobs.length}
+        matchedCount={allCombinedJobs.length}
         savedCount={savedJobIds.length}
         archiveCount={allDiscoveredJobs.length}
         resumeFileName={resumeFileName}
