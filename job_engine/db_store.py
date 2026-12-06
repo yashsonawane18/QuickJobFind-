@@ -258,6 +258,30 @@ def init_db(force: bool = False):
         cursor.execute("CREATE INDEX IF NOT EXISTS idx_users_email ON users(email);")
         cursor.execute("CREATE INDEX IF NOT EXISTS idx_users_status ON users(status);")
 
+        cursor.execute("""
+        CREATE TABLE IF NOT EXISTS user_profiles (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL,
+            file_name TEXT DEFAULT '',
+            name TEXT DEFAULT '',
+            email TEXT DEFAULT '',
+            phone TEXT DEFAULT '',
+            location TEXT DEFAULT '',
+            primary_domain TEXT DEFAULT '',
+            target_roles_json TEXT DEFAULT '[]',
+            top_skills_json TEXT DEFAULT '[]',
+            total_experience_years REAL DEFAULT 0.0,
+            experience_text TEXT DEFAULT '',
+            education_json TEXT DEFAULT '[]',
+            summary TEXT DEFAULT '',
+            raw_resume_text TEXT DEFAULT '',
+            parser_used TEXT DEFAULT '',
+            is_active INTEGER DEFAULT 1,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        );
+        """)
+        cursor.execute("CREATE INDEX IF NOT EXISTS idx_user_profiles_user ON user_profiles(user_id);")
+
         # Auto-seed companies from ats_registry_859.json on fresh database initialization
         cursor.execute("SELECT count(*) FROM companies;")
         if cursor.fetchone()[0] == 0:
@@ -1341,3 +1365,133 @@ def db_sync_single_authorized_user(auth_email: str, auth_password_hash: str):
 
 def db_seed_admin(admin_email: str, admin_password_hash: str):
     db_sync_single_authorized_user(admin_email, admin_password_hash)
+
+
+# ============================================================================
+# PERSISTENT USER RESUME PROFILES (ZERO-REPEAT LLM PARSING)
+# ============================================================================
+
+def _row_to_profile_dict(row: Any) -> Dict[str, Any]:
+    d = dict(row)
+    try:
+        target_roles = json.loads(d.get("target_roles_json") or "[]")
+    except Exception:
+        target_roles = []
+    try:
+        top_skills = json.loads(d.get("top_skills_json") or "[]")
+    except Exception:
+        top_skills = []
+    try:
+        education = json.loads(d.get("education_json") or "[]")
+    except Exception:
+        education = []
+
+    return {
+        "id": d["id"],
+        "user_id": d["user_id"],
+        "file_name": d.get("file_name") or "",
+        "name": d.get("name") or "Candidate",
+        "email": d.get("email") or "",
+        "phone": d.get("phone") or "",
+        "location": d.get("location") or "",
+        "primary_domain": d.get("primary_domain") or "",
+        "target_roles": target_roles,
+        "top_skills": top_skills,
+        "skills": top_skills,
+        "total_experience_years": float(d.get("total_experience_years") or 0.0),
+        "experience_text": d.get("experience_text") or "",
+        "education": education,
+        "summary": d.get("summary") or "",
+        "raw_resume_text": d.get("raw_resume_text") or "",
+        "parser_used": d.get("parser_used") or "",
+        "is_active": bool(d.get("is_active")),
+        "created_at": d.get("created_at") or "",
+    }
+
+
+def db_save_user_profile(
+    user_id: int,
+    profile_dict: Dict[str, Any],
+    file_name: str = "",
+    parser_used: str = "",
+    set_active: bool = True,
+) -> Dict[str, Any]:
+    with get_db_connection() as conn:
+        cursor = conn.cursor()
+        if set_active:
+            cursor.execute("UPDATE user_profiles SET is_active = 0 WHERE user_id = ?", (user_id,))
+        cursor.execute(
+            """
+            INSERT INTO user_profiles (
+                user_id, file_name, name, email, phone, location, primary_domain,
+                target_roles_json, top_skills_json, total_experience_years, experience_text,
+                education_json, summary, raw_resume_text, parser_used, is_active
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                user_id,
+                file_name or "",
+                str(profile_dict.get("name") or "Candidate"),
+                str(profile_dict.get("email") or ""),
+                str(profile_dict.get("phone") or ""),
+                str(profile_dict.get("location") or ""),
+                str(profile_dict.get("primary_domain") or ""),
+                json.dumps(profile_dict.get("target_roles") or []),
+                json.dumps(profile_dict.get("top_skills") or []),
+                float(profile_dict.get("total_experience_years") or 0.0),
+                str(profile_dict.get("experience_text") or ""),
+                json.dumps(profile_dict.get("education") or []),
+                str(profile_dict.get("summary") or ""),
+                str(profile_dict.get("raw_resume_text") or ""),
+                parser_used or "",
+                1 if set_active else 0,
+            ),
+        )
+        conn.commit()
+        pid = cursor.lastrowid
+        cursor.execute("SELECT * FROM user_profiles WHERE id = ?", (pid,))
+        return _row_to_profile_dict(cursor.fetchone())
+
+
+def db_list_user_profiles(user_id: int) -> List[Dict[str, Any]]:
+    with get_db_connection() as conn:
+        cursor = conn.cursor()
+        cursor.execute(
+            "SELECT * FROM user_profiles WHERE user_id = ? ORDER BY is_active DESC, id DESC",
+            (user_id,),
+        )
+        return [_row_to_profile_dict(r) for r in cursor.fetchall()]
+
+
+def db_set_active_user_profile(user_id: int, profile_id: int) -> Optional[Dict[str, Any]]:
+    with get_db_connection() as conn:
+        cursor = conn.cursor()
+        cursor.execute("SELECT id FROM user_profiles WHERE id = ? AND user_id = ?", (profile_id, user_id))
+        if not cursor.fetchone():
+            return None
+        cursor.execute("UPDATE user_profiles SET is_active = 0 WHERE user_id = ?", (user_id,))
+        cursor.execute("UPDATE user_profiles SET is_active = 1 WHERE id = ? AND user_id = ?", (profile_id, user_id))
+        conn.commit()
+        cursor.execute("SELECT * FROM user_profiles WHERE id = ?", (profile_id,))
+        return _row_to_profile_dict(cursor.fetchone())
+
+
+def db_delete_user_profile(user_id: int, profile_id: int) -> bool:
+    with get_db_connection() as conn:
+        cursor = conn.cursor()
+        cursor.execute("SELECT is_active FROM user_profiles WHERE id = ? AND user_id = ?", (profile_id, user_id))
+        row = cursor.fetchone()
+        if not row:
+            return False
+        was_active = bool(row["is_active"])
+        cursor.execute("DELETE FROM user_profiles WHERE id = ? AND user_id = ?", (profile_id, user_id))
+        if was_active:
+            cursor.execute(
+                "SELECT id FROM user_profiles WHERE user_id = ? ORDER BY id DESC LIMIT 1",
+                (user_id,),
+            )
+            nxt = cursor.fetchone()
+            if nxt:
+                cursor.execute("UPDATE user_profiles SET is_active = 1 WHERE id = ?", (nxt["id"],))
+        conn.commit()
+        return True

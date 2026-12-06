@@ -14,6 +14,7 @@ import { useUser } from '../../contexts/UserContext';
 
 export type JonHunterNavTab =
   | 'discover'
+  | 'profiles'
   | 'career_pages'
   | 'resume_optimizer'
   | 'recommended'

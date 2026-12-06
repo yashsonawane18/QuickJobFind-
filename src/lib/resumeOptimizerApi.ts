@@ -448,3 +448,128 @@ export async function exportMatchedJobsExcel(
   }
   throw lastErr;
 }
+
+
+export interface SavedUserProfile {
+  id: number;
+  user_id: number;
+  file_name: string;
+  name: string;
+  email: string;
+  phone: string;
+  location: string;
+  primary_domain: string;
+  target_roles: string[];
+  top_skills: string[];
+  skills: string[];
+  total_experience_years: number;
+  experience_text: string;
+  education: string[];
+  summary: string;
+  raw_resume_text: string;
+  parser_used?: string;
+  is_active: boolean;
+  created_at?: string;
+}
+
+export async function fetchSavedProfiles(
+  token: string
+): Promise<{ profiles: SavedUserProfile[]; activeProfile: SavedUserProfile | null }> {
+  const candidates = getJobEngineCandidates();
+  for (const base of candidates) {
+    try {
+      const res = await fetch(`${base}/api/profiles`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) continue;
+      const data = await res.json();
+      setCachedWorkingEngineUrl(base);
+      return {
+        profiles: data.profiles || [],
+        activeProfile: data.activeProfile || null,
+      };
+    } catch {
+      // try next candidate
+    }
+  }
+  return { profiles: [], activeProfile: null };
+}
+
+export async function uploadAndSaveProfile(
+  file: File,
+  token: string
+): Promise<{ profile: SavedUserProfile; parser: string }> {
+  const candidates = getJobEngineCandidates();
+  let lastErr: Error = new Error('Profile upload failed.');
+  for (const base of candidates) {
+    try {
+      const form = new FormData();
+      form.append('file', file);
+      const res = await fetch(`${base}/api/profiles/upload`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+        body: form,
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.detail || data.error || 'Could not parse and save profile.');
+      }
+      setCachedWorkingEngineUrl(base);
+      return { profile: data.profile, parser: data.parser || 'Gemini AI Parser' };
+    } catch (err: any) {
+      lastErr = err;
+    }
+  }
+  throw lastErr;
+}
+
+export async function activateSavedProfile(
+  profileId: number,
+  token: string
+): Promise<SavedUserProfile> {
+  const candidates = getJobEngineCandidates();
+  let lastErr: Error = new Error('Could not activate profile.');
+  for (const base of candidates) {
+    try {
+      const res = await fetch(`${base}/api/profiles/${profileId}/activate`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.detail || 'Could not activate profile.');
+      }
+      return data.profile;
+    } catch (err: any) {
+      lastErr = err;
+    }
+  }
+  throw lastErr;
+}
+
+export async function deleteSavedProfile(
+  profileId: number,
+  token: string
+): Promise<{ activeProfile: SavedUserProfile | null; profiles: SavedUserProfile[] }> {
+  const candidates = getJobEngineCandidates();
+  let lastErr: Error = new Error('Could not delete profile.');
+  for (const base of candidates) {
+    try {
+      const res = await fetch(`${base}/api/profiles/${profileId}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.detail || 'Could not delete profile.');
+      }
+      return {
+        activeProfile: data.activeProfile || null,
+        profiles: data.profiles || [],
+      };
+    } catch (err: any) {
+      lastErr = err;
+    }
+  }
+  throw lastErr;
+}

@@ -47,7 +47,16 @@ import { CareerPagesView } from './CareerPagesView';
 import { FiltersSidebar } from './FiltersSidebar';
 import { ResumeOptimizerView, ResumeOptimizerPrefillTarget } from './ResumeOptimizerView';
 import { AdminApprovalsView } from './AdminApprovalsView';
-import { scoreJobsWithGeminiAts, exportMatchedJobsExcel } from '../../lib/resumeOptimizerApi';
+import { ProfilesManagerView } from './ProfilesManagerView';
+import {
+  scoreJobsWithGeminiAts,
+  exportMatchedJobsExcel,
+  SavedUserProfile,
+  fetchSavedProfiles,
+  uploadAndSaveProfile,
+  activateSavedProfile,
+  deleteSavedProfile,
+} from '../../lib/resumeOptimizerApi';
 import { DiagnosticsModal } from '../common/DiagnosticsModal';
 import { safeStorage } from '../../lib/storage/safeStorage';
 import { searchDirectCorporateAtsJobs } from '../../lib/directAtsClient';
@@ -106,7 +115,7 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
   onNavigateAdmin,
   onNavigateTracker,
 }) => {
-  const { user } = useUser();
+  const { user, token } = useUser();
 
   // Navigation tab state: 'discover' | 'recommended' | 'saved' | 'tracker'
   const [activeNavTab, setActiveNavTab] = useState<JonHunterNavTab>('discover');
@@ -119,6 +128,8 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
   // Resume & Live ATS state
   const [resumeProfile, setResumeProfile] = useState<CandidateParsedProfile | null>(null);
   const [resumeFileName, setResumeFileName] = useState<string>('');
+  const [savedProfiles, setSavedProfiles] = useState<SavedUserProfile[]>([]);
+  const [loadingProfiles, setLoadingProfiles] = useState<boolean>(false);
   const [parsingResume, setParsingResume] = useState<boolean>(false);
   const [aiMatchingJobs, setAiMatchingJobs] = useState<boolean>(false);
   const [exportingExcel, setExportingExcel] = useState<boolean>(false);
@@ -590,19 +601,55 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
     );
   };
 
-  // Resume Upload Handler
+  // Auto-load permanently saved user profiles on mount (Zero-repeat LLM cost)
+  useEffect(() => {
+    if (!token) return;
+    let cancelled = false;
+    setLoadingProfiles(true);
+    fetchSavedProfiles(token)
+      .then(({ profiles, activeProfile }) => {
+        if (cancelled) return;
+        setSavedProfiles(profiles);
+        if (activeProfile && !resumeProfile) {
+          setResumeProfile(activeProfile as unknown as CandidateParsedProfile);
+          setResumeFileName(activeProfile.file_name || `${activeProfile.name}.pdf`);
+          if (activeProfile.top_skills?.length) {
+            setSelectedSkills(activeProfile.top_skills);
+          }
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingProfiles(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [token]);
+
+  // Resume Upload Handler (Parses ONCE with AI & saves permanently to DB)
   const handleFileUpload = async (file: File) => {
     setParsingResume(true);
     setResumeFileName(file.name);
     try {
-      const { profile: parsedProf } = await parseCandidateResume(file);
+      let parsedProf: CandidateParsedProfile;
+      if (token) {
+        const { profile: savedProf, parser } = await uploadAndSaveProfile(file, token);
+        parsedProf = savedProf as unknown as CandidateParsedProfile;
+        setSavedProfiles((prev) => [
+          savedProf,
+          ...prev.filter((p) => p.id !== savedProf.id).map((p) => ({ ...p, is_active: false })),
+        ]);
+        toast.success(`Profile saved (${parser}): ${parsedProf.name}`);
+      } else {
+        const { profile } = await parseCandidateResume(file);
+        parsedProf = profile;
+        toast.success(`Resume scanned: ${parsedProf.name} (${parsedProf.total_experience_years || 0} yrs exp)`);
+      }
       setResumeProfile(parsedProf);
 
       if (parsedProf.target_roles && parsedProf.target_roles.length > 0 && !searchQuery) {
         setSearchQuery(parsedProf.target_roles[0]);
       }
-
-      toast.success(`Resume scanned: ${parsedProf.name} (${parsedProf.total_experience_years || 0} yrs exp)`);
 
       const extractedSkills = parsedProf.top_skills || [];
       setSelectedSkills(extractedSkills);
@@ -618,7 +665,6 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
         selectedWorkMode,
         extractedSkills
       );
-      // Automatically run Gemini AI ATS matching across top discovered jobs
       if (parsedProf.raw_resume_text) {
         handleRunAiAtsMatching(parsedProf);
       }
@@ -626,6 +672,59 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
       toast.error(`Resume parsing failed: ${err.message}`);
     } finally {
       setParsingResume(false);
+    }
+  };
+
+  const handleActivateAndSearch = async (profile: SavedUserProfile) => {
+    try {
+      if (token && !profile.is_active) {
+        await activateSavedProfile(profile.id, token);
+      }
+      setSavedProfiles((prev) =>
+        prev.map((p) => ({ ...p, is_active: p.id === profile.id }))
+      );
+      const prof = profile as unknown as CandidateParsedProfile;
+      setResumeProfile(prof);
+      setResumeFileName(profile.file_name || `${profile.name}.pdf`);
+      const skills = profile.top_skills || [];
+      setSelectedSkills(skills);
+      const roleQuery = profile.target_roles?.[0] || searchQuery;
+      if (roleQuery) setSearchQuery(roleQuery);
+      setActiveNavTab('discover');
+      toast.success(`Active profile: ${profile.name} (0 LLM cost)`);
+      await executeFreshSearch(
+        roleQuery,
+        selectedLocation,
+        selectedSeniority,
+        selectedChannel,
+        false,
+        prof,
+        undefined,
+        selectedWorkMode,
+        skills
+      );
+    } catch (err: any) {
+      toast.error(err?.message || 'Could not switch profile.');
+    }
+  };
+
+  const handleDeleteSavedProfile = async (profileId: number) => {
+    if (!token) return;
+    try {
+      const { activeProfile, profiles } = await deleteSavedProfile(profileId, token);
+      setSavedProfiles(profiles);
+      if (activeProfile) {
+        setResumeProfile(activeProfile as unknown as CandidateParsedProfile);
+        setResumeFileName(activeProfile.file_name || `${activeProfile.name}.pdf`);
+        setSelectedSkills(activeProfile.top_skills || []);
+      } else {
+        setResumeProfile(null);
+        setResumeFileName('');
+        setSelectedSkills([]);
+      }
+      toast.success('Profile deleted permanently.');
+    } catch (err: any) {
+      toast.error(err?.message || 'Could not delete profile.');
     }
   };
 
@@ -1167,12 +1266,7 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
         archiveCount={allDiscoveredJobs.length}
         resumeFileName={resumeFileName}
         resumeSkillCount={resumeProfile?.skills?.length || 0}
-        onUploadResumeClick={() => {
-          setActiveNavTab('discover');
-          setTimeout(() => {
-            document.getElementById('sidebar-resume-upload')?.click();
-          }, 50);
-        }}
+        onUploadResumeClick={() => setActiveNavTab('profiles')}
         onSignOut={onNavigateSignIn}
         engineOnline={engineOnline}
       />
@@ -1895,6 +1989,24 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
             prefillTarget={optimizerPrefill}
             onClearPrefill={() => setOptimizerPrefill(null)}
             onBackToDiscover={() => setActiveNavTab('discover')}
+          />
+        </main>
+      )}
+
+      {activeNavTab === 'profiles' && (
+        <main className="w-full pb-16">
+          <ProfilesManagerView
+            profiles={savedProfiles}
+            loading={loadingProfiles}
+            uploading={parsingResume}
+            onUploadProfile={handleFileUpload}
+            onActivateAndSearch={handleActivateAndSearch}
+            onDeleteProfile={handleDeleteSavedProfile}
+            onOptimizeWithProfile={(profile) => {
+              setResumeProfile(profile as unknown as CandidateParsedProfile);
+              setResumeFileName(profile.file_name || `${profile.name}.pdf`);
+              setActiveNavTab('resume_optimizer');
+            }}
           />
         </main>
       )}

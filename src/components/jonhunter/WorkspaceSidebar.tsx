@@ -9,6 +9,7 @@ import {
   LogOut,
   FileCheck2,
   ShieldCheck,
+  UserCircle2,
 } from 'lucide-react';
 import { JonHunterNavTab } from './JonHunterNav';
 import { useUser } from '../../contexts/UserContext';
@@ -48,6 +49,7 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
     badge?: string;
   }[] = [
     { id: 'discover', label: 'Matched jobs', icon: Briefcase, count: matchedCount },
+    { id: 'profiles', label: 'Profiles', icon: UserCircle2 },
     { id: 'resume_optimizer', label: 'AI Resume Optimizer', icon: Sparkles, badge: 'AI' },
     { id: 'career_pages', label: 'Career pages', icon: Building2 },
     { id: 'archive', label: 'Archive', icon: Archive, count: archiveCount },

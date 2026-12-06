@@ -76,6 +76,10 @@ from db_store import (
     db_list_users,
     db_update_user_status,
     db_sync_single_authorized_user,
+    db_save_user_profile,
+    db_list_user_profiles,
+    db_set_active_user_profile,
+    db_delete_user_profile,
 )
 from ats_calculator import calculate_ats_score
 
@@ -722,10 +726,13 @@ async def get_career_top_matches_endpoint(query: Optional[str] = "Software Engin
 @app.post("/api/parse-resume")
 @app.post("/api/resumes/parse")
 @app.post("/api/resume/parse")
-async def parse_resume_endpoint(file: UploadFile = File(...)):
+async def parse_resume_endpoint(
+    file: UploadFile = File(...),
+    authorization: Optional[str] = Header(None),
+):
     """
-    High-Speed Deterministic Zero-LLM Resume Parser.
-    Extracts contact info, experience years, education, skills, and consulting signals in <100ms.
+    Parses an uploaded resume using Gemini LLM (with deterministic fallback)
+    and persists it to user_profiles when authenticated so it is never re-parsed.
     """
     if not file.filename:
         raise HTTPException(status_code=400, detail="No file uploaded.")
@@ -758,11 +765,25 @@ async def parse_resume_endpoint(file: UploadFile = File(...)):
             except Exception as ai_exc:
                 print(f"[api_server] Gemini parse fallback to deterministic: {ai_exc}")
 
+        saved_profile = None
+        if authorization and authorization.startswith("Bearer "):
+            try:
+                user = get_current_user(authorization)
+                saved_profile = db_save_user_profile(
+                    user["id"],
+                    profile_dict,
+                    file_name=file.filename,
+                    parser_used=parser_label,
+                    set_active=True,
+                )
+            except Exception:
+                pass
+
         return {
             "success": True,
             "parser": parser_label,
             "filename": file.filename,
-            "profile": profile_dict,
+            "profile": saved_profile or profile_dict,
         }
     except Exception as e:
         print(f"[api_server] Resume parse notice: {e}")
@@ -1032,6 +1053,102 @@ async def jobs_export_excel_endpoint(request: Request):
     except Exception as exc:
         print(f"[jobs_export_excel] Failed: {exc}")
         return JSONResponse(status_code=500, content={"error": "Failed to generate Excel workbook."})
+
+
+# ============================================================================
+# PERSISTENT USER RESUME PROFILES API (ZERO-REPEAT LLM COST)
+# ============================================================================
+
+@app.get("/api/profiles")
+async def list_user_profiles_endpoint(current_user: Dict[str, Any] = Depends(get_current_user)):
+    """Returns all permanently saved resume profiles for the authenticated user."""
+    profiles = db_list_user_profiles(current_user["id"])
+    active = next((p for p in profiles if p.get("is_active")), profiles[0] if profiles else None)
+    return {
+        "success": True,
+        "profiles": profiles,
+        "activeProfile": active,
+    }
+
+
+@app.post("/api/profiles/upload")
+async def upload_and_save_profile_endpoint(
+    file: UploadFile = File(...),
+    current_user: Dict[str, Any] = Depends(get_current_user),
+):
+    """Parses a resume once via Gemini AI and saves it permanently to the user's profile list."""
+    if not file.filename:
+        raise HTTPException(status_code=400, detail="No file uploaded.")
+    suffix = Path(file.filename).suffix.lower()
+    if suffix not in (".pdf", ".docx", ".doc", ".txt", ".rtf"):
+        raise HTTPException(status_code=400, detail=f"Unsupported format '{suffix}'. Please upload PDF, DOCX, or TXT.")
+
+    upload_dir = PROJECT_ROOT / "temp_uploads"
+    upload_dir.mkdir(parents=True, exist_ok=True)
+    temp_path = upload_dir / f"profile_{current_user['id']}_{file.filename}"
+    try:
+        content = await file.read()
+        temp_path.write_bytes(content)
+        profile = await asyncio.to_thread(parse_resume_deterministic, temp_path)
+        profile_dict = profile.model_dump()
+        parser_label = "Deterministic Heuristic Engine"
+
+        cfg = get_gemini_config()
+        if cfg.get("api_keys") and len((profile_dict.get("raw_resume_text") or "").strip()) >= 40:
+            try:
+                ai_profile, model_used = await parse_resume_with_gemini(
+                    profile_dict["raw_resume_text"],
+                    profile_dict,
+                )
+                profile_dict = ai_profile
+                parser_label = f"Gemini AI Parser ({model_used})"
+            except Exception as ai_exc:
+                print(f"[profiles_upload] Gemini fallback: {ai_exc}")
+
+        saved = db_save_user_profile(
+            current_user["id"],
+            profile_dict,
+            file_name=file.filename,
+            parser_used=parser_label,
+            set_active=True,
+        )
+        return {
+            "success": True,
+            "parser": parser_label,
+            "profile": saved,
+        }
+    finally:
+        if temp_path.exists():
+            try:
+                temp_path.unlink()
+            except Exception:
+                pass
+
+
+@app.post("/api/profiles/{profile_id}/activate")
+async def activate_user_profile_endpoint(
+    profile_id: int,
+    current_user: Dict[str, Any] = Depends(get_current_user),
+):
+    """Switches the active saved profile for job searching (zero LLM cost)."""
+    activated = db_set_active_user_profile(current_user["id"], profile_id)
+    if not activated:
+        raise HTTPException(status_code=404, detail="Profile not found.")
+    return {"success": True, "profile": activated}
+
+
+@app.delete("/api/profiles/{profile_id}")
+async def delete_user_profile_endpoint(
+    profile_id: int,
+    current_user: Dict[str, Any] = Depends(get_current_user),
+):
+    """Permanently deletes a saved resume profile."""
+    deleted = db_delete_user_profile(current_user["id"], profile_id)
+    if not deleted:
+        raise HTTPException(status_code=404, detail="Profile not found.")
+    remaining = db_list_user_profiles(current_user["id"])
+    active = next((p for p in remaining if p.get("is_active")), remaining[0] if remaining else None)
+    return {"success": True, "activeProfile": active, "profiles": remaining}
 
 
 @app.post("/api/ats-score")
