@@ -14,6 +14,7 @@ import {
   SlidersHorizontal,
   ShieldCheck,
   X,
+  FileSpreadsheet,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import {
@@ -46,6 +47,7 @@ import { CareerPagesView } from './CareerPagesView';
 import { FiltersSidebar } from './FiltersSidebar';
 import { ResumeOptimizerView, ResumeOptimizerPrefillTarget } from './ResumeOptimizerView';
 import { AdminApprovalsView } from './AdminApprovalsView';
+import { scoreJobsWithGeminiAts, exportMatchedJobsExcel } from '../../lib/resumeOptimizerApi';
 import { DiagnosticsModal } from '../common/DiagnosticsModal';
 import { safeStorage } from '../../lib/storage/safeStorage';
 import { searchDirectCorporateAtsJobs } from '../../lib/directAtsClient';
@@ -118,6 +120,8 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
   const [resumeProfile, setResumeProfile] = useState<CandidateParsedProfile | null>(null);
   const [resumeFileName, setResumeFileName] = useState<string>('');
   const [parsingResume, setParsingResume] = useState<boolean>(false);
+  const [aiMatchingJobs, setAiMatchingJobs] = useState<boolean>(false);
+  const [exportingExcel, setExportingExcel] = useState<boolean>(false);
   const [minAtsScoreFilter, setMinAtsScoreFilter] = useState<'all' | '70' | '80' | '85'>('all');
 
   // Search & Filters state
@@ -614,10 +618,99 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
         selectedWorkMode,
         extractedSkills
       );
+      // Automatically run Gemini AI ATS matching across top discovered jobs
+      if (parsedProf.raw_resume_text) {
+        handleRunAiAtsMatching(parsedProf);
+      }
     } catch (err: any) {
       toast.error(`Resume parsing failed: ${err.message}`);
     } finally {
       setParsingResume(false);
+    }
+  };
+
+  const handleRunAiAtsMatching = async (profileOverride?: CandidateParsedProfile | null) => {
+    const prof = profileOverride || resumeProfile;
+    const rawText = prof?.raw_resume_text || prof?.summary || '';
+    if (!rawText || rawText.trim().length < 40) {
+      toast.info('Please upload your resume first to run Gemini AI ATS matching.');
+      return;
+    }
+
+    const pool = (jobsList.length > 0 ? jobsList : allDiscoveredJobs).slice(0, 15);
+    if (pool.length === 0) {
+      toast.info('No jobs loaded yet to score.');
+      return;
+    }
+
+    setAiMatchingJobs(true);
+    try {
+      const { model, matches } = await scoreJobsWithGeminiAts(
+        rawText,
+        pool.map((j) => ({
+          id: j.id,
+          title: j.job_title,
+          company: j.company_name,
+          location: j.location,
+          skills: j.required_skills || [],
+          description: j.job_description || '',
+        }))
+      );
+
+      const applyScores = (list: DiscoveredJobItem[]) =>
+        list
+          .map((job) => {
+            const m = matches[job.id];
+            if (!m) return job;
+            return {
+              ...job,
+              ats_score: m.ats_score,
+              matched_skills: m.matched_skills,
+              missing_skills: m.missing_skills,
+              match_rationale: m.match_reason,
+            };
+          })
+          .sort((a, b) => (b.ats_score || 0) - (a.ats_score || 0));
+
+      setJobsList((prev) => applyScores(prev));
+      setAllDiscoveredJobs((prev) => applyScores(prev));
+      toast.success(`Gemini AI scored ${Object.keys(matches).length} jobs (${model})`);
+    } catch (err: any) {
+      toast.error(err?.message || 'AI ATS matching failed.');
+    } finally {
+      setAiMatchingJobs(false);
+    }
+  };
+
+  const handleExportJobsExcel = async () => {
+    const exportList = (displayedJobsList.length > 0 ? displayedJobsList : allCombinedJobs).slice(0, 25);
+    if (exportList.length === 0) {
+      toast.info('No jobs available to export.');
+      return;
+    }
+    setExportingExcel(true);
+    try {
+      await exportMatchedJobsExcel(
+        exportList.map((j) => ({
+          id: j.id,
+          title: j.job_title,
+          company: j.company_name,
+          location: j.location,
+          ats_score: j.ats_score ?? 0,
+          matched_skills: (j as any).matched_skills || j.required_skills || [],
+          missing_skills: (j as any).missing_skills || [],
+          match_reason: (j as any).match_rationale || '',
+          description: j.job_description || '',
+          apply_url: j.apply_url || '',
+        })),
+        resumeProfile?.name || '',
+        resumeProfile?.summary || ''
+      );
+      toast.success(`Exported ${exportList.length} matched jobs to Excel (.xlsx)`);
+    } catch (err: any) {
+      toast.error(err?.message || 'Failed to export Excel workbook.');
+    } finally {
+      setExportingExcel(false);
     }
   };
 
@@ -1319,6 +1412,39 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
                         <span>Saved ({savedJobIds.length})</span>
                       </button>
                     </div>
+
+                    {/* AI ATS Match & Export Excel (.xlsx) */}
+                    {resumeProfile && (
+                      <button
+                        type="button"
+                        disabled={aiMatchingJobs}
+                        onClick={() => handleRunAiAtsMatching()}
+                        title="Re-run Gemini AI ATS matching on visible jobs"
+                        className="px-3.5 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5 border bg-[#8B5CF6] hover:bg-[#7C3AED] text-white border-[#8B5CF6] disabled:opacity-60"
+                      >
+                        {aiMatchingJobs ? (
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        ) : (
+                          <Sparkles className="w-3.5 h-3.5" />
+                        )}
+                        <span>{aiMatchingJobs ? 'AI Scoring...' : 'AI ATS Score'}</span>
+                      </button>
+                    )}
+
+                    <button
+                      type="button"
+                      disabled={exportingExcel}
+                      onClick={handleExportJobsExcel}
+                      title="Export matched jobs with ATS score, skills, description, and apply links to Excel (.xlsx)"
+                      className="px-3.5 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5 border bg-[#141418] hover:bg-[#1E1E24] text-white border-white/[0.12] hover:border-[#8B5CF6]/50 disabled:opacity-60"
+                    >
+                      {exportingExcel ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin text-[#A78BFA]" />
+                      ) : (
+                        <FileSpreadsheet className="w-3.5 h-3.5 text-[#A78BFA]" />
+                      )}
+                      <span>{exportingExcel ? 'Exporting...' : 'Export Excel (.xlsx)'}</span>
+                    </button>
 
                     {/* View All 1000+ Archive */}
                     <button

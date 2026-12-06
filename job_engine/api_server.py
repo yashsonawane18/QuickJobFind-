@@ -48,6 +48,9 @@ from resume_optimizer import (
     post_process as post_process_optimized_resume,
     build_optimized_docx,
     docx_filename,
+    parse_resume_with_gemini,
+    score_jobs_ats_with_gemini,
+    build_jobs_excel_workbook,
 )
 from consulting_matcher import calculate_consulting_match, extract_consulting_competencies
 from india_locations import INDIA_LOCATION_DROPDOWN_OPTIONS, normalize_location
@@ -740,11 +743,26 @@ async def parse_resume_endpoint(file: UploadFile = File(...)):
         temp_path.write_bytes(content)
 
         profile = await asyncio.to_thread(parse_resume_deterministic, temp_path)
+        profile_dict = profile.model_dump()
+        parser_label = "Deterministic Heuristic Engine"
+
+        cfg = get_gemini_config()
+        if cfg.get("api_keys") and len((profile_dict.get("raw_resume_text") or "").strip()) >= 40:
+            try:
+                ai_profile, model_used = await parse_resume_with_gemini(
+                    profile_dict["raw_resume_text"],
+                    profile_dict,
+                )
+                profile_dict = ai_profile
+                parser_label = f"Gemini AI Parser ({model_used})"
+            except Exception as ai_exc:
+                print(f"[api_server] Gemini parse fallback to deterministic: {ai_exc}")
+
         return {
             "success": True,
-            "parser": "Deterministic Zero-LLM Heuristic Engine",
+            "parser": parser_label,
             "filename": file.filename,
-            "profile": profile.model_dump(),
+            "profile": profile_dict,
         }
     except Exception as e:
         print(f"[api_server] Resume parse notice: {e}")
@@ -951,6 +969,69 @@ async def resume_export_docx_endpoint(request: Request):
     except Exception as exc:
         print(f"[resume_export_docx] Failed: {exc}")
         return JSONResponse(status_code=500, content={"error": "Failed to generate Word document.", "code": "DOCX_ERROR"})
+
+
+@app.post("/api/jobs/ai-ats-match")
+async def jobs_ai_ats_match_endpoint(request: Request):
+    """Computes Gemini AI ATS scores, matched skills, missing skills, and rationale across jobs."""
+    try:
+        body = await request.json()
+    except Exception:
+        return JSONResponse(status_code=400, content={"error": "Invalid JSON body."})
+
+    resume_text = str(body.get("resume_text") or body.get("resumeText") or "").strip()
+    jobs = body.get("jobs") or []
+    if len(resume_text) < 40:
+        return JSONResponse(status_code=400, content={"error": "Please upload or provide a resume first."})
+    if not isinstance(jobs, list) or len(jobs) == 0:
+        return JSONResponse(status_code=400, content={"error": "No jobs provided to score."})
+
+    try:
+        matches, model_used = await score_jobs_ats_with_gemini(resume_text, jobs)
+        return {
+            "success": True,
+            "model": model_used,
+            "evaluatedCount": len(matches),
+            "matches": matches,
+        }
+    except ResumeOptimizerError as exc:
+        return JSONResponse(status_code=exc.status_code, content={"error": exc.message, "code": exc.code})
+    except Exception as exc:
+        print(f"[jobs_ai_ats_match] Failed: {exc}")
+        return JSONResponse(status_code=500, content={"error": "AI ATS matching failed. Please try again."})
+
+
+@app.post("/api/jobs/export/excel")
+async def jobs_export_excel_endpoint(request: Request):
+    """Exports matched jobs (with ATS score, skills, description, apply link) as an .xlsx workbook."""
+    try:
+        body = await request.json()
+    except Exception:
+        return JSONResponse(status_code=400, content={"error": "Invalid JSON body."})
+
+    jobs = body.get("jobs") or []
+    if not isinstance(jobs, list) or len(jobs) == 0:
+        return JSONResponse(status_code=400, content={"error": "No jobs provided to export."})
+
+    candidate_name = str(body.get("candidate_name") or "").strip()
+    resume_summary = str(body.get("resume_summary") or "").strip()
+    try:
+        xlsx_bytes = await asyncio.to_thread(
+            build_jobs_excel_workbook,
+            jobs,
+            candidate_name,
+            resume_summary,
+        )
+        safe_who = "".join(c for c in candidate_name if c.isalnum() or c in (" ", "_", "-")).strip().replace(" ", "_")
+        fname = f"{safe_who or 'QuickJob'}_Matched_Jobs_ATS.xlsx"
+        return Response(
+            content=xlsx_bytes,
+            media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            headers={"Content-Disposition": f'attachment; filename="{fname}"'},
+        )
+    except Exception as exc:
+        print(f"[jobs_export_excel] Failed: {exc}")
+        return JSONResponse(status_code=500, content={"error": "Failed to generate Excel workbook."})
 
 
 @app.post("/api/ats-score")

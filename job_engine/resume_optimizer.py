@@ -1138,3 +1138,292 @@ def docx_filename(name: str) -> str:
     safe = re.sub(r"[^A-Za-z0-9 _-]+", "", str(name or "Candidate")).strip()
     safe = re.sub(r"\s+", "_", safe)
     return f"{safe or 'Candidate'}_Resume_Optimized.docx"
+
+
+
+# ---------- Gemini LLM Resume Parser, Batch AI ATS Scorer & Excel Export ----------
+
+RESUME_PARSE_SCHEMA: Dict[str, Any] = _obj(
+    {
+        "name": _s("Candidate full name from the resume"),
+        "email": _s("Candidate email address or empty string"),
+        "phone": _s("Candidate phone number or empty string"),
+        "location": _s("Candidate city/country if present in resume, else empty string"),
+        "primary_domain": _s("Primary engineering/professional domain, e.g. Backend Engineering, Full Stack, Data Engineering"),
+        "target_roles": _str_arr("3 to 5 best-fit target job titles based on experience"),
+        "top_skills": _str_arr("15 to 25 concrete technical skills, languages, frameworks, databases, cloud tools found in the resume"),
+        "total_experience_years": {"type": "NUMBER", "description": "Total years of professional experience calculated from work history dates"},
+        "experience_text": _s("Formatted years string, e.g. '4.2 Years'"),
+        "education": _str_arr("Degrees and institutions from the resume"),
+        "summary": _s("Concise 2-sentence factual summary of the candidate's actual experience and stack"),
+    }
+)
+
+
+async def parse_resume_with_gemini(raw_text: str, fallback_profile: Optional[Dict[str, Any]] = None) -> Tuple[Dict[str, Any], str]:
+    """Parses raw resume text into a structured CandidateProfile using Gemini LLM."""
+    cleaned = clean_text(raw_text)
+    if len(cleaned) < 40:
+        raise ResumeOptimizerError(400, "Resume text is too short to parse with AI.", "RESUME_TOO_SHORT")
+
+    cfg = get_gemini_config()
+    prompt = f"""You are an expert technical recruiter and ATS resume parser.
+Extract a 100% factual, structured candidate profile from the resume below.
+
+RULES:
+1. Extract ONLY skills, roles, education, and contact info genuinely evidenced in the resume.
+2. Calculate total_experience_years accurately from the employment start/end dates (e.g. May 2021 - Present = ~5.0 years).
+3. Put the strongest, most specific technical skills first in top_skills (15-25 items).
+4. Suggest 3-5 accurate target_roles matching the candidate's actual stack and seniority.
+
+RESUME TEXT:
+<<<RESUME
+{cleaned[: cfg["max_resume_chars"]]}
+RESUME>>>"""
+
+    data, model_used = await generate_gemini_json(prompt, RESUME_PARSE_SCHEMA, cfg)
+    base = dict(fallback_profile or {})
+
+    exp_years = data.get("total_experience_years")
+    try:
+        exp_float = round(float(exp_years), 1)
+    except (TypeError, ValueError):
+        exp_float = float(base.get("total_experience_years") or 0.0)
+
+    top_skills = _uniq_ci(_str_list(data.get("top_skills"))) or list(base.get("top_skills") or [])
+    target_roles = _uniq_ci(_str_list(data.get("target_roles"))) or list(base.get("target_roles") or [])
+    education = _str_list(data.get("education")) or list(base.get("education") or [])
+
+    merged = {
+        **base,
+        "name": _str(data.get("name")) or _str(base.get("name")) or "Candidate",
+        "email": _str(data.get("email")) or _str(base.get("email")),
+        "phone": _str(data.get("phone")) or _str(base.get("phone")),
+        "location": _str(data.get("location")) or _str(base.get("location")),
+        "primary_domain": _str(data.get("primary_domain")) or _str(base.get("primary_domain")),
+        "target_roles": target_roles[:6],
+        "top_skills": top_skills[:25],
+        "total_experience_years": exp_float,
+        "experience_text": _str(data.get("experience_text")) or f"{exp_float} Years",
+        "education": education[:6],
+        "summary": _str(data.get("summary")) or _str(base.get("summary")),
+        "raw_resume_text": cleaned,
+    }
+    return merged, model_used
+
+
+ATS_BATCH_SCHEMA: Dict[str, Any] = _obj(
+    {
+        "evaluations": _arr(
+            _obj(
+                {
+                    "job_id": _s("Exact job_id from input"),
+                    "ats_score": {"type": "INTEGER", "description": "Realistic 0-100 ATS match score"},
+                    "matched_skills": _str_arr("Skills/keywords present in both candidate resume and this job"),
+                    "missing_skills": _str_arr("Important skills/keywords for this job missing from the candidate resume"),
+                    "match_reason": _s("1 concise sentence explaining the ATS score and primary gap or strength"),
+                },
+                ["job_id", "ats_score", "matched_skills", "missing_skills", "match_reason"],
+            )
+        )
+    }
+)
+
+
+async def score_jobs_ats_with_gemini(resume_text: str, jobs: List[Dict[str, Any]]) -> Tuple[Dict[str, Dict[str, Any]], str]:
+    """Evaluates a batch of jobs against the candidate's current resume via Gemini AI."""
+    cleaned_resume = clean_text(resume_text)
+    if len(cleaned_resume) < 40:
+        raise ResumeOptimizerError(400, "Resume text is required for AI ATS matching.", "RESUME_TOO_SHORT")
+    if not jobs:
+        return {}, "none"
+
+    cfg = get_gemini_config()
+    batch = jobs[:20]
+    job_lines: List[str] = []
+    for idx, j in enumerate(batch, start=1):
+        jid = _str(j.get("id") or f"job_{idx}")
+        title = _str(j.get("title") or j.get("job_title"))
+        company = _str(j.get("company") or j.get("company_name"))
+        skills = ", ".join(_str_list(j.get("skills") or j.get("required_skills") or []))
+        desc = clean_text(_str(j.get("description") or j.get("job_description")))[:600]
+        job_lines.append(
+            f"- job_id: {jid}\n"
+            f"  title: {title}\n"
+            f"  company: {company}\n"
+            f"  skills: {skills or 'infer from title'}\n"
+            f"  description: {desc or 'N/A'}"
+        )
+
+    prompt = f"""You are an enterprise ATS scoring engine and senior technical recruiter.
+Compare the candidate's CURRENT RESUME against each target job below and compute an accurate, realistic ATS match score (0-100) for EVERY job_id.
+
+SCORING RUBRIC:
+- 85-100: Strong stack + seniority + domain alignment.
+- 70-84: Solid core language/backend/frontend match with minor missing tools.
+- 50-69: Partial overlap, missing several required technologies or seniority mismatch.
+- 0-49: Different domain or major required stack mismatch.
+
+RULES:
+1. Return an evaluation for EVERY job_id listed below.
+2. matched_skills MUST only list skills genuinely present in the candidate's resume.
+3. missing_skills MUST list key job requirements absent from the candidate's resume.
+4. Keep match_reason crisp (1 sentence).
+
+CANDIDATE RESUME:
+<<<RESUME
+{cleaned_resume[:10000]}
+RESUME>>>
+
+TARGET JOBS:
+{chr(10).join(job_lines)}"""
+
+    data, model_used = await generate_gemini_json(prompt, ATS_BATCH_SCHEMA, cfg)
+    out: Dict[str, Dict[str, Any]] = {}
+    for item in (data.get("evaluations") if isinstance(data, dict) else []) or []:
+        if not isinstance(item, dict):
+            continue
+        jid = _str(item.get("job_id"))
+        if not jid:
+            continue
+        try:
+            score = max(0, min(100, int(item.get("ats_score") or 0)))
+        except (TypeError, ValueError):
+            score = 0
+        out[jid] = {
+            "ats_score": score,
+            "matched_skills": _uniq_ci(_str_list(item.get("matched_skills")))[:12],
+            "missing_skills": _uniq_ci(_str_list(item.get("missing_skills")))[:10],
+            "match_reason": _str(item.get("match_reason")),
+        }
+    return out, model_used
+
+
+def build_jobs_excel_workbook(
+    jobs: List[Dict[str, Any]],
+    candidate_name: str = "",
+    resume_summary: str = "",
+) -> bytes:
+    """Exports matched jobs with AI ATS scores, descriptions, and apply links to .xlsx."""
+    from datetime import datetime
+    from openpyxl import Workbook
+    from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
+    from openpyxl.utils import get_column_letter
+
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "Matched Jobs ATS"
+    ws.views.sheetView[0].showGridLines = True
+
+    # Title Banner
+    ws.merge_cells("A1:J1")
+    title_cell = ws["A1"]
+    who = f" — {candidate_name}" if candidate_name else ""
+    title_cell.value = f"QuickJob AI ATS Match Report{who} ({datetime.now().strftime('%Y-%m-%d %H:%M')})"
+    title_cell.font = Font(name="Calibri", size=14, bold=True, color="FFFFFF")
+    title_cell.fill = PatternFill(start_color="4C1D95", end_color="4C1D95", fill_type="solid")
+    title_cell.alignment = Alignment(horizontal="left", vertical="center", indent=1)
+    ws.row_dimensions[1].height = 30
+
+    if resume_summary:
+        ws.merge_cells("A2:J2")
+        sub_cell = ws["A2"]
+        sub_cell.value = f"Parsed Resume Summary: {resume_summary}"
+        sub_cell.font = Font(name="Calibri", size=10, italic=True, color="374151")
+        sub_cell.fill = PatternFill(start_color="F5F3FF", end_color="F5F3FF", fill_type="solid")
+        sub_cell.alignment = Alignment(horizontal="left", vertical="center", wrap_text=True, indent=1)
+        ws.row_dimensions[2].height = 24
+        header_row = 3
+    else:
+        header_row = 2
+
+    headers = [
+        "#",
+        "Job Title",
+        "Company",
+        "Location",
+        "ATS Score (%)",
+        "Matched Skills",
+        "Missing Skills",
+        "AI Match Analysis",
+        "Job Description",
+        "Apply Link",
+    ]
+    header_fill = PatternFill(start_color="6D28D9", end_color="6D28D9", fill_type="solid")
+    header_font = Font(name="Calibri", size=11, bold=True, color="FFFFFF")
+    thin_border = Border(
+        left=Side(style="thin", color="E5E7EB"),
+        right=Side(style="thin", color="E5E7EB"),
+        top=Side(style="thin", color="E5E7EB"),
+        bottom=Side(style="thin", color="E5E7EB"),
+    )
+
+    for col_idx, h in enumerate(headers, start=1):
+        c = ws.cell(row=header_row, column=col_idx, value=h)
+        c.fill = header_fill
+        c.font = header_font
+        c.alignment = Alignment(horizontal="center" if col_idx in (1, 5) else "left", vertical="center")
+        c.border = thin_border
+    ws.row_dimensions[header_row].height = 24
+    ws.freeze_panes = f"A{header_row + 1}"
+
+    for idx, job in enumerate(jobs, start=1):
+        r_idx = header_row + idx
+        score = job.get("ats_score")
+        try:
+            score_num = int(round(float(score))) if score is not None else 0
+        except (TypeError, ValueError):
+            score_num = 0
+
+        matched = ", ".join(_str_list(job.get("matched_skills") or job.get("skills") or []))
+        missing = ", ".join(_str_list(job.get("missing_skills") or []))
+        reason = _str(job.get("match_reason") or job.get("match_rationale") or "")
+        desc = clean_text(_str(job.get("description") or job.get("job_description") or ""))[:1500]
+        apply_link = _str(job.get("apply_url") or job.get("url") or job.get("job_url") or "")
+
+        row_vals = [
+            idx,
+            _str(job.get("title") or job.get("job_title")),
+            _str(job.get("company") or job.get("company_name")),
+            _str(job.get("location") or "Remote / India"),
+            score_num,
+            matched,
+            missing,
+            reason,
+            desc,
+            apply_link or "N/A",
+        ]
+
+        for col_idx, val in enumerate(row_vals, start=1):
+            cell = ws.cell(row=r_idx, column=col_idx, value=val)
+            cell.font = Font(name="Calibri", size=10, color="111827")
+            cell.border = thin_border
+            cell.alignment = Alignment(
+                horizontal="center" if col_idx in (1, 5) else "left",
+                vertical="top",
+                wrap_text=True,
+            )
+
+            if col_idx == 5:
+                cell.number_format = '0"%"'
+                cell.font = Font(name="Calibri", size=10, bold=True, color="111827")
+                if score_num >= 80:
+                    cell.fill = PatternFill(start_color="EDE9FE", end_color="EDE9FE", fill_type="solid")
+                elif score_num >= 60:
+                    cell.fill = PatternFill(start_color="FEF3C7", end_color="FEF3C7", fill_type="solid")
+                else:
+                    cell.fill = PatternFill(start_color="FEE2E2", end_color="FEE2E2", fill_type="solid")
+
+            if col_idx == 10 and apply_link.startswith(("http://", "https://")):
+                cell.hyperlink = apply_link
+                cell.font = Font(name="Calibri", size=10, color="6D28D9", underline="single")
+
+        ws.row_dimensions[r_idx].height = 48
+
+    col_widths = [5, 28, 22, 20, 14, 30, 26, 36, 52, 38]
+    for i, width in enumerate(col_widths, start=1):
+        ws.column_dimensions[get_column_letter(i)].width = width
+
+    buf = io.BytesIO()
+    wb.save(buf)
+    return buf.getvalue()

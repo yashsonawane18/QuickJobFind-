@@ -340,3 +340,106 @@ export function rebuildOptimizedPlainText(r: OptimizedResumeData): string {
 
   return lines.join('\n').trim();
 }
+
+
+export interface JobAiAtsEvaluation {
+  ats_score: number;
+  matched_skills: string[];
+  missing_skills: string[];
+  match_reason: string;
+}
+
+export async function scoreJobsWithGeminiAts(
+  resumeText: string,
+  jobs: Array<{
+    id: string;
+    title: string;
+    company?: string;
+    location?: string;
+    skills?: string[];
+    description?: string;
+  }>
+): Promise<{ model: string; matches: Record<string, JobAiAtsEvaluation> }> {
+  const candidates = getJobEngineCandidates();
+  let lastErr: Error = new Error('AI ATS matching failed.');
+
+  for (const base of candidates) {
+    const controller = new AbortController();
+    const tid = setTimeout(() => controller.abort(), 90000);
+    try {
+      const res = await fetch(`${base}/api/jobs/ai-ats-match`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ resume_text: resumeText, jobs }),
+        signal: controller.signal,
+      });
+      clearTimeout(tid);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new ApiError(data?.error || 'AI ATS matching failed.', res.status, data?.code);
+      }
+      setCachedWorkingEngineUrl(base);
+      return {
+        model: data.model || 'gemini',
+        matches: data.matches || {},
+      };
+    } catch (err: any) {
+      clearTimeout(tid);
+      lastErr = err;
+      if (err instanceof ApiError && err.statusCode && err.statusCode < 500) {
+        throw err;
+      }
+    }
+  }
+  throw lastErr;
+}
+
+export async function exportMatchedJobsExcel(
+  jobs: Array<Record<string, any>>,
+  candidateName: string = '',
+  resumeSummary: string = ''
+): Promise<void> {
+  const candidates = getJobEngineCandidates();
+  let lastErr: Error = new Error('Excel export failed.');
+
+  for (const base of candidates) {
+    const controller = new AbortController();
+    const tid = setTimeout(() => controller.abort(), 30000);
+    try {
+      const res = await fetch(`${base}/api/jobs/export/excel`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          jobs,
+          candidate_name: candidateName,
+          resume_summary: resumeSummary,
+        }),
+        signal: controller.signal,
+      });
+      clearTimeout(tid);
+      if (!res.ok) {
+        const errJson = await res.json().catch(() => ({}));
+        throw new Error(errJson.error || 'Could not export Excel sheet.');
+      }
+
+      const blob = await res.blob();
+      const disposition = res.headers.get('content-disposition') || '';
+      const match = disposition.match(/filename="([^"]+)"/i);
+      const fileName = match ? match[1] : 'QuickJob_Matched_Jobs_ATS.xlsx';
+
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      return;
+    } catch (err: any) {
+      clearTimeout(tid);
+      lastErr = err;
+    }
+  }
+  throw lastErr;
+}
