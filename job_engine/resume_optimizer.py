@@ -1439,7 +1439,8 @@ def build_jobs_excel_workbook(
         ]
 
         for col_idx, val in enumerate(row_vals, start=1):
-            cell = ws.cell(row=r_idx, column=col_idx, value=val)
+            safe_val = re.sub(r"[\x00-\x08\x0B\x0C\x0E-\x1F]", "", val) if isinstance(val, str) else val
+            cell = ws.cell(row=r_idx, column=col_idx, value=safe_val)
             cell.font = Font(name="Calibri", size=10, color="111827")
             cell.border = thin_border
             cell.alignment = Alignment(

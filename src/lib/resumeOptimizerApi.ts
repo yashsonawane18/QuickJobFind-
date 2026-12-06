@@ -422,6 +422,11 @@ export async function exportMatchedJobsExcel(
         throw new Error(errJson.error || 'Could not export Excel sheet.');
       }
 
+      const contentType = (res.headers.get('content-type') || '').toLowerCase();
+      if (!contentType.includes('spreadsheetml') && !contentType.includes('octet-stream')) {
+        throw new Error('Backend returned non-Excel response.');
+      }
+
       const blob = await res.blob();
       const disposition = res.headers.get('content-disposition') || '';
       const match = disposition.match(/filename="([^"]+)"/i);
