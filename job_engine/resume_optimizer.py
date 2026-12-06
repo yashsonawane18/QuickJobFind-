@@ -138,6 +138,8 @@ def get_gemini_config() -> Dict[str, Any]:
         "max_file_bytes": max(1, max_file_mb) * 1024 * 1024,
         "max_resume_chars": max(1000, max_resume_chars),
         "max_jd_chars": max(1000, max_jd_chars),
+        "nvidia_api_key": _get_env_value("NVIDIA_API_KEY", ""),
+        "nvidia_model": _get_env_value("NVIDIA_MODEL", "meta/muse-glimmer-30b"),
     }
 
 
@@ -457,14 +459,49 @@ async def _call_gemini_model(
         raise _RetryableModelError("Gemini returned invalid JSON", retryable=True)
 
 
+async def _call_nvidia_fallback(
+    client: httpx.AsyncClient,
+    cfg: Dict[str, Any],
+    prompt: str,
+) -> Dict[str, Any]:
+    """Calls NVIDIA AI Endpoints OpenAI-compatible chat completions as a fallback engine."""
+    api_key = cfg.get("nvidia_api_key") or ""
+    model = cfg.get("nvidia_model") or "meta/muse-glimmer-30b"
+    url = "https://integrate.api.nvidia.com/v1/chat/completions"
+    headers = {
+        "Content-Type": "application/json",
+        "Authorization": f"Bearer {api_key}",
+    }
+    payload = {
+        "model": model,
+        "messages": [
+            {
+                "role": "system",
+                "content": "You are a strict JSON API. Return ONLY valid JSON matching the requested structure, with no markdown fences or extra prose.",
+            },
+            {"role": "user", "content": prompt},
+        ],
+        "temperature": 0.2,
+        "max_tokens": min(8192, int(cfg.get("max_output_tokens") or 8192)),
+    }
+    res = await client.post(url, headers=headers, json=payload)
+    if not res.is_success:
+        raise _RetryableModelError(f"NVIDIA HTTP {res.status_code}: {res.text[:250]}", status_code=res.status_code)
+    body = res.json()
+    content = (((body.get("choices") or [{}])[0].get("message") or {}).get("content")) or ""
+    if not content.strip():
+        raise _RetryableModelError("NVIDIA returned empty content")
+    return _parse_json_loose(content)
+
+
 async def generate_gemini_json(prompt: str, schema: Dict[str, Any], cfg: Optional[Dict[str, Any]] = None) -> Tuple[Dict[str, Any], str]:
-    """Calls configured Gemini models across primary and fallback API keys."""
+    """Calls configured Gemini models across primary and fallback API keys, then NVIDIA fallback."""
     live_cfg = cfg or get_gemini_config()
     api_keys: List[str] = list(live_cfg.get("api_keys") or [])
     if not api_keys and live_cfg.get("api_key"):
         api_keys = [live_cfg["api_key"]]
 
-    if not api_keys:
+    if not api_keys and not live_cfg.get("nvidia_api_key"):
         raise ResumeOptimizerError(
             400,
             "Gemini API key is not configured yet. Add GEMINI_API_KEY in .env to enable AI resume optimization.",
@@ -503,7 +540,14 @@ async def generate_gemini_json(prompt: str, schema: Dict[str, Any], cfg: Optiona
                     if not err.retryable:
                         break
 
-    print(f"[resume_optimizer] All Gemini attempts failed: {' | '.join(errors)}")
+        if live_cfg.get("nvidia_api_key"):
+            try:
+                data = await _call_nvidia_fallback(client, live_cfg, prompt)
+                return data, f"nvidia/{live_cfg.get('nvidia_model') or 'meta/muse-glimmer-30b'}"
+            except Exception as nv_err:
+                errors.append(f"nvidia/{live_cfg.get('nvidia_model')}: {nv_err}")
+
+    print(f"[resume_optimizer] All AI attempts failed: {' | '.join(errors)}")
     if len(invalid_keys) == len(api_keys):
         raise ResumeOptimizerError(
             500,
