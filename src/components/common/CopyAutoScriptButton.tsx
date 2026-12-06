@@ -81,17 +81,17 @@ export const CopyAutoScriptButton: React.FC<CopyAutoScriptButtonProps> = ({
       <button
         type="button"
         onClick={handleCopy}
-        className={`px-4 py-3 rounded-xl bg-[#18181B] hover:bg-[#27272A] border border-[#8B5CF6]/45 hover:border-[#A78BFA] text-white text-xs font-bold transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer shadow-[0_0_16px_rgba(139,92,246,0.25)] hover:shadow-[0_0_24px_rgba(139,92,246,0.5)] active:scale-95 ${className}`}
+        className={`px-4 py-2.5 rounded-xl bg-[#18181B] hover:bg-[#27272A] border border-[#8B5CF6]/45 hover:border-[#A78BFA] text-white text-xs font-semibold transition-colors flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap shrink-0 ${className}`}
         title="Generate JavaScript snippet to autofill this job into tracker console"
       >
         {copied ? (
           <>
-            <Check className="w-4 h-4 text-white" />
-            <span className="text-[#C4B5FD]">AutoScript Copied!</span>
+            <Check className="w-4 h-4 text-white shrink-0" />
+            <span className="text-[#C4B5FD]">Copied</span>
           </>
         ) : (
           <>
-            <Code2 className="w-4 h-4 text-[#A78BFA]" />
+            <Code2 className="w-4 h-4 text-[#A78BFA] shrink-0" />
             <span>Copy AutoScript</span>
           </>
         )}
@@ -103,7 +103,7 @@ export const CopyAutoScriptButton: React.FC<CopyAutoScriptButtonProps> = ({
     <button
       type="button"
       onClick={handleCopy}
-      className={`px-3 py-2.5 rounded-xl bg-[#18181B] hover:bg-[#251E3D] text-zinc-100 hover:text-white border border-[#8B5CF6]/35 hover:border-[#A78BFA] text-xs font-bold transition-all duration-200 flex items-center justify-center gap-1.5 cursor-pointer shadow-[0_0_12px_rgba(139,92,246,0.2)] hover:shadow-[0_0_20px_rgba(139,92,246,0.45)] active:scale-95 ${className}`}
+      className={`px-3 py-2 rounded-xl bg-[#18181B] hover:bg-[#251E3D] text-zinc-100 hover:text-white border border-[#8B5CF6]/35 hover:border-[#A78BFA] text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 ${className}`}
       title="Copy JavaScript snippet to fill tracker console"
     >
       {copied ? (

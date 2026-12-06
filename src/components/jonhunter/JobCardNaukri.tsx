@@ -188,24 +188,24 @@ export const JobCardNaukri: React.FC<JobCardNaukriProps> = ({
         </div>
       </div>
 
-      {/* Specifications Row: Experience, Salary, Location (Solid, high contrast) */}
-      <div className={`grid grid-cols-1 sm:grid-cols-3 gap-2 mt-4 pt-3 border-t ${theme.cardBorderClass} text-xs`}>
+      {/* Specifications Row: Experience, Salary, Location (Responsive fit) */}
+      <div className={`grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2 mt-4 pt-3 border-t ${theme.cardBorderClass} text-xs`}>
         {/* Experience */}
-        <div className={`flex items-center gap-2 ${theme.innerBoxClass} border ${theme.innerBoxBorderClass} rounded-xl px-3 py-2 text-zinc-200`}>
+        <div className={`flex items-center gap-2 ${theme.innerBoxClass} border ${theme.innerBoxBorderClass} rounded-xl px-3 py-2 text-zinc-200 min-w-0`}>
           <Briefcase className="w-4 h-4 text-[#8B5CF6] shrink-0" />
           <span className="font-medium truncate">{displayExperience}</span>
         </div>
 
         {/* Salary */}
-        <div className="flex items-center gap-2 bg-[#8B5CF6]/10 border border-[#8B5CF6]/25 rounded-xl px-3 py-2 text-[#A78BFA]">
+        <div className="flex items-center gap-2 bg-[#8B5CF6]/10 border border-[#8B5CF6]/25 rounded-xl px-3 py-2 text-[#A78BFA] min-w-0">
           <IndianRupee className="w-4 h-4 shrink-0" />
           <span className="font-bold truncate">{displaySalary}</span>
         </div>
 
         {/* Location */}
-        <div className={`flex items-center gap-2 ${theme.innerBoxClass} border ${theme.innerBoxBorderClass} rounded-xl px-3 py-2 text-zinc-200`}>
+        <div className={`sm:col-span-2 xl:col-span-1 flex items-center gap-2 ${theme.innerBoxClass} border ${theme.innerBoxBorderClass} rounded-xl px-3 py-2 text-zinc-200 min-w-0`}>
           <MapPin className="w-4 h-4 text-[#8B5CF6] shrink-0" />
-          <span className="font-medium truncate" title={job?.location || 'Pan-India'}>
+          <span className="font-medium break-words leading-snug" title={job?.location || 'Pan-India'}>
             {job?.location || 'Pan-India'}
           </span>
         </div>

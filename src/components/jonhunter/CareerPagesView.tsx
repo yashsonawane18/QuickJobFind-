@@ -306,26 +306,26 @@ export const CareerPagesView: React.FC<CareerPagesViewProps> = ({
       {/* 2. Search & Multi-Dimensional Filter Bar */}
       <div className={`p-5 rounded-2xl ${theme.cardClass} border ${theme.cardBorderClass} shadow-lg space-y-4`}>
         {/* Row 1: Search Input & Location */}
-        <form onSubmit={handleManualSearch} className="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
-          <div className="md:col-span-6 relative">
+        <form onSubmit={handleManualSearch} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-center">
+          <div className="sm:col-span-2 lg:col-span-5 relative min-w-0">
             <Search className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search by role, stack (e.g. Python, AI Agent, FastAPI, React)..."
+              placeholder="Search by role, stack (e.g. Python, FastAPI, React)..."
               className={`w-full pl-10 pr-4 py-2.5 rounded-xl ${theme.innerBoxClass} border ${theme.innerBoxBorderClass} focus:border-[#8B5CF6] focus:ring-1 focus:ring-[#8B5CF6] text-white text-xs sm:text-sm placeholder-zinc-500 outline-none`}
             />
           </div>
 
-          <div className="md:col-span-3 relative">
-            <MapPin className="w-4 h-4 text-[#8B5CF6] absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <div className="sm:col-span-1 lg:col-span-4 relative min-w-0">
+            <MapPin className="w-4 h-4 text-[#8B5CF6] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <select
               value={selectedLocation}
               onChange={(e) => setSelectedLocation(e.target.value)}
-              className={`w-full pl-10 pr-8 py-2.5 rounded-xl ${theme.innerBoxClass} border ${theme.innerBoxBorderClass} text-white text-xs sm:text-sm outline-none focus:border-[#8B5CF6] appearance-none cursor-pointer`}
+              className={`w-full pl-10 pr-9 py-2.5 rounded-xl ${theme.innerBoxClass} border ${theme.innerBoxBorderClass} text-white text-xs sm:text-sm outline-none focus:border-[#8B5CF6] appearance-none cursor-pointer truncate`}
             >
-              <option value="All Locations (Remote & Global)">All Locations (Remote & Global)</option>
+              <option value="All Locations (Remote & Global)">All Locations (Global)</option>
               <option value="Bengaluru, Karnataka">Bengaluru, India</option>
               <option value="Remote, India">Remote, India</option>
               <option value="Gurgaon / Delhi NCR">Gurgaon / Delhi NCR</option>
@@ -336,13 +336,13 @@ export const CareerPagesView: React.FC<CareerPagesViewProps> = ({
             <ChevronDown className="w-4 h-4 text-zinc-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           </div>
 
-          <div className="md:col-span-3 flex items-center gap-2">
+          <div className="sm:col-span-1 lg:col-span-3 flex items-center gap-2 min-w-0">
             <button
               type="submit"
               disabled={loading}
-              className="btn-quickjob-primary flex-1 py-2.5 px-4 rounded-xl bg-[#8B5CF6] hover:bg-[#A78BFA] text-white font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-2 cursor-pointer shadow-sm"
+              className="flex-1 py-2.5 px-4 rounded-xl bg-[#8B5CF6] hover:bg-[#7C3AED] text-white font-semibold text-xs sm:text-sm transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-sm whitespace-nowrap shrink-0"
             >
-              <Search className="w-4 h-4" />
+              <Search className="w-4 h-4 shrink-0" />
               <span>Search Roles</span>
             </button>
 
@@ -350,7 +350,8 @@ export const CareerPagesView: React.FC<CareerPagesViewProps> = ({
               type="button"
               onClick={handleResetFilters}
               title="Reset all filters"
-              className={`p-2.5 rounded-xl ${theme.innerBoxClass} border ${theme.innerBoxBorderClass} text-zinc-300 hover:text-white cursor-pointer`}
+              aria-label="Reset all filters"
+              className={`p-2.5 rounded-xl ${theme.innerBoxClass} border ${theme.innerBoxBorderClass} text-zinc-300 hover:text-white cursor-pointer shrink-0`}
             >
               <RotateCcw className="w-4 h-4" />
             </button>
@@ -459,13 +460,13 @@ export const CareerPagesView: React.FC<CareerPagesViewProps> = ({
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-thin scrollbar-thumb-zinc-700">
+          <div className="flex items-center gap-1.5 flex-wrap min-w-0">
             <button
               type="button"
               onClick={() => setSelectedCompany('all')}
-              className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold shrink-0 transition-all cursor-pointer border ${
+              className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap transition-colors cursor-pointer border ${
                 selectedCompany === 'all'
-                  ? 'bg-[#8B5CF6] text-white font-bold border-[#8B5CF6]'
+                  ? 'bg-[#8B5CF6] text-white border-[#8B5CF6]'
                   : `${theme.innerBoxClass} border ${theme.innerBoxBorderClass} text-zinc-300 hover:text-white`
               }`}
             >
@@ -479,9 +480,9 @@ export const CareerPagesView: React.FC<CareerPagesViewProps> = ({
                   key={comp}
                   type="button"
                   onClick={() => setSelectedCompany(isSelected ? 'all' : comp)}
-                  className={`px-2.5 py-1 rounded-lg text-[11px] font-medium shrink-0 transition-all cursor-pointer border ${
+                  className={`px-2.5 py-1 rounded-lg text-[11px] font-medium whitespace-nowrap transition-colors cursor-pointer border ${
                     isSelected
-                      ? 'bg-[#8B5CF6]/25 text-[#A78BFA] border-[#8B5CF6]/60 font-bold'
+                      ? 'bg-[#8B5CF6]/25 text-[#A78BFA] border-[#8B5CF6]/60 font-semibold'
                       : `${theme.innerBoxClass} border ${theme.innerBoxBorderClass} text-zinc-300 hover:text-white hover:border-[#8B5CF6]/40`
                   }`}
                 >
@@ -563,14 +564,14 @@ export const CareerPagesView: React.FC<CareerPagesViewProps> = ({
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2 flex-wrap mb-1">
                           {/* ATS Platform Badge */}
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-sky-500/15 text-sky-300 border border-sky-500/30">
-                            <ShieldCheck className="w-3 h-3" />
-                            {atsProvider} ATS Feeds
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-sky-500/15 text-sky-300 border border-sky-500/30 whitespace-nowrap">
+                            <ShieldCheck className="w-3 h-3 shrink-0" />
+                            {atsProvider.toLowerCase().includes('ats') ? atsProvider : `${atsProvider} ATS`}
                           </span>
 
                           {/* Fit Grade Badge */}
                           <span
-                            className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs font-bold border ${
+                            className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs font-semibold border whitespace-nowrap ${
                               fitGrade === 'A'
                                 ? 'bg-[#8B5CF6]/20 text-purple-200 border-[#8B5CF6]/40'
                                 : fitGrade === 'B'
@@ -578,8 +579,8 @@ export const CareerPagesView: React.FC<CareerPagesViewProps> = ({
                                 : 'bg-blue-500/20 text-blue-300 border-blue-500/40'
                             }`}
                           >
-                            <Sparkles className="w-3 h-3" />
-                            Grade {fitGrade} · {job.match_score || 90}% Match
+                            <Sparkles className="w-3 h-3 shrink-0" />
+                            {fitGrade.toLowerCase().startsWith('grade') ? fitGrade : `Grade ${fitGrade}`} · {job.match_score || 90}% Match
                           </span>
 
                           {/* Role Archetype Tag */}

@@ -1352,10 +1352,10 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
                   setActiveNavTab('resume_optimizer');
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
-                className="px-4 py-2.5 rounded-xl bg-[#8B5CF6]/15 border border-[#8B5CF6]/35 text-xs font-bold text-[#C4B5FD] flex items-center gap-1.5 cursor-pointer"
+                className="px-4 py-2.5 rounded-xl bg-[#8B5CF6]/15 border border-[#8B5CF6]/35 text-xs font-semibold text-[#C4B5FD] flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
               >
                 <Sparkles className="w-3.5 h-3.5 text-[#A78BFA]" />
-                <span>AI Resume Optimizer</span>
+                <span>Resume Studio</span>
               </button>
             </div>
 
@@ -1496,14 +1496,14 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
 
                   {/* Channel quick buttons, Saved toggle & 1000+ Archive Shortcut */}
                   <div className="flex items-center gap-2 self-start sm:self-auto flex-wrap">
-                    <div className={`flex items-center ${theme.innerBoxClass} p-1 rounded-xl ${theme.innerBoxBorderClass} flex-wrap sm:flex-nowrap gap-1`}>
+                    <div className={`flex items-center ${theme.innerBoxClass} p-1 rounded-xl ${theme.innerBoxBorderClass} flex-wrap gap-1`}>
                       <button
                         type="button"
                         onClick={() => {
                           setShowOnlySaved(false);
                           setSelectedChannel('all');
                         }}
-                        className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                        className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                           !showOnlySaved && selectedChannel === 'all'
                             ? 'bg-[#8B5CF6] text-white font-bold shadow-sm'
                             : 'text-zinc-300 hover:text-white'
@@ -1517,7 +1517,7 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
                           setShowOnlySaved(false);
                           setSelectedChannel('career_page');
                         }}
-                        className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                        className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                           !showOnlySaved && selectedChannel === 'career_page'
                             ? 'bg-[#8B5CF6] text-white font-bold shadow-sm'
                             : 'text-zinc-300 hover:text-white'
@@ -1531,7 +1531,7 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
                           setShowOnlySaved(false);
                           setSelectedChannel('linkedin');
                         }}
-                        className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                        className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                           !showOnlySaved && selectedChannel === 'linkedin'
                             ? 'bg-[#8B5CF6] text-white font-bold shadow-sm'
                             : 'text-zinc-300 hover:text-white'
@@ -1542,13 +1542,13 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
                       <button
                         type="button"
                         onClick={() => setShowOnlySaved((prev) => !prev)}
-                        className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5 ${
+                        className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5 whitespace-nowrap ${
                           showOnlySaved
                             ? 'bg-amber-400 text-[#0A0A0A] font-bold shadow-sm'
                             : 'text-zinc-300 hover:text-amber-300'
                         }`}
                       >
-                        <Bookmark className={`w-3.5 h-3.5 ${showOnlySaved ? 'fill-black text-black' : 'text-amber-400'}`} />
+                        <Bookmark className={`w-3.5 h-3.5 shrink-0 ${showOnlySaved ? 'fill-black text-black' : 'text-amber-400'}`} />
                         <span>Saved ({savedJobIds.length})</span>
                       </button>
                     </div>
@@ -1560,12 +1560,12 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
                         disabled={aiMatchingJobs}
                         onClick={() => handleRunAiAtsMatching()}
                         title="Re-run Gemini AI ATS matching on visible jobs"
-                        className="px-3.5 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5 border bg-[#8B5CF6] hover:bg-[#7C3AED] text-white border-[#8B5CF6] disabled:opacity-60"
+                        className="px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5 border bg-[#8B5CF6] hover:bg-[#7C3AED] text-white border-[#8B5CF6] disabled:opacity-60 whitespace-nowrap"
                       >
                         {aiMatchingJobs ? (
-                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
                         ) : (
-                          <Sparkles className="w-3.5 h-3.5" />
+                          <Sparkles className="w-3.5 h-3.5 shrink-0" />
                         )}
                         <span>{aiMatchingJobs ? 'AI Scoring...' : 'AI ATS Score'}</span>
                       </button>
@@ -1576,12 +1576,12 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
                       disabled={exportingExcel}
                       onClick={handleExportJobsExcel}
                       title="Export matched jobs with ATS score, skills, description, and apply links to Excel (.xlsx)"
-                      className="px-3.5 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5 border bg-[#141418] hover:bg-[#1E1E24] text-white border-white/[0.12] hover:border-[#8B5CF6]/50 disabled:opacity-60"
+                      className="px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5 border bg-[#141418] hover:bg-[#1E1E24] text-white border-white/[0.12] hover:border-[#8B5CF6]/50 disabled:opacity-60 whitespace-nowrap"
                     >
                       {exportingExcel ? (
-                        <Loader2 className="w-3.5 h-3.5 animate-spin text-[#A78BFA]" />
+                        <Loader2 className="w-3.5 h-3.5 animate-spin text-[#A78BFA] shrink-0" />
                       ) : (
-                        <FileSpreadsheet className="w-3.5 h-3.5 text-[#A78BFA]" />
+                        <FileSpreadsheet className="w-3.5 h-3.5 text-[#A78BFA] shrink-0" />
                       )}
                       <span>{exportingExcel ? 'Exporting...' : 'Export Excel (.xlsx)'}</span>
                     </button>
@@ -1590,10 +1590,10 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
                     <button
                       type="button"
                       onClick={() => setActiveNavTab('archive')}
-                      className="px-3.5 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5 border bg-[#8B5CF6]/15 hover:bg-[#8B5CF6]/25 text-[#A78BFA] border-[#8B5CF6]/35 shadow-sm"
+                      className="px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5 border bg-[#8B5CF6]/15 hover:bg-[#8B5CF6]/25 text-[#A78BFA] border-[#8B5CF6]/35 shadow-sm whitespace-nowrap"
                       title="Explore complete 1000+ discovered repository ordered latest to oldest"
                     >
-                      <Archive className="w-3.5 h-3.5" />
+                      <Archive className="w-3.5 h-3.5 shrink-0" />
                       <span>1000+ Archive &rarr;</span>
                     </button>
 
@@ -2088,21 +2088,21 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
 
       {/* Institutional Executive Footer */}
       <footer className="border-t border-white/[0.06] bg-[#0B0B0D]/90 relative z-10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-2.5 text-xs text-zinc-400">
-            <ShieldCheck className="w-4 h-4 text-[#8B5CF6]" />
-            <span className="font-semibold text-zinc-200">QuickJob Talent Suite</span>
-            <span className="text-zinc-600">&bull;</span>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col md:flex-row items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center justify-center md:justify-start gap-2 text-xs text-zinc-400 text-center md:text-left">
+            <ShieldCheck className="w-4 h-4 text-[#8B5CF6] shrink-0" />
+            <span className="font-semibold text-zinc-200 whitespace-nowrap">QuickJob Talent Suite</span>
+            <span className="text-zinc-600 hidden sm:inline">&bull;</span>
             <span>Direct Corporate ATS &amp; Truthful Gemini Resume Tailoring</span>
           </div>
-          <div className="flex items-center gap-4 text-xs text-zinc-400">
+          <div className="flex flex-wrap items-center justify-center md:justify-end gap-x-5 gap-y-2 text-xs text-zinc-400">
             <button
               type="button"
               onClick={() => {
                 setActiveNavTab('discover');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
-              className="hover:text-white transition-colors cursor-pointer"
+              className="hover:text-white transition-colors cursor-pointer whitespace-nowrap"
             >
               Discover Roles
             </button>
@@ -2112,7 +2112,7 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
                 setActiveNavTab('career_pages');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
-              className="hover:text-white transition-colors cursor-pointer"
+              className="hover:text-white transition-colors cursor-pointer whitespace-nowrap"
             >
               Career Pages
             </button>
@@ -2122,14 +2122,14 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
                 setActiveNavTab('resume_optimizer');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
-              className="text-[#C4B5FD] hover:text-white font-semibold transition-colors cursor-pointer"
+              className="text-[#C4B5FD] hover:text-white font-semibold transition-colors cursor-pointer whitespace-nowrap"
             >
-              Resume Optimizer
+              Resume Studio
             </button>
             <button
               type="button"
               onClick={() => setIsDiagnosticsOpen(true)}
-              className="hover:text-white transition-colors cursor-pointer"
+              className="hover:text-white transition-colors cursor-pointer whitespace-nowrap"
             >
               System Status
             </button>

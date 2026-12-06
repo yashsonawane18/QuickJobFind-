@@ -1,6 +1,5 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
-  Zap,
   Briefcase,
   Sparkles,
   Building2,
@@ -10,6 +9,8 @@ import {
   FileCheck2,
   ShieldCheck,
   UserCircle2,
+  Menu,
+  X,
 } from 'lucide-react';
 import { JonHunterNavTab } from './JonHunterNav';
 import { useUser } from '../../contexts/UserContext';
@@ -43,6 +44,7 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
   engineOnline = null,
 }) => {
   const { user, isAdmin, logout } = useUser();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const navItems: {
     id: JonHunterNavTab;
@@ -53,7 +55,7 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
   }[] = [
     { id: 'discover', label: 'Matched jobs', icon: Briefcase, count: matchedCount },
     { id: 'profiles', label: 'Profiles', icon: UserCircle2 },
-    { id: 'resume_optimizer', label: 'AI Resume Optimizer', icon: Sparkles, badge: 'AI' },
+    { id: 'resume_optimizer', label: 'Resume Studio', icon: Sparkles, badge: 'AI' },
     { id: 'career_pages', label: 'Career pages', icon: Building2 },
     { id: 'archive', label: 'Archive', icon: Archive, count: archiveCount },
     { id: 'saved', label: 'Saved roles', icon: Bookmark, count: savedCount },
@@ -62,45 +64,68 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
       : []),
   ];
 
+  const activeItem = navItems.find((item) => item.id === activeTab) || navItems[0];
   const displayName = user?.full_name || (user?.email ? user.email.split('@')[0] : 'Candidate');
   const initials = displayName.slice(0, 2).toUpperCase();
 
+  const handleSelectTab = (tab: JonHunterNavTab) => {
+    onTabChange(tab);
+    setMobileMenuOpen(false);
+  };
+
   return (
-    <aside className="w-full lg:w-64 shrink-0 bg-[#111114] border-b lg:border-b-0 lg:border-r border-white/[0.08] p-5 flex flex-col justify-between gap-6 lg:min-h-screen">
-      <div className="flex flex-col gap-6">
+    <aside className="w-full lg:w-64 shrink-0 bg-[#111114] border-b lg:border-b-0 lg:border-r border-white/[0.08] px-4 py-3.5 lg:p-5 flex flex-col justify-between gap-4 lg:gap-6 lg:min-h-screen sticky top-0 z-40 lg:static">
+      <div className="flex flex-col gap-4 lg:gap-6">
         {/* Brand Mark & Overview Return */}
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center justify-between gap-2 min-w-0">
           <button
             type="button"
-            onClick={() => onTabChange('discover')}
-            className="text-left cursor-pointer"
+            onClick={() => handleSelectTab('discover')}
+            className="text-left cursor-pointer shrink-0"
             aria-label="QuickJob discover"
           >
             <QuickJobLogo size="sm" tone="workspace" />
           </button>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1.5 shrink-0">
+            <span className="lg:hidden px-2 py-0.5 rounded-md bg-[#8B5CF6]/15 border border-[#8B5CF6]/30 text-[11px] font-medium text-[#C4B5FD] truncate max-w-[105px]">
+              {activeItem.label}
+            </span>
             {onNavigateHome && (
               <button
                 type="button"
                 onClick={onNavigateHome}
-                className="px-2 py-0.5 rounded-md bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.08] text-[11px] font-medium text-zinc-300 hover:text-white transition-colors cursor-pointer"
+                className="px-2 py-1 rounded-md bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.08] text-[11px] font-medium text-zinc-300 hover:text-white transition-colors cursor-pointer whitespace-nowrap"
                 title="Open QuickJob overview page"
               >
                 Overview
               </button>
             )}
             <span
-              className={`w-2 h-2 rounded-full ${
+              className={`w-2 h-2 rounded-full shrink-0 ${
                 engineOnline === false ? 'bg-amber-400' : 'bg-[#C6F432]'
               }`}
               title={engineOnline === false ? 'Cached offline mode' : 'Engine live'}
             />
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="workspace-nav-drawer"
+              aria-label={mobileMenuOpen ? 'Close workspace menu' : 'Open workspace menu'}
+              className="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg bg-white/[0.04] border border-white/[0.1] text-zinc-200 hover:bg-white/[0.08] hover:text-white transition-colors cursor-pointer"
+            >
+              {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+            </button>
           </div>
         </div>
 
         {/* Primary Navigation */}
-        <nav aria-label="Workspace navigation" className="flex flex-col gap-1">
+        <nav
+          id="workspace-nav-drawer"
+          aria-label="Workspace navigation"
+          className={`${mobileMenuOpen ? 'flex' : 'hidden'} lg:flex flex-col gap-1`}
+        >
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;
@@ -108,7 +133,7 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
               <button
                 key={item.id}
                 type="button"
-                onClick={() => onTabChange(item.id)}
+                onClick={() => handleSelectTab(item.id)}
                 aria-current={isActive ? 'page' : undefined}
                 className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-[13px] font-medium transition-colors cursor-pointer ${
                   isActive
@@ -116,13 +141,13 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
                     : 'text-zinc-400 hover:bg-white/[0.04] hover:text-white border border-transparent'
                 }`}
               >
-                <span className="flex items-center gap-2.5 truncate">
+                <span className="flex items-center gap-2.5 min-w-0">
                   <Icon className="w-4 h-4 shrink-0" />
                   <span className="truncate">{item.label}</span>
                 </span>
                 {typeof item.count === 'number' && (
                   <span
-                    className={`inline-flex items-center justify-center min-w-[22px] h-5 px-1.5 rounded-full font-mono text-[11px] tabular-nums ${
+                    className={`inline-flex items-center justify-center min-w-[22px] h-5 px-1.5 rounded-full font-mono text-[11px] tabular-nums shrink-0 ${
                       isActive
                         ? 'bg-[#8B5CF6] text-white'
                         : 'text-zinc-400 bg-white/[0.04]'
@@ -132,7 +157,7 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
                   </span>
                 )}
                 {item.badge && (
-                  <span className="px-1.5 py-0.5 rounded bg-[#8B5CF6]/20 text-[#A78BFA] font-mono text-[10px] font-semibold">
+                  <span className="px-1.5 py-0.5 rounded bg-[#8B5CF6]/20 text-[#A78BFA] font-mono text-[10px] font-semibold shrink-0">
                     {item.badge}
                   </span>
                 )}
@@ -143,10 +168,13 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
       </div>
 
       {/* Active Resume & User Identity */}
-      <div className="flex flex-col gap-4 pt-4 border-t border-white/[0.08]">
+      <div className={`${mobileMenuOpen ? 'flex' : 'hidden'} lg:flex flex-col gap-4 pt-4 border-t border-white/[0.08]`}>
         <button
           type="button"
-          onClick={onUploadResumeClick}
+          onClick={() => {
+            setMobileMenuOpen(false);
+            onUploadResumeClick?.();
+          }}
           className="text-left rounded-xl bg-white/[0.03] border border-white/[0.08] p-3 flex flex-col gap-1 hover:border-[#8B5CF6]/50 transition-colors cursor-pointer"
         >
           <div className="flex items-center justify-between gap-2">

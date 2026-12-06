@@ -241,28 +241,28 @@ export const FiltersSidebar: React.FC<FiltersSidebarProps> = ({
           <button
             type="button"
             onClick={onOpenOptimizer}
-            className="w-full py-2 px-3 rounded-xl bg-[#141414] hover:bg-[#1C1929] border border-[#8B5CF6]/40 hover:border-[#A78BFA] text-[#C4B5FD] hover:text-white text-[11px] font-bold flex items-center justify-between transition-all cursor-pointer"
+            className="w-full py-2 px-3 rounded-xl bg-[#141414] hover:bg-[#1C1929] border border-[#8B5CF6]/40 hover:border-[#A78BFA] text-[#C4B5FD] hover:text-white text-[11px] font-semibold flex items-center justify-between gap-2 transition-colors cursor-pointer"
           >
-            <span className="flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-[#A78BFA]" />
-              <span>AI Optimizer (Title / JD)</span>
+            <span className="flex items-center gap-1.5 whitespace-nowrap">
+              <Sparkles className="w-3.5 h-3.5 text-[#A78BFA] shrink-0" />
+              <span>AI Resume Studio</span>
             </span>
-            <ArrowRight className="w-3.5 h-3.5" />
+            <ArrowRight className="w-3.5 h-3.5 shrink-0" />
           </button>
         )}
       </div>
 
       {/* Verified Pipeline Summary */}
       <div className={`p-4 rounded-xl ${theme.innerBoxClass} border ${theme.innerBoxBorderClass} space-y-3`}>
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <span className="inline-flex rounded-full h-2 w-2 bg-[#C6F432]" />
-            <span className="text-xs font-semibold text-zinc-200">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="inline-flex rounded-full h-2 w-2 bg-[#C6F432] shrink-0" />
+            <span className="text-xs font-semibold text-zinc-200 whitespace-nowrap">
               Verified pipeline
             </span>
           </div>
-          <span className="text-[11px] font-mono font-semibold text-[#C4B5FD] tabular-nums">
-            {totalDiscoveredCount > 0 ? `${totalDiscoveredCount}+` : '1500+'} roles
+          <span className="text-[11px] font-mono font-semibold text-[#C4B5FD] tabular-nums whitespace-nowrap shrink-0">
+            {totalDiscoveredCount > 0 ? `${totalDiscoveredCount}+` : '1,500+'} roles
           </span>
         </div>
 

@@ -201,7 +201,7 @@ const PRICING_PLANS = [
     tier: 'Team & Agency',
     price: 'Custom',
     cadence: '',
-    summary: 'For career coaches and placement teams managing candidates.',
+    summary: 'For career coaches and placement cohorts.',
     featured: false,
     cta: 'Sign in',
     ctaSignedIn: 'Open workspace',
@@ -1129,7 +1129,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 alt={currentCapture.imageAlt}
                 width={1600}
                 height={1000}
-                loading="lazy"
+                loading="eager"
                 className="qj-showcase__img"
               />
               <div className="qj-showcase__caption">

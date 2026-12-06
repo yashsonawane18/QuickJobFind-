@@ -1656,6 +1656,7 @@ button:hover .qj-brand-mark {
   font-size: var(--text-sm);
   color: var(--color-ink-2);
   line-height: 1.5;
+  text-wrap: pretty;
 }
 
 .qj-pricing__features {
@@ -1745,6 +1746,35 @@ button:hover .qj-brand-mark {
 
   .qj-lock-spec {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 48rem) {
+  .qj-table thead {
+    display: none;
+  }
+
+  .qj-table,
+  .qj-table tbody,
+  .qj-table tr,
+  .qj-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .qj-table tbody tr {
+    padding-block: var(--space-md);
+    border-bottom: 1px solid var(--color-rule);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2xs);
+  }
+
+  .qj-table th,
+  .qj-table td {
+    padding: 0;
+    border-bottom: 0;
+    white-space: normal;
   }
 }
 

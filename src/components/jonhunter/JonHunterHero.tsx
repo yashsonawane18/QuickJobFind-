@@ -248,14 +248,17 @@ export const JonHunterHero: React.FC<JonHunterHeroProps> = ({
                 <button
                   type="submit"
                   disabled={isSearching}
-                  className="btn-quickjob-primary w-full py-2.5 px-4 rounded-xl text-white font-extrabold text-sm transition-all duration-200 cursor-pointer flex items-center justify-center gap-2 disabled:opacity-75 active:scale-[0.98]"
+                  className="btn-quickjob-primary w-full py-2.5 px-4 rounded-xl text-white font-bold text-sm transition-colors duration-200 cursor-pointer flex items-center justify-center gap-2 disabled:opacity-75 active:scale-[0.98] whitespace-nowrap"
                 >
                   {isSearching ? (
-                    <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                    <>
+                      <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin shrink-0" />
+                      <span>Searching</span>
+                    </>
                   ) : (
                     <>
                       <span>Find Roles</span>
-                      <ArrowRight className="w-4 h-4 text-white stroke-[2.5]" />
+                      <ArrowRight className="w-4 h-4 text-white stroke-[2.5] shrink-0" />
                     </>
                   )}
                 </button>

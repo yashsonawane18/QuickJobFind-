@@ -190,34 +190,25 @@ export const AdminApprovalsView: React.FC = () => {
             No accounts match the selected filter.
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="border-b border-white/[0.08] bg-white/[0.02] text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
-                  <th className="px-5 py-3">User</th>
-                  <th className="px-5 py-3">Target Role</th>
-                  <th className="px-5 py-3">Status</th>
-                  <th className="px-5 py-3 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-white/[0.06] text-xs">
-                {users.map((u) => (
-                  <tr key={u.id} className="hover:bg-white/[0.02] transition-colors">
-                    <td className="px-5 py-3.5">
-                      <div className="font-semibold text-white flex items-center gap-2">
-                        <span>{u.full_name}</span>
+          <>
+            {/* Mobile Responsive Stacked Cards */}
+            <div className="md:hidden divide-y divide-white/[0.06] text-xs">
+              {users.map((u) => (
+                <div key={u.id} className="p-4 space-y-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="font-semibold text-white flex items-center gap-2 flex-wrap">
+                        <span className="break-words">{u.full_name}</span>
                         {u.role === 'admin' && (
-                          <span className="px-1.5 py-0.5 rounded bg-[#8B5CF6]/20 text-[#A78BFA] text-[10px] font-bold uppercase">
+                          <span className="px-1.5 py-0.5 rounded bg-[#8B5CF6]/20 text-[#A78BFA] text-[10px] font-semibold">
                             Admin
                           </span>
                         )}
                       </div>
-                      <div className="text-zinc-400 mt-0.5">{u.email}</div>
-                    </td>
-                    <td className="px-5 py-3.5 text-zinc-300">
-                      {u.target_role || '—'}
-                    </td>
-                    <td className="px-5 py-3.5">
+                      <div className="text-zinc-400 mt-0.5 break-all">{u.email}</div>
+                    </div>
+
+                    <div className="shrink-0">
                       {u.status === 'approved' && (
                         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#8B5CF6]/15 text-[#A78BFA] font-semibold">
                           <CheckCircle2 className="w-3 h-3" />
@@ -236,42 +227,130 @@ export const AdminApprovalsView: React.FC = () => {
                           Declined
                         </span>
                       )}
-                    </td>
-                    <td className="px-5 py-3.5 text-right">
-                      {u.role === 'admin' ? (
-                        <span className="text-zinc-500 text-[11px]">System Admin</span>
-                      ) : (
-                        <div className="inline-flex items-center gap-2">
-                          {u.status !== 'approved' && (
-                            <button
-                              type="button"
-                              disabled={busyId === u.id}
-                              onClick={() => handleAction(u.id, 'approve')}
-                              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#8B5CF6] hover:bg-[#7C3AED] text-white font-semibold cursor-pointer disabled:opacity-50"
-                            >
-                              <UserCheck className="w-3.5 h-3.5" />
-                              <span>Approve</span>
-                            </button>
-                          )}
-                          {u.status !== 'rejected' && (
-                            <button
-                              type="button"
-                              disabled={busyId === u.id}
-                              onClick={() => handleAction(u.id, 'reject')}
-                              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white/[0.04] hover:bg-rose-500/20 border border-white/[0.1] hover:border-rose-500/40 text-zinc-200 hover:text-rose-200 font-semibold cursor-pointer disabled:opacity-50"
-                            >
-                              <XCircle className="w-3.5 h-3.5" />
-                              <span>Decline</span>
-                            </button>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-3 pt-1">
+                    <span className="text-zinc-400">
+                      Role: <span className="text-zinc-200">{u.target_role || 'Not set'}</span>
+                    </span>
+                    {u.role === 'admin' ? (
+                      <span className="text-zinc-500 text-[11px]">System Admin</span>
+                    ) : (
+                      <div className="flex items-center gap-2 shrink-0">
+                        {u.status !== 'approved' && (
+                          <button
+                            type="button"
+                            disabled={busyId === u.id}
+                            onClick={() => handleAction(u.id, 'approve')}
+                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#8B5CF6] hover:bg-[#7C3AED] text-white font-semibold cursor-pointer disabled:opacity-50"
+                          >
+                            <UserCheck className="w-3.5 h-3.5" />
+                            <span>Approve</span>
+                          </button>
+                        )}
+                        {u.status !== 'rejected' && (
+                          <button
+                            type="button"
+                            disabled={busyId === u.id}
+                            onClick={() => handleAction(u.id, 'reject')}
+                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white/[0.04] hover:bg-rose-500/20 border border-white/[0.1] hover:border-rose-500/40 text-zinc-200 hover:text-rose-200 font-semibold cursor-pointer disabled:opacity-50"
+                          >
+                            <XCircle className="w-3.5 h-3.5" />
+                            <span>Decline</span>
+                          </button>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop Table */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-white/[0.08] bg-white/[0.02] text-xs font-medium text-zinc-400">
+                    <th className="px-5 py-3">User</th>
+                    <th className="px-5 py-3">Target Role</th>
+                    <th className="px-5 py-3">Status</th>
+                    <th className="px-5 py-3 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-white/[0.06] text-xs">
+                  {users.map((u) => (
+                    <tr key={u.id} className="hover:bg-white/[0.02] transition-colors">
+                      <td className="px-5 py-3.5">
+                        <div className="font-semibold text-white flex items-center gap-2">
+                          <span>{u.full_name}</span>
+                          {u.role === 'admin' && (
+                            <span className="px-1.5 py-0.5 rounded bg-[#8B5CF6]/20 text-[#A78BFA] text-[10px] font-semibold">
+                              Admin
+                            </span>
                           )}
                         </div>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                        <div className="text-zinc-400 mt-0.5">{u.email}</div>
+                      </td>
+                      <td className="px-5 py-3.5 text-zinc-300">
+                        {u.target_role || '—'}
+                      </td>
+                      <td className="px-5 py-3.5">
+                        {u.status === 'approved' && (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#8B5CF6]/15 text-[#A78BFA] font-semibold">
+                            <CheckCircle2 className="w-3 h-3" />
+                            Approved
+                          </span>
+                        )}
+                        {u.status === 'pending' && (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 font-semibold">
+                            <Clock className="w-3 h-3" />
+                            Pending
+                          </span>
+                        )}
+                        {u.status === 'rejected' && (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300 font-semibold">
+                            <XCircle className="w-3 h-3" />
+                            Declined
+                          </span>
+                        )}
+                      </td>
+                      <td className="px-5 py-3.5 text-right">
+                        {u.role === 'admin' ? (
+                          <span className="text-zinc-500 text-[11px]">System Admin</span>
+                        ) : (
+                          <div className="inline-flex items-center gap-2">
+                            {u.status !== 'approved' && (
+                              <button
+                                type="button"
+                                disabled={busyId === u.id}
+                                onClick={() => handleAction(u.id, 'approve')}
+                                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#8B5CF6] hover:bg-[#7C3AED] text-white font-semibold cursor-pointer disabled:opacity-50"
+                              >
+                                <UserCheck className="w-3.5 h-3.5" />
+                                <span>Approve</span>
+                              </button>
+                            )}
+                            {u.status !== 'rejected' && (
+                              <button
+                                type="button"
+                                disabled={busyId === u.id}
+                                onClick={() => handleAction(u.id, 'reject')}
+                                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white/[0.04] hover:bg-rose-500/20 border border-white/[0.1] hover:border-rose-500/40 text-zinc-200 hover:text-rose-200 font-semibold cursor-pointer disabled:opacity-50"
+                              >
+                                <XCircle className="w-3.5 h-3.5" />
+                                <span>Decline</span>
+                              </button>
+                            )}
+                          </div>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </div>
     </div>
