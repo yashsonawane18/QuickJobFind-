@@ -8,6 +8,7 @@ import {
   Bookmark,
   LogOut,
   FileCheck2,
+  ShieldCheck,
 } from 'lucide-react';
 import { JonHunterNavTab } from './JonHunterNav';
 import { useUser } from '../../contexts/UserContext';
@@ -37,7 +38,7 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
   onSignOut,
   engineOnline = null,
 }) => {
-  const { user, logout } = useUser();
+  const { user, isAdmin, logout } = useUser();
 
   const navItems: {
     id: JonHunterNavTab;
@@ -51,9 +52,12 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
     { id: 'career_pages', label: 'Career pages', icon: Building2 },
     { id: 'archive', label: 'Archive', icon: Archive, count: archiveCount },
     { id: 'saved', label: 'Saved roles', icon: Bookmark, count: savedCount },
+    ...(isAdmin
+      ? [{ id: 'admin_approvals' as JonHunterNavTab, label: 'Approvals', icon: ShieldCheck, badge: 'Admin' }]
+      : []),
   ];
 
-  const displayName = user?.email ? user.email.split('@')[0] : 'Candidate';
+  const displayName = user?.full_name || (user?.email ? user.email.split('@')[0] : 'Candidate');
   const initials = displayName.slice(0, 2).toUpperCase();
 
   return (

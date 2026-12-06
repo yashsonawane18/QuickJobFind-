@@ -1315,29 +1315,28 @@ def db_update_user_status(user_id: int, status: str, approved_by: Optional[str] 
 
 
 def db_sync_single_authorized_user(auth_email: str, auth_password_hash: str):
-    """Ensures only the single authorized email exists and syncs its constant password hash."""
+    """Upserts the configured admin account without deleting registered user accounts."""
     norm_email = auth_email.strip().lower()
     with get_db_connection() as conn:
         cursor = conn.cursor()
-        cursor.execute("DELETE FROM users WHERE LOWER(email) != ?", (norm_email,))
         cursor.execute("SELECT id FROM users WHERE LOWER(email) = ?", (norm_email,))
         row = cursor.fetchone()
         now = datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S")
         if not row:
             cursor.execute("""
                 INSERT INTO users (full_name, email, password_hash, role, status, target_role, experience_years, approved_at, approved_by)
-                VALUES (?, ?, ?, 'admin', 'approved', 'Authorized User', '', ?, 'system')
-            """, ("QuickJob User", norm_email, auth_password_hash, now))
+                VALUES (?, ?, ?, 'admin', 'approved', 'Workspace Administrator', '', ?, 'system')
+            """, ("QuickJob Admin", norm_email, auth_password_hash, now))
             conn.commit()
-            print(f"[Auth] Seeded single authorized account: {norm_email}")
+            print(f"[Auth] Seeded admin account: {norm_email}")
         else:
             cursor.execute("""
                 UPDATE users
-                SET full_name = 'QuickJob User', password_hash = ?, role = 'admin', status = 'approved', approved_at = COALESCE(approved_at, ?), approved_by = 'system'
+                SET password_hash = ?, role = 'admin', status = 'approved', approved_at = COALESCE(approved_at, ?), approved_by = COALESCE(approved_by, 'system')
                 WHERE id = ?
             """, (auth_password_hash, now, row['id']))
             conn.commit()
-            print(f"[Auth] Synced single authorized account: {norm_email}")
+            print(f"[Auth] Synced admin account: {norm_email}")
 
 
 def db_seed_admin(admin_email: str, admin_password_hash: str):

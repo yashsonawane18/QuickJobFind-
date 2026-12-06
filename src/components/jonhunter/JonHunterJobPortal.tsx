@@ -45,6 +45,7 @@ import { DiscoveredArchiveView } from './DiscoveredArchiveView';
 import { CareerPagesView } from './CareerPagesView';
 import { FiltersSidebar } from './FiltersSidebar';
 import { ResumeOptimizerView, ResumeOptimizerPrefillTarget } from './ResumeOptimizerView';
+import { AdminApprovalsView } from './AdminApprovalsView';
 import { DiagnosticsModal } from '../common/DiagnosticsModal';
 import { safeStorage } from '../../lib/storage/safeStorage';
 import { searchDirectCorporateAtsJobs } from '../../lib/directAtsClient';
@@ -1736,6 +1737,12 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
             onClearPrefill={() => setOptimizerPrefill(null)}
             onBackToDiscover={() => setActiveNavTab('discover')}
           />
+        </main>
+      )}
+
+      {activeNavTab === 'admin_approvals' && (
+        <main className="w-full pb-16">
+          <AdminApprovalsView />
         </main>
       )}
 

@@ -19,6 +19,7 @@ export type JonHunterNavTab =
   | 'recommended'
   | 'archive'
   | 'saved'
+  | 'admin_approvals'
   | 'tracker';
 
 export interface JonHunterNavProps {

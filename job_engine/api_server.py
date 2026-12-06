@@ -67,8 +67,11 @@ from db_store import (
     db_get_recommended_jobs,
     db_prune_old_jobs,
     db_compact_database,
+    db_create_user,
     db_get_user_by_email,
     db_get_user_by_id,
+    db_list_users,
+    db_update_user_status,
     db_sync_single_authorized_user,
 )
 from ats_calculator import calculate_ats_score
@@ -162,13 +165,10 @@ def get_current_user(authorization: Optional[str] = Header(None)) -> Dict[str, A
     if not user:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="User account not found")
 
-    if AUTH_EMAIL and user.get("email", "").strip().lower() != AUTH_EMAIL:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Session is no longer valid")
-
     if user.get("status") != "approved":
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Account is not active."
+            detail="Account is pending admin approval or inactive."
         )
 
     return user
@@ -188,6 +188,14 @@ def get_current_admin(current_user: Dict[str, Any] = Depends(get_current_user)) 
 class UserLoginRequest(BaseModel):
     email: str
     password: str
+
+
+class UserRegisterRequest(BaseModel):
+    full_name: str
+    email: str
+    password: str
+    target_role: str = ""
+    experience_years: str = ""
 
 init_db()
 
@@ -1331,12 +1339,62 @@ def run():
 
 
 # ============================================================================
-# AUTHENTICATION API ROUTES (SINGLE AUTHORIZED CREDENTIAL LOGIN ONLY)
+# AUTHENTICATION & ADMIN AUTHORIZATION API ROUTES
 # ============================================================================
+
+@app.post("/api/auth/register", status_code=status.HTTP_201_CREATED)
+async def auth_register(req: UserRegisterRequest, request: Request):
+    """Registers a new user account in 'pending' status until approved by an admin."""
+    client_ip = request.client.host if request.client else "127.0.0.1"
+    if not check_rate_limit(f"register_{client_ip}", max_calls=10, window_sec=60):
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Too many signup attempts. Please wait a minute before trying again."
+        )
+
+    clean_name = req.full_name.strip()
+    clean_email = req.email.strip().lower()
+    clean_pwd = req.password.strip()
+
+    if len(clean_name) < 2:
+        raise HTTPException(status_code=400, detail="Please enter your full name.")
+    if "@" not in clean_email or "." not in clean_email.split("@")[-1]:
+        raise HTTPException(status_code=400, detail="Please enter a valid email address.")
+    if len(clean_pwd) < 6:
+        raise HTTPException(status_code=400, detail="Password must be at least 6 characters.")
+
+    if db_get_user_by_email(clean_email):
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="An account with this email already exists.")
+
+    pwd_hash = hash_password(clean_pwd)
+    created = db_create_user(
+        full_name=clean_name,
+        email=clean_email,
+        password_hash=pwd_hash,
+        role="user",
+        status="pending",
+        target_role=req.target_role,
+        experience_years=req.experience_years,
+    )
+    if not created:
+        raise HTTPException(status_code=500, detail="Could not create account. Please try again.")
+
+    return {
+        "status": "pending",
+        "message": "Account created! Your access is pending admin approval before you can sign in.",
+        "user": {
+            "id": created["id"],
+            "full_name": created["full_name"],
+            "email": created["email"],
+            "role": created["role"],
+            "status": created["status"],
+        },
+    }
+
 
 @app.post("/api/auth/login")
 async def auth_login(req: UserLoginRequest, request: Request):
-    """Authenticates the single authorized QuickJob account with constant credentials."""
+    """Authenticates an approved QuickJob user or administrator."""
     client_ip = request.client.host if request.client else "127.0.0.1"
     if not check_rate_limit(f"login_{client_ip}", max_calls=15, window_sec=60):
         raise HTTPException(
@@ -1344,28 +1402,30 @@ async def auth_login(req: UserLoginRequest, request: Request):
             detail="Too many login attempts. Please wait a minute before trying again."
         )
 
-    if not AUTH_EMAIL or not AUTH_PASSWORD:
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="Authentication is not configured on the server."
-        )
-
     clean_email = req.email.strip().lower()
     clean_pwd = req.password.strip()
 
-    if clean_email != AUTH_EMAIL:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid email or password.")
+    if AUTH_EMAIL and AUTH_PASSWORD and clean_email == AUTH_EMAIL:
+        if not db_get_user_by_email(clean_email):
+            db_sync_single_authorized_user(AUTH_EMAIL, hash_password(AUTH_PASSWORD))
 
     user = db_get_user_by_email(clean_email)
-    if not user:
-        auth_pwd_hash = hash_password(AUTH_PASSWORD)
-        db_sync_single_authorized_user(AUTH_EMAIL, auth_pwd_hash)
-        user = db_get_user_by_email(clean_email)
-
     if not user or not verify_password(clean_pwd, user["password_hash"]):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid email or password.")
 
-    token = create_access_token(user["id"], user["email"], user.get("role", "admin"))
+    user_status = (user.get("status") or "pending").lower()
+    if user_status == "pending":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Your account is pending admin approval. Please wait for an administrator to approve access."
+        )
+    if user_status != "approved":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Your account access has been declined by the administrator."
+        )
+
+    token = create_access_token(user["id"], user["email"], user.get("role", "user"))
     return {
         "status": "approved",
         "token": token,
@@ -1373,12 +1433,56 @@ async def auth_login(req: UserLoginRequest, request: Request):
             "id": user["id"],
             "full_name": user.get("full_name", "QuickJob User"),
             "email": user["email"],
-            "role": user.get("role", "admin"),
+            "role": user.get("role", "user"),
             "status": "approved",
             "target_role": user.get("target_role", ""),
             "experience_years": user.get("experience_years", "")
         }
     }
+
+
+@app.get("/api/admin/users")
+async def admin_list_users(
+    status_filter: str = Query("all", alias="status"),
+    search: str = Query(""),
+    admin: Dict[str, Any] = Depends(get_current_admin),
+):
+    """Lists registered users and approval status counts for the admin."""
+    all_users = db_list_users(status="all", search=search)
+    filtered = all_users if status_filter.lower() == "all" else [
+        u for u in all_users if (u.get("status") or "").lower() == status_filter.lower()
+    ]
+    return {
+        "users": filtered,
+        "counts": {
+            "total": len(all_users),
+            "pending": sum(1 for u in all_users if u.get("status") == "pending"),
+            "approved": sum(1 for u in all_users if u.get("status") == "approved"),
+            "rejected": sum(1 for u in all_users if u.get("status") == "rejected"),
+        },
+    }
+
+
+@app.post("/api/admin/users/{user_id}/approve")
+async def admin_approve_user(user_id: int, admin: Dict[str, Any] = Depends(get_current_admin)):
+    """Approves a pending or rejected user so they can sign in."""
+    target = db_get_user_by_id(user_id)
+    if not target:
+        raise HTTPException(status_code=404, detail="User not found.")
+    db_update_user_status(user_id, "approved", approved_by=admin.get("email", "admin"))
+    return {"success": True, "status": "approved", "user_id": user_id}
+
+
+@app.post("/api/admin/users/{user_id}/reject")
+async def admin_reject_user(user_id: int, admin: Dict[str, Any] = Depends(get_current_admin)):
+    """Declines or revokes a user's workspace access."""
+    target = db_get_user_by_id(user_id)
+    if not target:
+        raise HTTPException(status_code=404, detail="User not found.")
+    if target.get("role") == "admin" and target.get("id") == admin.get("id"):
+        raise HTTPException(status_code=400, detail="Administrators cannot revoke their own access.")
+    db_update_user_status(user_id, "rejected", approved_by=admin.get("email", "admin"))
+    return {"success": True, "status": "rejected", "user_id": user_id}
 
 
 @app.get("/api/auth/me")

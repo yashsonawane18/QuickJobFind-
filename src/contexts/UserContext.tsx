@@ -19,6 +19,13 @@ export interface UserContextType {
   isAdmin: boolean;
   isLoading: boolean;
   login: (email: string, password: string) => Promise<{ success: boolean; status?: string; message?: string }>;
+  register: (payload: {
+    full_name: string;
+    email: string;
+    password: string;
+    target_role?: string;
+    experience_years?: string;
+  }) => Promise<{ success: boolean; status?: string; message?: string }>;
   logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
   user_id: string | null;
@@ -30,7 +37,7 @@ export interface UserContextType {
 const UserContext = createContext<UserContextType | undefined>(undefined);
 
 // Determine API base url
-const getApiBaseUrl = (): string => {
+export const getApiBaseUrl = (): string => {
   const envUrl = (import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_JOB_ENGINE_URL || '').trim();
   if (envUrl) {
     return envUrl.startsWith('http') ? envUrl.replace(/\/$/, '') : `https://${envUrl.replace(/\/$/, '')}`;
@@ -140,6 +147,42 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
   };
 
+  const register = async (payload: {
+    full_name: string;
+    email: string;
+    password: string;
+    target_role?: string;
+    experience_years?: string;
+  }): Promise<{ success: boolean; status?: string; message?: string }> => {
+    const baseUrl = getApiBaseUrl();
+    try {
+      const res = await fetch(`${baseUrl}/api/auth/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) {
+        return {
+          success: true,
+          status: data.status || 'pending',
+          message:
+            data.message ||
+            'Account created! Your access is pending admin approval before you can sign in.',
+        };
+      }
+      return {
+        success: false,
+        message: data.detail || 'Could not create account. Please try again.',
+      };
+    } catch {
+      return {
+        success: false,
+        message: 'Could not reach the authentication server. Please check your connection.',
+      };
+    }
+  };
+
   const logout = async () => {
     try {
       const baseUrl = getApiBaseUrl();
@@ -177,6 +220,7 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         isAdmin,
         isLoading,
         login,
+        register,
         logout,
         refreshUser,
         user_id: user ? String(user.id) : null,

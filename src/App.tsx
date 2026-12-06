@@ -43,7 +43,12 @@ function MainApp() {
   // Landing or Login Screen (when not authenticated)
   if (!isAuthenticated || screen !== 'dashboard') {
     if (screen === 'login') {
-      return <LoginPage onLoginSuccess={() => setScreen('dashboard')} />;
+      return (
+        <LoginPage
+          onLoginSuccess={() => setScreen('dashboard')}
+          onBackToLanding={() => setScreen('landing')}
+        />
+      );
     }
     return <QuickJobLandingPage onNavigateSignIn={() => setScreen('login')} />;
   }
