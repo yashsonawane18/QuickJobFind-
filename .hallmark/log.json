@@ -1,0 +1,22 @@
+[
+ {
+  "draw": "384e01",
+  "genre": "modern-minimal",
+  "theme": "ultraviolet",
+  "hero": "Corridor",
+  "nav": "slab",
+  "footer": "mast",
+  "material": "product",
+  "job": "try",
+  "imagery": "screenshots 3",
+  "signature": "live workspace with before/after resume tailoring switcher",
+  "themes": [
+   "ultraviolet-night",
+   "ultraviolet-lavender",
+   "rim",
+   "cobalt"
+  ],
+  "date": "2026-12-06",
+  "mode": "build"
+ }
+]

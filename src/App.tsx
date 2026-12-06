@@ -1,63 +1,101 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { UserProvider, useUser } from './contexts/UserContext';
 import JonHunterJobPortal from './components/jonhunter/JonHunterJobPortal';
 import { LoginPage } from './components/auth/LoginPage';
-import { QuickJobLandingPage } from './components/landing/QuickJobLandingPage';
+import { LandingPage } from './components/landing/LandingPage';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { NetworkStatusIndicator } from './components/common/NetworkStatusIndicator';
-import { ExecutiveCursor } from './components/common/ExecutiveCursor';
 import { Toaster } from './components/ui/sonner';
 import { Loader2 } from 'lucide-react';
+import {
+  QuickJobHallmarkThemeId,
+  loadSavedHallmarkTheme,
+  saveHallmarkTheme,
+} from './styles/quickjobThemes';
+import './styles/hallmark-landing.css';
 
 type AppScreen = 'landing' | 'login' | 'dashboard';
 
 function MainApp() {
   const { user, isAuthenticated, isLoading } = useUser();
   const [screen, setScreen] = useState<AppScreen>('landing');
+  const [themeId, setThemeId] = useState<QuickJobHallmarkThemeId>(() =>
+    loadSavedHallmarkTheme()
+  );
+  const autoRedirectedRef = useRef(false);
+
+  const handleChangeTheme = (nextTheme: QuickJobHallmarkThemeId) => {
+    setThemeId(nextTheme);
+    saveHallmarkTheme(nextTheme);
+  };
 
   useEffect(() => {
     if (isLoading) return;
 
     if (isAuthenticated && user) {
-      setScreen('dashboard');
+      if (!autoRedirectedRef.current) {
+        autoRedirectedRef.current = true;
+        setScreen('dashboard');
+      }
       if (window.location.pathname !== '/') {
         window.history.replaceState({}, '', '/');
       }
-    } else if (screen === 'dashboard') {
-      setScreen('landing');
+    } else {
+      autoRedirectedRef.current = false;
+      setScreen((prev) => (prev === 'dashboard' ? 'landing' : prev));
     }
-  }, [isAuthenticated, user, isLoading, screen]);
+  }, [isAuthenticated, user, isLoading]);
 
   // Loading Splash Screen
   if (isLoading) {
     return (
-      <div className="min-h-screen w-full bg-[#0A0A0A] flex flex-col items-center justify-center gap-3">
-        <Loader2 className="w-8 h-8 animate-spin text-[#8B5CF6]" />
-        <span className="text-xs text-zinc-400 font-medium tracking-wide">
-          Initializing QuickJob Portal...
-        </span>
+      <div
+        className="qj-auth flex items-center justify-center"
+        data-qj-theme={themeId}
+      >
+        <div className="flex flex-col items-center justify-center gap-3">
+          <Loader2 className="w-8 h-8 animate-spin" style={{ color: 'var(--color-accent)' }} />
+          <span className="text-xs font-medium" style={{ color: 'var(--color-muted)' }}>
+            Initializing QuickJob Portal...
+          </span>
+        </div>
       </div>
     );
   }
 
-  // Landing or Login Screen (when not authenticated)
-  if (!isAuthenticated || screen !== 'dashboard') {
-    if (screen === 'login') {
-      return (
-        <LoginPage
-          onLoginSuccess={() => setScreen('dashboard')}
-          onBackToLanding={() => setScreen('landing')}
-        />
-      );
-    }
-    return <QuickJobLandingPage onNavigateSignIn={() => setScreen('login')} />;
+  // Hallmark 3-Color Landing Overview (default entry or explicit Overview navigation)
+  if (screen === 'landing') {
+    return (
+      <LandingPage
+        themeId={themeId}
+        onChangeTheme={handleChangeTheme}
+        isAuthenticated={Boolean(isAuthenticated && user)}
+        onOpenSignIn={() => setScreen('login')}
+        onOpenWorkspace={() => setScreen('dashboard')}
+      />
+    );
+  }
+
+  // Login / Signup Screen (when requested or unauthenticated)
+  if (!isAuthenticated || screen === 'login') {
+    return (
+      <LoginPage
+        themeId={themeId}
+        onChangeTheme={handleChangeTheme}
+        onBackToLanding={() => setScreen('landing')}
+        onLoginSuccess={() => setScreen('dashboard')}
+      />
+    );
   }
 
   // Main Job Portal Dashboard
   return (
-    <div className="size-full min-h-screen bg-[#09090B] text-white antialiased selection:bg-[#8B5CF6]/30 selection:text-white">
+    <div className="size-full min-h-screen bg-[#0D0C14] text-white antialiased selection:bg-[#8B5CF6]/30 selection:text-white">
       <ErrorBoundary fallbackTitle="QuickJob Portal Recovered">
-        <JonHunterJobPortal onNavigateSignIn={() => setScreen('login')} />
+        <JonHunterJobPortal
+          onNavigateHome={() => setScreen('landing')}
+          onNavigateSignIn={() => setScreen('login')}
+        />
       </ErrorBoundary>
       <NetworkStatusIndicator />
     </div>

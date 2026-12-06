@@ -355,21 +355,21 @@ export const ResumeOptimizerView: React.FC<ResumeOptimizerViewProps> = ({
                 <span>Back</span>
               </button>
             )}
-            <h1 className="text-xl sm:text-2xl font-bold text-white tracking-[-0.02em]">
-              AI Resume <span className="text-[#A78BFA]">Optimizer</span>
+            <h1 className="text-xl sm:text-2xl font-bold text-[#F4F2FA] tracking-[-0.02em]">
+              ATS Resume Tailoring Studio
             </h1>
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/[0.05] border border-white/[0.08] text-[11px] font-medium text-zinc-300">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-white/[0.05] border border-white/[0.08] text-[11px] font-medium text-zinc-300">
               <span
                 className={`w-1.5 h-1.5 rounded-full ${
-                  status?.aiConfigured ? 'bg-[#8B5CF6]' : 'bg-amber-400'
+                  status?.aiConfigured ? 'bg-[#C6F432]' : 'bg-amber-400'
                 }`}
               />
               {status === null
                 ? 'Connecting...'
                 : status.aiConfigured
                 ? status.fallbackEnabled
-                  ? `Gemini Ready (${status.keyCount || 2}-Key Fallback)`
-                  : 'Gemini Ready'
+                  ? `Gemini Active (${status.keyCount || 2}-Key Fallback)`
+                  : 'Gemini Active'
                 : 'Awaiting GEMINI_API_KEY'}
             </span>
           </div>

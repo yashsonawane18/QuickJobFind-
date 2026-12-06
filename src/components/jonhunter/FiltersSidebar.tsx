@@ -253,73 +253,68 @@ export const FiltersSidebar: React.FC<FiltersSidebarProps> = ({
       </div>
 
       {/* Verified Pipeline Summary */}
-      <div className={`p-4 rounded-xl ${theme.innerBoxClass} border ${theme.innerBoxBorderClass} relative overflow-hidden space-y-3`}>
-        <div className="absolute top-0 right-0 w-24 h-24 bg-[#8B5CF6]/10 rounded-full blur-xl pointer-events-none" />
-
+      <div className={`p-4 rounded-xl ${theme.innerBoxClass} border ${theme.innerBoxBorderClass} space-y-3`}>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#8B5CF6] opacity-75" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-[#8B5CF6]" />
-            </span>
-            <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-200">
-              Verified Pipeline
+            <span className="inline-flex rounded-full h-2 w-2 bg-[#C6F432]" />
+            <span className="text-xs font-semibold text-zinc-200">
+              Verified pipeline
             </span>
           </div>
-          <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-md bg-[#8B5CF6]/15 text-[#C4B5FD] border border-[#8B5CF6]/35">
-            {totalDiscoveredCount > 0 ? `${totalDiscoveredCount}+ Roles` : '1500+ Roles'}
+          <span className="text-[11px] font-mono font-semibold text-[#C4B5FD] tabular-nums">
+            {totalDiscoveredCount > 0 ? `${totalDiscoveredCount}+` : '1500+'} roles
           </span>
         </div>
 
-        <p className="text-[11px] text-zinc-400 leading-relaxed">
-          Direct openings from corporate career portals &amp; verified hiring leadership.
+        <p className="text-xs text-zinc-400 leading-relaxed">
+          Direct openings from corporate career portals and verified hiring listings.
         </p>
 
-        {/* 3-Pill Pipeline Strip */}
+        {/* 3-Cell Pipeline Strip */}
         <div className="grid grid-cols-3 gap-1.5 pt-1">
           <button
             type="button"
             onClick={onShowAllJobs}
-            className={`py-1.5 px-2 rounded-lg text-center transition-all cursor-pointer border ${
+            className={`py-1.5 px-2 rounded-lg text-center transition-colors cursor-pointer border ${
               !showOnlySaved
-                ? 'bg-[#8B5CF6]/20 border-[#8B5CF6]/50 text-[#C4B5FD] font-bold'
+                ? 'bg-[#8B5CF6]/20 border-[#8B5CF6]/55 text-white font-semibold'
                 : `${theme.cardClass} border ${theme.cardBorderClass} text-zinc-300 hover:text-white`
             }`}
           >
-            <span className="block text-[10px] uppercase font-medium text-zinc-400">All</span>
-            <span className="block text-xs font-bold">{totalDiscoveredCount > 0 ? totalDiscoveredCount : '1500+'}</span>
+            <span className="block text-[11px] font-medium text-zinc-400">All</span>
+            <span className="block text-xs font-semibold tabular-nums">{totalDiscoveredCount > 0 ? totalDiscoveredCount : '1500+'}</span>
           </button>
 
           <button
             type="button"
             onClick={onToggleShowSaved}
-            className={`py-1.5 px-2 rounded-lg text-center transition-all cursor-pointer border ${
+            className={`py-1.5 px-2 rounded-lg text-center transition-colors cursor-pointer border ${
               showOnlySaved
-                ? 'bg-[#8B5CF6]/25 border-[#8B5CF6]/60 text-white font-bold'
+                ? 'bg-[#8B5CF6]/25 border-[#8B5CF6]/60 text-white font-semibold'
                 : `${theme.cardClass} border ${theme.cardBorderClass} text-zinc-300 hover:text-[#C4B5FD]`
             }`}
           >
-            <span className="block text-[10px] uppercase font-medium text-zinc-400">Saved</span>
-            <span className="block text-xs font-bold text-[#C4B5FD]">{savedCount}</span>
+            <span className="block text-[11px] font-medium text-zinc-400">Saved</span>
+            <span className="block text-xs font-semibold text-[#C4B5FD] tabular-nums">{savedCount}</span>
           </button>
 
           <button
             type="button"
             onClick={onNavigateTracker}
-            className={`py-1.5 px-2 rounded-lg text-center transition-all cursor-pointer border ${theme.cardClass} border ${theme.cardBorderClass} text-zinc-300 hover:text-white hover:border-[#8B5CF6]/45`}
+            className={`py-1.5 px-2 rounded-lg text-center transition-colors cursor-pointer border ${theme.cardClass} border ${theme.cardBorderClass} text-zinc-300 hover:text-white hover:border-[#8B5CF6]/45`}
             title="Open Application Tracker"
           >
-            <span className="block text-[10px] uppercase font-medium text-zinc-400">Applied</span>
-            <span className="block text-xs font-bold text-white">{appliedCount}</span>
+            <span className="block text-[11px] font-medium text-zinc-400">Applied</span>
+            <span className="block text-xs font-semibold text-white tabular-nums">{appliedCount}</span>
           </button>
         </div>
       </div>
 
       {/* Work Mode */}
       <div className="space-y-2">
-        <label className="text-xs font-bold text-zinc-200 uppercase tracking-wider flex items-center gap-1.5">
+        <label className="text-xs font-semibold text-zinc-200 flex items-center gap-1.5">
           <MapPin className="w-3.5 h-3.5 text-[#A78BFA]" />
-          <span>Work Mode</span>
+          <span>Work mode</span>
         </label>
         <div className={`grid grid-cols-4 p-1 rounded-xl ${theme.innerBoxClass} border ${theme.innerBoxBorderClass} gap-1`}>
           {[

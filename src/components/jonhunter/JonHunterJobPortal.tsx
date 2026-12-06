@@ -1266,10 +1266,10 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
 
   return (
     <div
-      className={`min-h-screen flex flex-col lg:flex-row text-white font-sans antialiased selection:bg-[#8B5CF6]/25 selection:text-[#A78BFA] relative bg-[#09090B] ${theme.wrapperClass}`}
-      style={theme.wrapperStyle}
+      className={`min-h-screen flex flex-col lg:flex-row text-white font-sans antialiased selection:bg-[#8B5CF6]/25 selection:text-[#A78BFA] relative bg-[#0D0C14] ${theme.wrapperClass}`}
+      style={{ backgroundColor: '#0D0C14' }}
     >
-      {/* 1. Left Workspace Sidebar (Stitch Fintech Layout) */}
+      {/* 1. Left Workspace Sidebar */}
       <WorkspaceSidebar
         activeTab={activeNavTab}
         onTabChange={setActiveNavTab}
@@ -1279,6 +1279,7 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
         resumeFileName={resumeFileName}
         resumeSkillCount={resumeProfile?.skills?.length || 0}
         onUploadResumeClick={() => setActiveNavTab('profiles')}
+        onNavigateHome={onNavigateHome}
         onSignOut={onNavigateSignIn}
         engineOnline={engineOnline}
       />

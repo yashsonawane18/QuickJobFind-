@@ -35,7 +35,11 @@
     </script>
     <!-- End Meta Pixel Code -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
+    <link href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&f[]=satoshi@400,500,700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=IBM+Plex+Sans:wght@400;500;600&family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
     <script type="text/javascript">
     (function(c,l,a,r,i,t,y){
         c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
@@ -49,94 +53,36 @@
         theme: {
           extend: {
             fontFamily: {
-              sans: ['Inter', 'sans-serif'],
-              display: ['Space Grotesk', 'Inter', 'sans-serif'],
-              mono: ['JetBrains Mono', 'monospace'],
+              sans: ['Satoshi', 'Inter', 'sans-serif'],
+              display: ['Clash Display', 'Space Grotesk', 'sans-serif'],
+              mono: ['Spline Sans Mono', 'JetBrains Mono', 'monospace'],
             },
             colors: {
-              background: '#0A0A0A',
-              surface: '#141414',
+              background: '#0D0C14',
+              surface: '#14131D',
               'quickjob-purple': '#8B5CF6',
               'quickjob-purple-hover': '#A78BFA',
               'quickjob-purple-deep': '#7C3AED',
               'quickjob-lilac': '#C4B5FD',
             },
-            backgroundImage: {
-              'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
-              'hero-glow': 'conic-gradient(from 90deg at 50% 50%, #0A0A0A 0%, #4C1D95 50%, #0A0A0A 100%)',
-            },
-            animation: {
-              'float': 'float 6s ease-in-out infinite',
-              'marquee': 'marquee 30s linear infinite',
-              'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
-              'blob': 'blob 7s infinite',
-            },
-            keyframes: {
-              float: {
-                '0%, 100%': { transform: 'translateY(0)' },
-                '50%': { transform: 'translateY(-20px)' },
-              },
-              marquee: {
-                '0%': { transform: 'translateX(0%)' },
-                '100%': { transform: 'translateX(-100%)' },
-              },
-              blob: {
-                "0%": { transform: "translate(0px, 0px) scale(1)" },
-                "33%": { transform: "translate(30px, -50px) scale(1.1)" },
-                "66%": { transform: "translate(-20px, 20px) scale(0.9)" },
-                "100%": { transform: "translate(0px, 0px) scale(1)" }
-              }
-            }
           },
         },
       }
     </script>
     <style>
       body {
-        font-family: 'Inter', sans-serif;
-        background-color: #0A0A0A;
-        color: #FFFFFF;
-        overflow-x: hidden;
-      }
-      .glass-card {
-        background: rgba(255, 255, 255, 0.03);
-        backdrop-filter: blur(10px);
-        border: 1px solid rgba(139, 92, 246, 0.15);
-      }
-      html.dark .glass-card {
-         background: rgba(20, 20, 20, 0.8);
-         border: 1px solid rgba(255, 255, 255, 0.08);
-      }
-      html:not(.dark) .glass-card {
-         background: rgba(255, 255, 255, 0.85);
-         border: 1px solid rgba(139, 92, 246, 0.15);
-         backdrop-filter: blur(10px);
-      }
-
-      .glass-panel {
-        backdrop-filter: blur(12px);
-      }
-      html.dark .glass-panel {
-        background: linear-gradient(180deg, rgba(24, 24, 27, 0.85) 0%, rgba(10, 10, 10, 0.9) 100%);
-        border: 1px solid rgba(255, 255, 255, 0.08);
-      }
-      html:not(.dark) .glass-panel {
-        background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(245, 243, 255, 0.92) 100%);
-        border: 1px solid rgba(139, 92, 246, 0.18);
+        font-family: 'Satoshi', 'Inter', sans-serif;
+        background-color: #0D0C14;
+        color: #F4F2FA;
+        overflow-x: clip;
       }
 
       .scrollbar-hide::-webkit-scrollbar {
-          display: none;
+        display: none;
       }
       .scrollbar-hide {
-          -ms-overflow-style: none;
-          scrollbar-width: none;
-      }
-      .text-glow {
-        text-shadow: 0 0 22px rgba(139, 92, 246, 0.55);
-      }
-      html:not(.dark) .text-glow {
-        text-shadow: none;
+        -ms-overflow-style: none;
+        scrollbar-width: none;
       }
 
       .date-input-white {
@@ -148,30 +94,26 @@
         cursor: pointer;
       }
 
-      *, *::before, *::after {
-        transition-property: background-color, border-color, color, fill, stroke, box-shadow;
-        transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-        transition-duration: 220ms;
-      }
-
-      /* QuickJob Primary Button with Purple Glow */
+      /* QuickJob Workspace Primary Action */
       .btn-quickjob-primary {
-        background-color: #8B5CF6 !important;
-        background: linear-gradient(135deg, #8B5CF6 0%, #7C3AED 100%) !important;
-        color: #FFFFFF !important;
-        font-weight: 800 !important;
-        box-shadow: 0 0 22px rgba(139, 92, 246, 0.45) !important;
-        border: 1px solid rgba(167, 139, 250, 0.45) !important;
+        background-color: #7C3AED;
+        color: #FFFFFF;
+        font-weight: 600;
+        border: 1px solid rgba(167, 139, 250, 0.35);
+        transition: background-color 140ms cubic-bezier(0.16, 1, 0.3, 1), transform 120ms cubic-bezier(0.16, 1, 0.3, 1);
       }
       .btn-quickjob-primary:hover {
-        background-color: #A78BFA !important;
-        background: linear-gradient(135deg, #A78BFA 0%, #8B5CF6 100%) !important;
-        box-shadow: 0 0 30px rgba(139, 92, 246, 0.65) !important;
+        background-color: #6D28D9;
       }
       .btn-quickjob-primary:active {
-        transform: scale(0.98);
+        transform: translateY(1px);
       }
 
+      @media (prefers-reduced-motion: reduce) {
+        .btn-quickjob-primary {
+          transition: none;
+        }
+      }
     </style>
 <link rel="stylesheet" href="/src/index.css">
 </head>

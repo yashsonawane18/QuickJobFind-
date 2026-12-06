@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { JonHunterNavTab } from './JonHunterNav';
 import { useUser } from '../../contexts/UserContext';
+import QuickJobLogo from '../common/QuickJobLogo';
 
 export interface WorkspaceSidebarProps {
   activeTab: JonHunterNavTab;
@@ -23,6 +24,7 @@ export interface WorkspaceSidebarProps {
   resumeFileName?: string | null;
   resumeSkillCount?: number;
   onUploadResumeClick?: () => void;
+  onNavigateHome?: () => void;
   onSignOut?: () => void;
   engineOnline?: boolean | null;
 }
@@ -36,6 +38,7 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
   resumeFileName,
   resumeSkillCount = 0,
   onUploadResumeClick,
+  onNavigateHome,
   onSignOut,
   engineOnline = null,
 }) => {
@@ -65,29 +68,35 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
   return (
     <aside className="w-full lg:w-64 shrink-0 bg-[#111114] border-b lg:border-b-0 lg:border-r border-white/[0.08] p-5 flex flex-col justify-between gap-6 lg:min-h-screen">
       <div className="flex flex-col gap-6">
-        {/* Brand Mark */}
+        {/* Brand Mark & Overview Return */}
         <div className="flex items-center justify-between gap-2">
           <button
             type="button"
             onClick={() => onTabChange('discover')}
-            className="flex items-center gap-2.5 text-left cursor-pointer"
+            className="text-left cursor-pointer"
+            aria-label="QuickJob discover"
           >
-            <div className="w-8 h-8 rounded-lg bg-[#8B5CF6] flex items-center justify-center text-white shrink-0">
-              <Zap className="w-4 h-4 fill-current" />
-            </div>
-            <div className="flex flex-col">
-              <span className="font-semibold text-[16px] text-white leading-none tracking-[-0.02em]">
-                QuickJob
-              </span>
-              <span className="text-[11px] font-medium text-zinc-400 mt-0.5">
-                Job Portal
-              </span>
-            </div>
+            <QuickJobLogo size="sm" tone="workspace" />
           </button>
 
-          <span className="font-mono text-[11px] px-2 py-0.5 rounded bg-white/[0.04] text-[#A78BFA] border border-white/[0.08]">
-            {engineOnline === false ? 'offline' : 'v2.4'}
-          </span>
+          <div className="flex items-center gap-1.5">
+            {onNavigateHome && (
+              <button
+                type="button"
+                onClick={onNavigateHome}
+                className="px-2 py-0.5 rounded-md bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.08] text-[11px] font-medium text-zinc-300 hover:text-white transition-colors cursor-pointer"
+                title="Open QuickJob overview page"
+              >
+                Overview
+              </button>
+            )}
+            <span
+              className={`w-2 h-2 rounded-full ${
+                engineOnline === false ? 'bg-amber-400' : 'bg-[#C6F432]'
+              }`}
+              title={engineOnline === false ? 'Cached offline mode' : 'Engine live'}
+            />
+          </div>
         </div>
 
         {/* Primary Navigation */}
@@ -141,10 +150,10 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
           className="text-left rounded-xl bg-white/[0.03] border border-white/[0.08] p-3 flex flex-col gap-1 hover:border-[#8B5CF6]/50 transition-colors cursor-pointer"
         >
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">
+            <span className="text-xs font-medium text-zinc-400">
               Active resume
             </span>
-            <span className="font-mono text-[11px] text-[#A78BFA] flex items-center gap-1">
+            <span className="font-mono text-[11px] text-[#C6F432] flex items-center gap-1">
               <FileCheck2 className="w-3 h-3" />
               {resumeFileName ? 'Verified' : 'Upload'}
             </span>

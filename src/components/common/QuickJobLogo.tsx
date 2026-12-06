@@ -3,57 +3,75 @@ import React from 'react';
 interface QuickJobLogoProps {
   size?: 'sm' | 'md' | 'lg' | 'xl';
   showTagline?: boolean;
+  tone?: 'workspace' | 'theme';
   className?: string;
 }
+
+const SIZE_MAP = {
+  sm: { icon: 24, text: '1.125rem' },
+  md: { icon: 28, text: '1.375rem' },
+  lg: { icon: 34, text: '1.75rem' },
+  xl: { icon: 42, text: '2.25rem' },
+} as const;
 
 export const QuickJobLogo: React.FC<QuickJobLogoProps> = ({
   size = 'md',
   showTagline = false,
+  tone = 'workspace',
   className = '',
 }) => {
-  const sizeClasses = {
-    sm: 'text-lg',
-    md: 'text-2xl',
-    lg: 'text-3xl',
-    xl: 'text-4xl sm:text-5xl',
-  };
-
-  const dotSize = {
-    sm: 'w-1.5 h-1.5',
-    md: 'w-2 h-2',
-    lg: 'w-2.5 h-2.5',
-    xl: 'w-3 h-3',
-  };
+  const { icon, text } = SIZE_MAP[size];
+  const isTheme = tone === 'theme';
 
   return (
-    <div className={`inline-flex flex-col select-none ${className}`}>
-      <div className={`font-extrabold tracking-tight flex items-center leading-none ${sizeClasses[size]}`}>
-        {/* "Quick" in pure white */}
-        <span className="text-white">Quick</span>
-
-        {/* "Job" in vibrant purple with soft glow */}
-        <span
-          className="text-[#8B5CF6] transition-all duration-300 drop-shadow-[0_0_16px_rgba(139,92,246,0.65)] ml-0.5"
-          style={{
-            textShadow: '0 0 18px rgba(139, 92, 246, 0.65), 0 0 32px rgba(139, 92, 246, 0.35)',
-          }}
-        >
-          Job
-        </span>
-
-        {/* Purple Glowing Dot */}
-        <span
-          className={`ml-1 rounded-full bg-[#8B5CF6] shadow-[0_0_10px_#8B5CF6] ${dotSize[size]}`}
-          aria-hidden="true"
+    <span className={`qj-brand-lockup ${isTheme ? 'qj-brand-lockup--theme' : 'qj-brand-lockup--workspace'} ${className}`}>
+      <svg
+        width={icon}
+        height={icon}
+        viewBox="0 0 32 32"
+        fill="none"
+        aria-hidden="true"
+        className="qj-brand-mark"
+      >
+        <rect
+          x="1.5"
+          y="1.5"
+          width="29"
+          height="29"
+          rx="8"
+          className="qj-brand-mark__frame"
+          strokeWidth="1.5"
         />
-      </div>
+        <path
+          d="M22.2 19.8A7.6 7.6 0 1 1 23.1 13.5"
+          className="qj-brand-mark__ring"
+          strokeWidth="3.1"
+          strokeLinecap="round"
+        />
+        <path
+          d="M16.2 16.2L24.2 24.2"
+          className="qj-brand-mark__bolt"
+          strokeWidth="3.1"
+          strokeLinecap="round"
+        />
+        <circle cx="15.2" cy="15.2" r="2.1" className="qj-brand-mark__core" />
+      </svg>
 
-      {showTagline && (
-        <span className="text-[11px] sm:text-xs text-[#A1A1AA] font-medium tracking-wide mt-1">
-          Find it fast. Land it faster.
+      <span className="inline-flex flex-col select-none leading-none">
+        <span
+          className="qj-brand-word"
+          style={{ fontSize: text }}
+        >
+          <span className="qj-brand-word__lead">Quick</span>
+          <span className="qj-brand-word__tail">Job</span>
         </span>
-      )}
-    </div>
+        {showTagline && (
+          <span className="qj-brand-tagline">
+            Find it fast. Land it faster.
+          </span>
+        )}
+      </span>
+    </span>
   );
 };
 

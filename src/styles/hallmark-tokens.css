@@ -1,0 +1,321 @@
+/* Hallmark Full-Palette 3-Color Tokens: Night (Obsidian+Violet+Chartreuse), Lavender (Lavender+Violet+Emerald), Rim (Carbon+Amber+Cyan), Cobalt (Paper+Cobalt+Vermilion) */
+:root {
+  --space-3xs: 2px;
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 40px;
+  --space-2xl: 64px;
+  --space-3xl: 96px;
+  --space-4xl: 144px;
+
+  --text-xs: 0.8125rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.5625rem;
+  --text-2xl: 1.953rem;
+  --text-3xl: 2.441rem;
+  --text-display-s: clamp(2.1rem, 3.6vw + 0.5rem, 3.5rem);
+  --text-display: clamp(2.35rem, 3.5vw + 0.7rem, 3.85rem);
+  --text-section: clamp(1.85rem, 2.2vw + 0.9rem, 3.1rem);
+  --text-title: clamp(1.18rem, 0.7vw + 0.85rem, 1.45rem);
+  --text-lead: clamp(1.03rem, 0.35vw + 0.92rem, 1.25rem);
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+  --dur-long: 440ms;
+
+  --container: 1440px;
+  --gutter: 64px;
+  --gap-columns: 32px;
+  --section-gap-s: 104px;
+  --section-gap: 128px;
+
+  --z-base: 1;
+  --z-raised: 10;
+  --z-sticky-nav: 300;
+  --z-toast: 500;
+
+  /* 1. Night Triad: Obsidian + Royal Violet + Signal Chartreuse */
+  --uvn-paper: oklch(13% 0.022 288);
+  --uvn-paper-2: oklch(17% 0.026 288);
+  --uvn-paper-3: oklch(21.5% 0.032 289);
+  --uvn-ink: oklch(94.5% 0.018 295);
+  --uvn-ink-2: oklch(81.5% 0.03 295);
+  --uvn-muted: oklch(70% 0.042 295);
+  --uvn-rule: oklch(28% 0.04 289);
+  --uvn-rule-2: oklch(54% 0.06 292);
+  --uvn-accent: oklch(58% 0.24 290);
+  --uvn-accent-deep: oklch(50% 0.24 290);
+  --uvn-accent-text: oklch(79% 0.17 292);
+  --uvn-accent-soft: oklch(29% 0.085 292);
+  --uvn-accent-ink: oklch(98% 0.008 300);
+  --uvn-signal: oklch(86% 0.19 128);
+  --uvn-signal-deep: oklch(79% 0.19 128);
+  --uvn-signal-ink: oklch(14% 0.03 130);
+  --uvn-signal-soft: oklch(25% 0.055 130);
+  --uvn-signal-text: oklch(86% 0.18 128);
+  --uvn-focus: oklch(86% 0.19 128);
+  --uvn-error: oklch(69% 0.18 22);
+  --uvn-shadow-card: 0 20px 50px -24px oklch(5% 0.03 290 / 0.75);
+
+  /* 2. Lavender Triad: Cool Lavender Ivory + Deep Violet + Pine Emerald */
+  --uvl-paper: oklch(95.5% 0.018 298);
+  --uvl-paper-2: oklch(91.5% 0.026 298);
+  --uvl-paper-3: oklch(87.5% 0.032 298);
+  --uvl-ink: oklch(18% 0.024 296);
+  --uvl-ink-2: oklch(30% 0.032 296);
+  --uvl-muted: oklch(40% 0.045 296);
+  --uvl-rule: oklch(82% 0.038 298);
+  --uvl-rule-2: oklch(55% 0.07 295);
+  --uvl-accent: oklch(49% 0.24 290);
+  --uvl-accent-deep: oklch(42% 0.23 290);
+  --uvl-accent-text: oklch(42% 0.23 290);
+  --uvl-accent-soft: oklch(87% 0.075 295);
+  --uvl-accent-ink: oklch(98% 0.008 300);
+  --uvl-signal: oklch(44% 0.16 152);
+  --uvl-signal-deep: oklch(37% 0.16 152);
+  --uvl-signal-ink: oklch(98% 0.008 150);
+  --uvl-signal-soft: oklch(89% 0.045 152);
+  --uvl-signal-text: oklch(39% 0.155 152);
+  --uvl-focus: oklch(44% 0.16 152);
+  --uvl-error: oklch(48% 0.19 25);
+  --uvl-shadow-card: 0 18px 40px -24px oklch(25% 0.05 295 / 0.2);
+
+  /* 3. Rim Nocturne: Carbon Obsidian + Solar Amber + Electric Cyan */
+  --rim-paper: oklch(10.5% 0.008 75);
+  --rim-paper-2: oklch(14% 0.009 75);
+  --rim-paper-3: oklch(18% 0.01 75);
+  --rim-ink: oklch(94.5% 0.01 80);
+  --rim-ink-2: oklch(83% 0.012 80);
+  --rim-muted: oklch(69% 0.014 80);
+  --rim-rule: oklch(26% 0.01 78);
+  --rim-rule-2: oklch(52% 0.015 78);
+  --rim-accent: oklch(72% 0.17 45);
+  --rim-accent-deep: oklch(64% 0.17 45);
+  --rim-accent-text: oklch(78% 0.15 48);
+  --rim-accent-soft: oklch(24% 0.055 45);
+  --rim-accent-ink: oklch(11% 0.02 45);
+  --rim-signal: oklch(80% 0.15 200);
+  --rim-signal-deep: oklch(72% 0.15 200);
+  --rim-signal-ink: oklch(12% 0.025 205);
+  --rim-signal-soft: oklch(23% 0.045 202);
+  --rim-signal-text: oklch(80% 0.14 200);
+  --rim-focus: oklch(80% 0.15 200);
+  --rim-error: oklch(69% 0.18 25);
+
+  /* 4. Cobalt Editorial: Drafting Paper + Electric Cobalt + Signal Vermilion */
+  --cob-paper: oklch(98.5% 0.005 250);
+  --cob-paper-2: oklch(95.5% 0.009 252);
+  --cob-paper-3: oklch(92% 0.012 252);
+  --cob-ink: oklch(20% 0.03 262);
+  --cob-ink-2: oklch(35% 0.024 260);
+  --cob-muted: oklch(42% 0.02 258);
+  --cob-rule: oklch(88.5% 0.012 252);
+  --cob-rule-2: oklch(55% 0.02 256);
+  --cob-accent: oklch(50% 0.19 258);
+  --cob-accent-deep: oklch(43% 0.2 262);
+  --cob-accent-text: oklch(44% 0.2 258);
+  --cob-accent-soft: oklch(93% 0.03 256);
+  --cob-accent-ink: oklch(99% 0.004 250);
+  --cob-signal: oklch(53% 0.21 30);
+  --cob-signal-deep: oklch(46% 0.21 30);
+  --cob-signal-ink: oklch(99% 0.004 30);
+  --cob-signal-soft: oklch(93% 0.04 32);
+  --cob-signal-text: oklch(48% 0.21 30);
+  --cob-focus: oklch(53% 0.21 30);
+  --cob-error: oklch(50% 0.19 25);
+  --cob-shadow-card: 0 18px 40px -24px oklch(21% 0.04 260 / 0.18);
+  --cob-shadow-btn: 0 3px 0 0 oklch(34% 0.17 28);
+}
+
+/* 1. Night Triad */
+[data-qj-theme="ultraviolet-night"] {
+  color-scheme: dark;
+  --color-paper: var(--uvn-paper);
+  --color-paper-2: var(--uvn-paper-2);
+  --color-paper-3: var(--uvn-paper-3);
+  --color-ink: var(--uvn-ink);
+  --color-ink-2: var(--uvn-ink-2);
+  --color-muted: var(--uvn-muted);
+  --color-rule: var(--uvn-rule);
+  --color-rule-2: var(--uvn-rule-2);
+  --color-accent: var(--uvn-accent);
+  --color-accent-deep: var(--uvn-accent-deep);
+  --color-accent-text: var(--uvn-accent-text);
+  --color-accent-soft: var(--uvn-accent-soft);
+  --color-accent-ink: var(--uvn-accent-ink);
+  --color-signal: var(--uvn-signal);
+  --color-signal-deep: var(--uvn-signal-deep);
+  --color-signal-ink: var(--uvn-signal-ink);
+  --color-signal-soft: var(--uvn-signal-soft);
+  --color-signal-text: var(--uvn-signal-text);
+  --color-focus: var(--uvn-focus);
+  --color-error: var(--uvn-error);
+  --font-display: "Clash Display", "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Satoshi", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-outlier: "Spline Sans Mono", "JetBrains Mono", ui-monospace, monospace;
+  --radius-card: 16px;
+  --radius-control: 999px;
+  --radius-chip: 999px;
+  --shadow-card: var(--uvn-shadow-card);
+  --shadow-btn: none;
+  --tracking-display: -0.025em;
+  --display-weight: 600;
+}
+
+/* 2. Lavender Pine */
+[data-qj-theme="ultraviolet-lavender"] {
+  color-scheme: light;
+  --color-paper: var(--uvl-paper);
+  --color-paper-2: var(--uvl-paper-2);
+  --color-paper-3: var(--uvl-paper-3);
+  --color-ink: var(--uvl-ink);
+  --color-ink-2: var(--uvl-ink-2);
+  --color-muted: var(--uvl-muted);
+  --color-rule: var(--uvl-rule);
+  --color-rule-2: var(--uvl-rule-2);
+  --color-accent: var(--uvl-accent);
+  --color-accent-deep: var(--uvl-accent-deep);
+  --color-accent-text: var(--uvl-accent-text);
+  --color-accent-soft: var(--uvl-accent-soft);
+  --color-accent-ink: var(--uvl-accent-ink);
+  --color-signal: var(--uvl-signal);
+  --color-signal-deep: var(--uvl-signal-deep);
+  --color-signal-ink: var(--uvl-signal-ink);
+  --color-signal-soft: var(--uvl-signal-soft);
+  --color-signal-text: var(--uvl-signal-text);
+  --color-focus: var(--uvl-focus);
+  --color-error: var(--uvl-error);
+  --font-display: "Clash Display", "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Satoshi", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-outlier: "Spline Sans Mono", "JetBrains Mono", ui-monospace, monospace;
+  --radius-card: 16px;
+  --radius-control: 999px;
+  --radius-chip: 999px;
+  --shadow-card: var(--uvl-shadow-card);
+  --shadow-btn: none;
+  --tracking-display: -0.025em;
+  --display-weight: 600;
+}
+
+/* 3. Rim Nocturne */
+[data-qj-theme="rim"] {
+  color-scheme: dark;
+  --color-paper: var(--rim-paper);
+  --color-paper-2: var(--rim-paper-2);
+  --color-paper-3: var(--rim-paper-3);
+  --color-ink: var(--rim-ink);
+  --color-ink-2: var(--rim-ink-2);
+  --color-muted: var(--rim-muted);
+  --color-rule: var(--rim-rule);
+  --color-rule-2: var(--rim-rule-2);
+  --color-accent: var(--rim-accent);
+  --color-accent-deep: var(--rim-accent-deep);
+  --color-accent-text: var(--rim-accent-text);
+  --color-accent-soft: var(--rim-accent-soft);
+  --color-accent-ink: var(--rim-accent-ink);
+  --color-signal: var(--rim-signal);
+  --color-signal-deep: var(--rim-signal-deep);
+  --color-signal-ink: var(--rim-signal-ink);
+  --color-signal-soft: var(--rim-signal-soft);
+  --color-signal-text: var(--rim-signal-text);
+  --color-focus: var(--rim-focus);
+  --color-error: var(--rim-error);
+  --font-display: "Space Grotesk", "Clash Display", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Satoshi", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-outlier: "Spline Sans Mono", "JetBrains Mono", ui-monospace, monospace;
+  --radius-card: 0px;
+  --radius-control: 0px;
+  --radius-chip: 0px;
+  --shadow-card: none;
+  --shadow-btn: none;
+  --tracking-display: -0.035em;
+  --display-weight: 600;
+}
+
+/* 4. Cobalt Editorial */
+[data-qj-theme="cobalt"] {
+  color-scheme: light;
+  --color-paper: var(--cob-paper);
+  --color-paper-2: var(--cob-paper-2);
+  --color-paper-3: var(--cob-paper-3);
+  --color-ink: var(--cob-ink);
+  --color-ink-2: var(--cob-ink-2);
+  --color-muted: var(--cob-muted);
+  --color-rule: var(--cob-rule);
+  --color-rule-2: var(--cob-rule-2);
+  --color-accent: var(--cob-accent);
+  --color-accent-deep: var(--cob-accent-deep);
+  --color-accent-text: var(--cob-accent-text);
+  --color-accent-soft: var(--cob-accent-soft);
+  --color-accent-ink: var(--cob-accent-ink);
+  --color-signal: var(--cob-signal);
+  --color-signal-deep: var(--cob-signal-deep);
+  --color-signal-ink: var(--cob-signal-ink);
+  --color-signal-soft: var(--cob-signal-soft);
+  --color-signal-text: var(--cob-signal-text);
+  --color-focus: var(--cob-focus);
+  --color-error: var(--cob-error);
+  --font-display: "Fraunces", Georgia, serif;
+  --font-body: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-outlier: "Spline Sans Mono", "JetBrains Mono", ui-monospace, monospace;
+  --radius-card: 10px;
+  --radius-control: 8px;
+  --radius-chip: 8px;
+  --shadow-card: var(--cob-shadow-card);
+  --shadow-btn: var(--cob-shadow-btn);
+  --tracking-display: -0.022em;
+  --display-weight: 600;
+}
+
+@media (max-width: 60rem) {
+  :root {
+    --gutter: 24px;
+    --section-gap-s: 68px;
+    --section-gap: 84px;
+  }
+}
+
+@media (max-width: 40rem) {
+  :root {
+    --gutter: 16px;
+    --section-gap-s: 52px;
+    --section-gap: 64px;
+    --gap-columns: 16px;
+  }
+}
+
+.qj-themes__swatch[data-swatch="ultraviolet-night"] {
+  background-color: var(--uvn-accent);
+}
+.qj-themes__swatch-signal[data-swatch-signal="ultraviolet-night"] {
+  background-color: var(--uvn-signal);
+}
+
+.qj-themes__swatch[data-swatch="ultraviolet-lavender"] {
+  background-color: var(--uvl-accent);
+}
+.qj-themes__swatch-signal[data-swatch-signal="ultraviolet-lavender"] {
+  background-color: var(--uvl-signal);
+}
+
+.qj-themes__swatch[data-swatch="rim"] {
+  background-color: var(--rim-accent);
+}
+.qj-themes__swatch-signal[data-swatch-signal="rim"] {
+  background-color: var(--rim-signal);
+}
+
+.qj-themes__swatch[data-swatch="cobalt"] {
+  background-color: var(--cob-accent);
+}
+.qj-themes__swatch-signal[data-swatch-signal="cobalt"] {
+  background-color: var(--cob-signal);
+}

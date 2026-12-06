@@ -4,10 +4,7 @@ import {
   MapPin,
   Briefcase,
   ChevronDown,
-  Sparkles,
   ArrowRight,
-  Building2,
-  ShieldCheck,
   X,
 } from 'lucide-react';
 import { IndiaLocationOption } from '../../lib/quickjobDiscoveryApi';
@@ -93,46 +90,35 @@ export const JonHunterHero: React.FC<JonHunterHeroProps> = ({
   const theme = getActiveTheme();
 
   return (
-    <section className={`bg-transparent border-b ${theme.cardBorderClass} pt-7 pb-8 sm:pt-10 sm:pb-10 text-white`}>
+    <section className={`bg-transparent border-b ${theme.cardBorderClass} pt-7 pb-8 sm:pt-9 sm:pb-9 text-white`}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Compact Capability Strip */}
-        <div className="flex items-center justify-center gap-2 flex-wrap mb-4">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#8B5CF6]/15 border border-[#8B5CF6]/35 text-[#A78BFA] text-[11px] font-bold uppercase tracking-wider">
-            <ShieldCheck className="w-3.5 h-3.5 text-[#8B5CF6]" />
-            <span>859+ Direct Corporate ATS Feeds</span>
-          </span>
+        {/* Clean Editorial Heading */}
+        <div className="max-w-5xl mx-auto mb-5 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <h1 className="text-2xl sm:text-4xl font-bold text-[#F4F2FA] tracking-tight leading-tight">
+              Direct role search across 859 company boards.
+            </h1>
+            <p className="mt-1.5 text-sm text-[#A1A1AA] max-w-2xl leading-relaxed">
+              Query Greenhouse, Ashby, Lever, and SmartRecruiters feeds with deterministic ATS fit scoring.
+            </p>
+          </div>
           {onOpenResumeOptimizer && (
             <button
               type="button"
               onClick={onOpenResumeOptimizer}
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#141418] hover:bg-[#1C1929] border border-white/[0.1] hover:border-[#8B5CF6]/50 text-zinc-200 hover:text-white text-[11px] font-semibold transition-colors cursor-pointer"
+              className="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#161522] hover:bg-[#1E1C2D] border border-white/[0.12] text-zinc-200 hover:text-white text-xs font-medium transition-colors cursor-pointer"
             >
-              <Sparkles className="w-3 h-3 text-[#A78BFA]" />
-              <span>AI Resume Optimizer Ready</span>
-              <ArrowRight className="w-3 h-3 text-[#A78BFA]" />
+              <span>Open Resume Studio</span>
+              <ArrowRight className="w-3.5 h-3.5 text-[#C6F432]" />
             </button>
           )}
-        </div>
-
-        {/* Executive Typography */}
-        <div className="text-center max-w-3xl mx-auto mb-6 sm:mb-7">
-          <h1 className="text-3xl sm:text-5xl font-extrabold text-white tracking-tight leading-[1.08]">
-            Find it fast.{' '}
-            <span className="bg-gradient-to-r from-purple-300 via-[#8B5CF6] to-[#A78BFA] bg-clip-text text-transparent">
-              Land it faster.
-            </span>
-          </h1>
-
-          <p className="mt-2.5 text-sm sm:text-[15px] text-[#A1A1AA] max-w-2xl mx-auto leading-relaxed">
-            Direct verified requisitions across Greenhouse, Lever, Ashby &amp; LinkedIn — paired with real-time ATS matching, AutoScript autofill, and Gemini resume optimization.
-          </p>
         </div>
 
         {/* Unified Command Search Deck */}
         <div className="max-w-5xl mx-auto">
           <form
             onSubmit={handleFormSubmit}
-            className="bg-[#121216] border border-white/[0.1] focus-within:border-[#8B5CF6]/60 rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.5)] p-2 transition-colors"
+            className="bg-[#12121A] border border-white/[0.1] focus-within:border-[#8B5CF6] rounded-xl p-2 transition-colors"
           >
             <div className="grid grid-cols-1 md:grid-cols-12 gap-2 items-center">
               {/* Field 1: Keywords */}
@@ -277,11 +263,10 @@ export const JonHunterHero: React.FC<JonHunterHeroProps> = ({
             </div>
           </form>
 
-          {/* Trending Role Pills */}
-          <div className="flex items-center gap-1.5 mt-3.5 flex-wrap justify-center">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mr-1 flex items-center gap-1">
-              <Building2 className="w-3 h-3 text-[#8B5CF6]" />
-              <span>Trending:</span>
+          {/* Quick Search Suggestions */}
+          <div className="flex items-center gap-2 mt-3 flex-wrap">
+            <span className="text-xs font-medium text-zinc-400 mr-1">
+              Quick roles
             </span>
             {TRENDING_SEARCHES.map((term, i) => (
               <button
@@ -291,7 +276,7 @@ export const JonHunterHero: React.FC<JonHunterHeroProps> = ({
                   onSearchQueryChange(term);
                   onExecuteSearch(term);
                 }}
-                className="text-[11px] px-3 py-1 rounded-full bg-[#121216] hover:bg-[#1B1926] text-zinc-300 hover:text-white border border-white/[0.08] hover:border-[#8B5CF6]/40 transition-colors font-medium cursor-pointer"
+                className="text-xs px-3 py-1 rounded-lg bg-[#14141D] hover:bg-[#1E1C2D] text-zinc-300 hover:text-white border border-white/[0.08] transition-colors font-medium cursor-pointer"
               >
                 {term}
               </button>

@@ -248,76 +248,59 @@ export const CareerPagesView: React.FC<CareerPagesViewProps> = ({
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-8">
-      {/* 1. Header Banner & Live Intelligence Metrics */}
-      <div className={`relative overflow-hidden rounded-3xl ${theme.cardClass} border ${theme.cardBorderClass} p-6 sm:p-8 shadow-xl`}>
-        <div className="absolute top-0 right-0 -mt-10 -mr-10 w-80 h-80 rounded-full bg-[#8B5CF6]/10 blur-3xl pointer-events-none" />
-        <div className="absolute bottom-0 left-1/3 -mb-10 w-64 h-64 rounded-full bg-sky-500/10 blur-3xl pointer-events-none" />
-
-        <div className="relative z-10">
-          <div className="flex items-center gap-2.5 mb-3 flex-wrap">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-[#8B5CF6]/15 text-[#A78BFA] border border-[#8B5CF6]/30">
-              <ShieldCheck className="w-3.5 h-3.5" />
-              100% Direct Corporate Feeds · Zero Aggregators
-            </span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-purple-500/15 text-purple-300 border border-purple-500/30">
-              <Zap className="w-3.5 h-3.5" />
-              859+ Verified Tech Employers
-            </span>
+      {/* 1. Header & Verified Employer Metrics */}
+      <div className="rounded-xl bg-[#14131D] border border-[#2A2738] p-6 sm:p-8">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div className="max-w-3xl">
+            <h1 className="text-2xl sm:text-3xl font-bold text-[#F4F2FA] tracking-tight">
+              Corporate career pages directory
+            </h1>
+            <p className="mt-2 text-sm text-zinc-300 leading-relaxed">
+              Direct postings fetched from Greenhouse, Ashby, Lever, and SmartRecruiters career endpoints with fit scoring.
+            </p>
           </div>
 
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-            <div className="max-w-3xl">
-              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white tracking-tight">
-                Corporate Career Pages <span className="text-[#A78BFA]">Intelligence</span>
-              </h1>
-              <p className="mt-2 text-sm sm:text-base text-zinc-300 leading-relaxed">
-                Direct real-time job openings from corporate ATS boards (Greenhouse, Ashby, Lever, SmartRecruiters).
-                Apply straight to the company's internal hiring system with instant Fit Grading (A/B/C) and direct recruiter connections.
-              </p>
-            </div>
-
-            <div className="flex items-center gap-3 shrink-0">
-              <button
-                type="button"
-                onClick={handleRefresh}
-                disabled={loading || refreshing}
-                className={`px-4 py-2.5 rounded-xl ${theme.innerBoxClass} border ${theme.innerBoxBorderClass} hover:border-[#8B5CF6]/40 text-xs font-semibold text-zinc-200 hover:text-white flex items-center gap-2 transition-all cursor-pointer`}
-              >
-                <RefreshCw className={`w-3.5 h-3.5 ${refreshing || loading ? 'animate-spin text-[#A78BFA]' : ''}`} />
-                <span>Sync ATS Feeds</span>
-              </button>
-            </div>
-          </div>
-
-          {/* Quick Metrics Strip */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6 pt-6 border-t border-[#262830]">
-            <div className={`p-3.5 rounded-2xl ${theme.innerBoxClass} border ${theme.innerBoxBorderClass}`}>
-              <div className="text-[11px] font-bold text-zinc-400 uppercase tracking-wider">Verified Companies</div>
-              <div className="text-xl sm:text-2xl font-black text-white mt-0.5">
-                {stats?.total_registered_employers || (stats as any)?.total_companies || companies.length || 859}
-              </div>
-              <div className="text-[10px] text-[#A78BFA] mt-0.5 font-medium">545 GH · 165 Ashby · 108 Lever</div>
-            </div>
-
-            <div className={`p-3.5 rounded-2xl ${theme.innerBoxClass} border ${theme.innerBoxBorderClass}`}>
-              <div className="text-[11px] font-bold text-zinc-400 uppercase tracking-wider">ATS Platforms</div>
-              <div className="text-xl sm:text-2xl font-black text-white mt-0.5">4 Systems</div>
-              <div className="text-[10px] text-zinc-400 mt-0.5 font-medium">Greenhouse, Ashby, Lever, SmartRecruiters</div>
-            </div>
-
-            <div className={`p-3.5 rounded-2xl ${theme.innerBoxClass} border ${theme.innerBoxBorderClass}`}>
-              <div className="text-[11px] font-bold text-zinc-400 uppercase tracking-wider">Role Archetypes</div>
-              <div className="text-xl sm:text-2xl font-black text-white mt-0.5">10 Tracks</div>
-              <div className="text-[10px] text-zinc-400 mt-0.5 font-medium">AI/ML, Full Stack, SRE, etc.</div>
-            </div>
-
-            <div className={`p-3.5 rounded-2xl ${theme.innerBoxClass} border ${theme.innerBoxBorderClass}`}>
-              <div className="text-[11px] font-bold text-zinc-400 uppercase tracking-wider">Direct Apply URLs</div>
-              <div className="text-xl sm:text-2xl font-black text-[#A78BFA] mt-0.5">100% Guaranteed</div>
-              <div className="text-[10px] text-zinc-400 mt-0.5 font-medium">No Aggregator Middlemen</div>
-            </div>
+          <div className="flex items-center gap-3 shrink-0">
+            <button
+              type="button"
+              onClick={handleRefresh}
+              disabled={loading || refreshing}
+              className="px-4 py-2.5 rounded-lg bg-[#1A1826] hover:bg-[#232033] border border-white/[0.12] text-xs font-medium text-zinc-200 hover:text-white flex items-center gap-2 transition-colors cursor-pointer"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${refreshing || loading ? 'animate-spin text-[#C6F432]' : ''}`} />
+              <span>Sync ATS feeds</span>
+            </button>
           </div>
         </div>
+
+        {/* Ruled Metrics Strip */}
+        <dl className="grid grid-cols-2 sm:grid-cols-4 gap-6 mt-6 pt-6 border-t border-[#2A2738]">
+          <div>
+            <dt className="text-xs font-medium text-zinc-400">Verified employers</dt>
+            <dd className="text-2xl font-bold text-[#C6F432] mt-1 tabular-nums">
+              {stats?.total_registered_employers || (stats as any)?.total_companies || companies.length || 859}
+            </dd>
+            <dd className="text-xs text-zinc-400 mt-0.5">545 Greenhouse, 165 Ashby, 108 Lever</dd>
+          </div>
+
+          <div>
+            <dt className="text-xs font-medium text-zinc-400">ATS platforms</dt>
+            <dd className="text-2xl font-bold text-white mt-1 tabular-nums">4 systems</dd>
+            <dd className="text-xs text-zinc-400 mt-0.5">Greenhouse, Ashby, Lever, SmartRecruiters</dd>
+          </div>
+
+          <div>
+            <dt className="text-xs font-medium text-zinc-400">Role tracks</dt>
+            <dd className="text-2xl font-bold text-white mt-1 tabular-nums">10 tracks</dd>
+            <dd className="text-xs text-zinc-400 mt-0.5">AI/ML, Full Stack, SRE, Platform</dd>
+          </div>
+
+          <div>
+            <dt className="text-xs font-medium text-zinc-400">Routing policy</dt>
+            <dd className="text-2xl font-bold text-[#A78BFA] mt-1">Direct URLs</dd>
+            <dd className="text-xs text-zinc-400 mt-0.5">Employer career portals only</dd>
+          </div>
+        </dl>
       </div>
 
       {/* 2. Search & Multi-Dimensional Filter Bar */}
