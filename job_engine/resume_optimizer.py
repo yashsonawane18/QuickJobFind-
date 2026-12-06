@@ -1419,12 +1419,13 @@ def build_jobs_excel_workbook(
         except (TypeError, ValueError):
             score_num = 0
 
-        matched = ", ".join(_str_list(job.get("matched_skills") or job.get("skills") or []))
+        matched = ", ".join(_str_list(job.get("matched_skills") or job.get("skills") or job.get("key_skills") or []))
         missing = ", ".join(_str_list(job.get("missing_skills") or []))
         reason = _str(job.get("match_reason") or job.get("match_rationale") or "")
         desc = clean_text(_str(job.get("description") or job.get("job_description") or ""))[:1500]
         apply_link = _str(
-            job.get("apply_url")
+            job.get("application_url")
+            or job.get("apply_url")
             or job.get("career_url")
             or job.get("url")
             or job.get("job_url")

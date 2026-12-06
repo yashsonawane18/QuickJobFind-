@@ -841,11 +841,11 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
           company: (j as any).company || j.company_name || '',
           location: j.location,
           ats_score: j.ats_score ?? 0,
-          matched_skills: (j as any).matched_skills || j.required_skills || [],
+          matched_skills: (j as any).matched_skills || j.required_skills || (j as any).key_skills || [],
           missing_skills: (j as any).missing_skills || [],
           match_reason: (j as any).match_rationale || '',
           description: j.job_description || '',
-          apply_url: j.apply_url || (j as any).career_url || (j as any).job_url || (j as any).url || (j as any).apply_link || (j as any).source_url || '',
+          apply_url: (j as any).application_url || j.apply_url || (j as any).career_url || (j as any).job_url || (j as any).url || '',
         })),
         resumeProfile?.name || '',
         resumeProfile?.summary || ''
