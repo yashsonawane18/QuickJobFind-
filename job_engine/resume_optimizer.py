@@ -1423,7 +1423,15 @@ def build_jobs_excel_workbook(
         missing = ", ".join(_str_list(job.get("missing_skills") or []))
         reason = _str(job.get("match_reason") or job.get("match_rationale") or "")
         desc = clean_text(_str(job.get("description") or job.get("job_description") or ""))[:1500]
-        apply_link = _str(job.get("apply_url") or job.get("url") or job.get("job_url") or "")
+        apply_link = _str(
+            job.get("apply_url")
+            or job.get("career_url")
+            or job.get("url")
+            or job.get("job_url")
+            or job.get("apply_link")
+            or job.get("source_url")
+            or ""
+        )
 
         row_vals = [
             idx,

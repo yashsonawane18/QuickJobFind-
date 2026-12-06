@@ -845,7 +845,7 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
           missing_skills: (j as any).missing_skills || [],
           match_reason: (j as any).match_rationale || '',
           description: j.job_description || '',
-          apply_url: j.apply_url || (j as any).job_url || (j as any).url || '',
+          apply_url: j.apply_url || (j as any).career_url || (j as any).job_url || (j as any).url || (j as any).apply_link || (j as any).source_url || '',
         })),
         resumeProfile?.name || '',
         resumeProfile?.summary || ''
