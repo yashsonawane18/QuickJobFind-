@@ -650,7 +650,7 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
         pool.map((j) => ({
           id: j.id,
           title: j.job_title,
-          company: j.company_name,
+          company: (j as any).company || j.company_name || '',
           location: j.location,
           skills: j.required_skills || [],
           description: j.job_description || '',
@@ -683,25 +683,58 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
   };
 
   const handleExportJobsExcel = async () => {
-    const exportList = (displayedJobsList.length > 0 ? displayedJobsList : allCombinedJobs).slice(0, 25);
+    let exportList = (displayedJobsList.length > 0 ? displayedJobsList : allCombinedJobs).slice(0, 25);
     if (exportList.length === 0) {
       toast.info('No jobs available to export.');
       return;
     }
     setExportingExcel(true);
     try {
+      // Auto-run Gemini AI ATS scoring if resume is loaded and jobs lack AI rationale
+      const rawText = resumeProfile?.raw_resume_text || resumeProfile?.summary || '';
+      const needsAi = rawText.length >= 40 && exportList.some((j) => !(j as any).match_rationale);
+      if (needsAi) {
+        try {
+          const { matches } = await scoreJobsWithGeminiAts(
+            rawText,
+            exportList.slice(0, 20).map((j) => ({
+              id: j.id,
+              title: j.job_title,
+              company: (j as any).company || j.company_name || '',
+              location: j.location,
+              skills: j.required_skills || [],
+              description: j.job_description || '',
+            }))
+          );
+          exportList = exportList.map((j) => {
+            const m = matches[j.id];
+            return m
+              ? {
+                  ...j,
+                  ats_score: m.ats_score,
+                  matched_skills: m.matched_skills,
+                  missing_skills: m.missing_skills,
+                  match_rationale: m.match_reason,
+                }
+              : j;
+          });
+        } catch (aiErr) {
+          console.warn('Auto AI ATS scoring before Excel export failed:', aiErr);
+        }
+      }
+
       await exportMatchedJobsExcel(
         exportList.map((j) => ({
           id: j.id,
           title: j.job_title,
-          company: j.company_name,
+          company: (j as any).company || j.company_name || '',
           location: j.location,
           ats_score: j.ats_score ?? 0,
           matched_skills: (j as any).matched_skills || j.required_skills || [],
           missing_skills: (j as any).missing_skills || [],
           match_reason: (j as any).match_rationale || '',
           description: j.job_description || '',
-          apply_url: j.apply_url || '',
+          apply_url: j.apply_url || (j as any).job_url || (j as any).url || '',
         })),
         resumeProfile?.name || '',
         resumeProfile?.summary || ''
