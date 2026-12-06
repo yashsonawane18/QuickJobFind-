@@ -511,7 +511,7 @@ export async function uploadAndSaveProfile(
         body: form,
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
+      if (!res.ok || !data.profile) {
         throw new Error(data.detail || data.error || 'Could not parse and save profile.');
       }
       setCachedWorkingEngineUrl(base);

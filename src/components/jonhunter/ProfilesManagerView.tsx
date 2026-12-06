@@ -106,7 +106,7 @@ export const ProfilesManagerView: React.FC<ProfilesManagerViewProps> = ({
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {profiles.map((p) => (
+          {profiles.filter(Boolean).map((p) => (
             <div
               key={p.id}
               className={`bg-[#111114] rounded-2xl p-5 flex flex-col justify-between gap-4 border transition-colors ${

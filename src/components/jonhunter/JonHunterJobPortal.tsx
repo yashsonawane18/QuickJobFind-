@@ -633,13 +633,25 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
     try {
       let parsedProf: CandidateParsedProfile;
       if (token) {
-        const { profile: savedProf, parser } = await uploadAndSaveProfile(file, token);
-        parsedProf = savedProf as unknown as CandidateParsedProfile;
-        setSavedProfiles((prev) => [
-          savedProf,
-          ...prev.filter((p) => p.id !== savedProf.id).map((p) => ({ ...p, is_active: false })),
-        ]);
-        toast.success(`Profile saved (${parser}): ${parsedProf.name}`);
+        try {
+          const { profile: savedProf, parser } = await uploadAndSaveProfile(file, token);
+          if (savedProf && savedProf.id) {
+            parsedProf = savedProf as unknown as CandidateParsedProfile;
+            setSavedProfiles((prev) => [
+              savedProf,
+              ...prev.filter((p) => p && p.id !== savedProf.id).map((p) => ({ ...p, is_active: false })),
+            ]);
+            toast.success(`Profile saved (${parser}): ${parsedProf.name}`);
+          } else {
+            const { profile } = await parseCandidateResume(file);
+            parsedProf = profile;
+            toast.success(`Resume scanned: ${parsedProf.name} (${parsedProf.total_experience_years || 0} yrs exp)`);
+          }
+        } catch {
+          const { profile } = await parseCandidateResume(file);
+          parsedProf = profile;
+          toast.success(`Resume scanned: ${parsedProf.name} (${parsedProf.total_experience_years || 0} yrs exp)`);
+        }
       } else {
         const { profile } = await parseCandidateResume(file);
         parsedProf = profile;
