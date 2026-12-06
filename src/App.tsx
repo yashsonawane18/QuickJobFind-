@@ -2,17 +2,18 @@ import React, { useState, useEffect } from 'react';
 import { UserProvider, useUser } from './contexts/UserContext';
 import JonHunterJobPortal from './components/jonhunter/JonHunterJobPortal';
 import { LoginPage } from './components/auth/LoginPage';
+import { QuickJobLandingPage } from './components/landing/QuickJobLandingPage';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { NetworkStatusIndicator } from './components/common/NetworkStatusIndicator';
 import { ExecutiveCursor } from './components/common/ExecutiveCursor';
 import { Toaster } from './components/ui/sonner';
 import { Loader2 } from 'lucide-react';
 
-type AppScreen = 'login' | 'dashboard';
+type AppScreen = 'landing' | 'login' | 'dashboard';
 
 function MainApp() {
   const { user, isAuthenticated, isLoading } = useUser();
-  const [screen, setScreen] = useState<AppScreen>('login');
+  const [screen, setScreen] = useState<AppScreen>('landing');
 
   useEffect(() => {
     if (isLoading) return;
@@ -22,10 +23,10 @@ function MainApp() {
       if (window.location.pathname !== '/') {
         window.history.replaceState({}, '', '/');
       }
-    } else {
-      setScreen('login');
+    } else if (screen === 'dashboard') {
+      setScreen('landing');
     }
-  }, [isAuthenticated, user, isLoading]);
+  }, [isAuthenticated, user, isLoading, screen]);
 
   // Loading Splash Screen
   if (isLoading) {
@@ -39,9 +40,12 @@ function MainApp() {
     );
   }
 
-  // Login Screen Only (when not authenticated)
-  if (!isAuthenticated || screen === 'login') {
-    return <LoginPage onLoginSuccess={() => setScreen('dashboard')} />;
+  // Landing or Login Screen (when not authenticated)
+  if (!isAuthenticated || screen !== 'dashboard') {
+    if (screen === 'login') {
+      return <LoginPage onLoginSuccess={() => setScreen('dashboard')} />;
+    }
+    return <QuickJobLandingPage onNavigateSignIn={() => setScreen('login')} />;
   }
 
   // Main Job Portal Dashboard
