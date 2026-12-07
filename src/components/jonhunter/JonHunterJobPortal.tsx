@@ -17,6 +17,7 @@ import {
   FileSpreadsheet,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import QuickJobLogo from '../common/QuickJobLogo';
 import {
   DiscoveredJobItem,
   searchInstantJobs,
@@ -2089,9 +2090,8 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
       {/* Institutional Executive Footer */}
       <footer className="border-t border-white/[0.06] bg-[#0B0B0D]/90 relative z-10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col md:flex-row items-center justify-between gap-4">
-          <div className="flex flex-wrap items-center justify-center md:justify-start gap-2 text-xs text-zinc-400 text-center md:text-left">
-            <ShieldCheck className="w-4 h-4 text-[#8B5CF6] shrink-0" />
-            <span className="font-semibold text-zinc-200 whitespace-nowrap">QuickJob Talent Suite</span>
+          <div className="flex flex-wrap items-center justify-center md:justify-start gap-2.5 text-xs text-zinc-400 text-center md:text-left">
+            <QuickJobLogo size="sm" tone="workspace" />
             <span className="text-zinc-600 hidden sm:inline">&bull;</span>
             <span>Direct Corporate ATS &amp; Truthful Gemini Resume Tailoring</span>
           </div>

@@ -6,6 +6,7 @@ import { LandingPage } from './components/landing/LandingPage';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { NetworkStatusIndicator } from './components/common/NetworkStatusIndicator';
 import { Toaster } from './components/ui/sonner';
+import QuickJobLogo from './components/common/QuickJobLogo';
 import { Loader2 } from 'lucide-react';
 import {
   QuickJobHallmarkThemeId,
@@ -53,11 +54,14 @@ function MainApp() {
         className="qj-auth flex items-center justify-center"
         data-qj-theme={themeId}
       >
-        <div className="flex flex-col items-center justify-center gap-3">
-          <Loader2 className="w-8 h-8 animate-spin" style={{ color: 'var(--color-accent)' }} />
-          <span className="text-xs font-medium" style={{ color: 'var(--color-muted)' }}>
-            Initializing QuickJob Portal...
-          </span>
+        <div className="flex flex-col items-center justify-center gap-4">
+          <QuickJobLogo size="lg" tone="theme" />
+          <div className="flex items-center gap-2">
+            <Loader2 className="w-4 h-4 animate-spin" style={{ color: 'var(--color-accent)' }} />
+            <span className="text-xs font-medium" style={{ color: 'var(--color-muted)' }}>
+              Initializing QuickJob Portal...
+            </span>
+          </div>
         </div>
       </div>
     );

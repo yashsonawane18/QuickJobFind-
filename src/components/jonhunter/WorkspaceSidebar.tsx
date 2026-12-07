@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { JonHunterNavTab } from './JonHunterNav';
 import { useUser } from '../../contexts/UserContext';
+import QuickJobLogo from '../common/QuickJobLogo';
 
 export interface WorkspaceSidebarProps {
   activeTab: JonHunterNavTab;
@@ -73,14 +74,10 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
         <button
           type="button"
           onClick={() => onTabChange('discover')}
-          className="flex items-center gap-2.5 px-2 text-left cursor-pointer"
+          className="flex items-center px-2 text-left cursor-pointer"
+          aria-label="QuickJob discover"
         >
-          <div className="w-7 h-7 rounded-lg bg-[#8B5CF6] flex items-center justify-center text-white shrink-0">
-            <Zap className="w-3.5 h-3.5 fill-current" />
-          </div>
-          <span className="font-semibold text-[15px] text-white tracking-[-0.02em]">
-            QuickJob
-          </span>
+          <QuickJobLogo size="sm" tone="workspace" />
         </button>
 
         {/* Primary Navigation */}
