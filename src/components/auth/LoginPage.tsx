@@ -319,6 +319,15 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                 <ShieldCheck size={14} aria-hidden="true" />
                 <span>Admin-approved QuickJob workspace access</span>
               </span>
+              <span className="block mt-1.5">
+                Need access help? Email{' '}
+                <a
+                  href="mailto:quickjob.ai.finder@gmail.com"
+                  className="underline hover:opacity-80"
+                >
+                  quickjob.ai.finder@gmail.com
+                </a>
+              </span>
             </p>
           </div>
         </div>

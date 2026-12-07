@@ -2133,6 +2133,12 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
             >
               System Status
             </button>
+            <a
+              href="mailto:quickjob.ai.finder@gmail.com"
+              className="hover:text-white transition-colors whitespace-nowrap"
+            >
+              quickjob.ai.finder@gmail.com
+            </a>
           </div>
         </div>
       </footer>

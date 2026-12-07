@@ -2,9 +2,11 @@ import React, { useState, useId, useRef, useEffect } from 'react';
 import {
   ArrowRight,
   Check,
+  Copy,
   Cpu,
   FileCheck,
   Gauge,
+  Mail,
   Menu,
   ShieldCheck,
   X,
@@ -264,6 +266,35 @@ const QUESTIONS = [
   },
 ];
 
+const CONTACT_EMAIL = 'quickjob.ai.finder@gmail.com';
+
+const CONTACT_TOPICS = [
+  {
+    id: 'support',
+    label: 'General support',
+    subject: 'QuickJob Support Inquiry',
+    placeholder: 'Describe your question about search, resume parsing, or workspace access.',
+  },
+  {
+    id: 'access',
+    label: 'Access approval',
+    subject: 'QuickJob Account Approval Request',
+    placeholder: 'Share the email address you registered with for faster approval.',
+  },
+  {
+    id: 'team',
+    label: 'Team & agency',
+    subject: 'QuickJob Team & Agency Setup',
+    placeholder: 'Share your cohort size, candidate volume, or custom workflow needs.',
+  },
+  {
+    id: 'ats',
+    label: 'ATS board request',
+    subject: 'QuickJob Direct ATS Feed Request',
+    placeholder: 'Share company career URLs (Greenhouse, Ashby, Lever, SmartRecruiters) to request.',
+  },
+] as const;
+
 export const LandingPage: React.FC<LandingPageProps> = ({
   themeId,
   onChangeTheme,
@@ -282,6 +313,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [boardCount, setBoardCount] = useState(859);
+  const [contactTopic, setContactTopic] =
+    useState<(typeof CONTACT_TOPICS)[number]['id']>('support');
+  const [contactName, setContactName] = useState('');
+  const [contactMessage, setContactMessage] = useState('');
+  const [emailCopied, setEmailCopied] = useState(false);
 
   const mainId = useId();
   const rootRef = useRef<HTMLDivElement | null>(null);
@@ -431,6 +467,28 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   const activeThemeMeta =
     QUICKJOB_THEMES.find((item) => item.id === themeId) ?? QUICKJOB_THEMES[0];
 
+  const activeContactTopic =
+    CONTACT_TOPICS.find((item) => item.id === contactTopic) ?? CONTACT_TOPICS[0];
+
+  const contactMailHref = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(
+    activeContactTopic.subject
+  )}&body=${encodeURIComponent(
+    [
+      contactName.trim() ? `Name: ${contactName.trim()}` : null,
+      `Inquiry type: ${activeContactTopic.label}`,
+      '',
+      contactMessage.trim() || 'Hello QuickJob team,',
+    ]
+      .filter((line) => line !== null)
+      .join('\n')
+  )}`;
+
+  const handleCopyContactEmail = () => {
+    navigator.clipboard?.writeText(CONTACT_EMAIL).catch(() => {});
+    setEmailCopied(true);
+    window.setTimeout(() => setEmailCopied(false), 2000);
+  };
+
   const simulatedScore = SAMPLE_SKILLS.reduce(
     (sum, item) => (activeSkills.includes(item.id) ? sum + item.weight : sum),
     0
@@ -519,6 +577,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             </a>
             <a className="qj-nav__link" href="#boards">
               Providers
+            </a>
+            <a className="qj-nav__link" href="#contact">
+              Contact
             </a>
           </nav>
 
@@ -613,6 +674,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   onClick={() => setMobileMenuOpen(false)}
                 >
                   Providers
+                </a>
+                <a
+                  className="qj-drawer__link"
+                  href="#contact"
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  Contact
                 </a>
               </nav>
 
@@ -1264,8 +1332,107 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           </div>
         </section>
 
+        <section id="contact" className="qj-band" aria-labelledby="contact-heading">
+          <div className="qj-container qj-contact">
+            <div className="qj-contact__info">
+              <h2 id="contact-heading">Contact QuickJob directly.</h2>
+              <p className="qj-lead">
+                Select an email category to prepare your message, or copy the support
+                address directly.
+              </p>
+
+              <div className="qj-contact__direct">
+                <a className="qj-contact__address" href={`mailto:${CONTACT_EMAIL}`}>
+                  <Mail size={16} aria-hidden="true" />
+                  <span>{CONTACT_EMAIL}</span>
+                </a>
+                <button
+                  type="button"
+                  className="qj-btn qj-btn--quiet qj-btn--sm"
+                  onClick={handleCopyContactEmail}
+                >
+                  {emailCopied ? (
+                    <>
+                      <Check size={14} aria-hidden="true" />
+                      <span>Copied</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy size={14} aria-hidden="true" />
+                      <span>Copy email</span>
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
+
+            <div className="qj-contact__composer">
+              <div
+                className="qj-contact__types"
+                role="group"
+                aria-label="Contact email type"
+              >
+                {CONTACT_TOPICS.map((topic) => (
+                  <button
+                    key={topic.id}
+                    type="button"
+                    className="qj-contact__type"
+                    aria-pressed={contactTopic === topic.id}
+                    onClick={() => setContactTopic(topic.id)}
+                  >
+                    {topic.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="qj-contact__fields">
+                <div className="qj-contact__field">
+                  <label className="qj-contact__label" htmlFor="qj-contact-name">
+                    Your name (optional)
+                  </label>
+                  <input
+                    id="qj-contact-name"
+                    type="text"
+                    value={contactName}
+                    onChange={(e) => setContactName(e.target.value)}
+                    placeholder="e.g. Aarav Sharma"
+                    className="qj-contact__input"
+                  />
+                </div>
+
+                <div className="qj-contact__field">
+                  <label className="qj-contact__label" htmlFor="qj-contact-message">
+                    Message
+                  </label>
+                  <textarea
+                    id="qj-contact-message"
+                    value={contactMessage}
+                    onChange={(e) => setContactMessage(e.target.value)}
+                    placeholder={activeContactTopic.placeholder}
+                    className="qj-contact__textarea"
+                  />
+                </div>
+              </div>
+
+              <div className="qj-contact__foot">
+                <span className="qj-contact__subject">
+                  Subject: {activeContactTopic.subject}
+                </span>
+                <a className="qj-btn qj-btn--primary" href={contactMailHref}>
+                  <span>Compose email</span>
+                  <ArrowRight
+                    size={16}
+                    className="qj-btn__arrow"
+                    aria-hidden="true"
+                  />
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
+
         <section
-          className="qj-band qj-section--tight"
+          className="qj-section qj-section--tight"
           aria-labelledby="close-heading"
         >
           <div className="qj-container qj-close">
@@ -1313,12 +1480,18 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               <a className="qj-nav__link" href="#boards">
                 Providers
               </a>
+              <a className="qj-nav__link" href="#contact">
+                Contact
+              </a>
             </nav>
           </div>
 
           <p className="qj-footer__note">
             Direct employer board search, deterministic ATS scoring, and Gemini
-            resume tailoring.
+            resume tailoring. Support:{' '}
+            <a className="qj-nav__link" href={`mailto:${CONTACT_EMAIL}`}>
+              {CONTACT_EMAIL}
+            </a>
           </p>
         </div>
       </footer>
