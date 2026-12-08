@@ -5,6 +5,7 @@ Enables sub-20ms keyword search without blocking on external network calls durin
 Enhanced with Semantic Query Expansion, Priority Location Ranking & Instant Seed Cache.
 """
 
+import re
 import time
 import gc
 import sqlite3

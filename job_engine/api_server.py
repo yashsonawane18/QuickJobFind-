@@ -458,9 +458,9 @@ async def execute_fresh_batch_discovery(
             final_jobs = []
 
     else:
-        # "all" source: Exactly 5 Career Page + 5 LinkedIn = 10 Jobs
-        target_career = max(1, target_count // 2)
-        target_linkedin = target_count - target_career
+        # "all" source: Prioritize Direct Corporate Career Pages (~75%) FIRST, then LinkedIn (~25%)
+        target_career = max(1, (target_count * 3) // 4)
+        target_linkedin = max(0, target_count - target_career)
 
         task_career = asyncio.wait_for(
             asyncio.to_thread(
@@ -469,14 +469,14 @@ async def execute_fresh_batch_discovery(
                 location=location,
                 consulting_domain=domain,
                 candidate=cand,
-                limit=target_career + 5,
+                limit=target_career + 8,
                 exclude_ids=all_exclude,
                 experience_level=experience_level,
                 work_mode=work_mode,
                 open_to_relocation=open_to_relocation,
                 skills=merged_skills,
             ),
-            timeout=4.0
+            timeout=8.0
         )
         task_linkedin = asyncio.wait_for(
             asyncio.to_thread(
