@@ -20,6 +20,8 @@
 
 .qj-workspace[data-qj-theme] :where(h1, h2) {
   font-family: var(--font-display);
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "clig" 0;
 }
 
 .qj-workspace[data-qj-theme] :where(a, button, input, select, textarea, [tabindex]):focus-visible {

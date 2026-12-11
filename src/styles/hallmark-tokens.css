@@ -263,7 +263,7 @@
   --color-signal-text: var(--cob-signal-text);
   --color-focus: var(--cob-focus);
   --color-error: var(--cob-error);
-  --font-display: "Fraunces", Georgia, serif;
+  --font-display: "Archivo", "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
   --font-body: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
   --font-outlier: "Spline Sans Mono", "JetBrains Mono", ui-monospace, monospace;
   --radius-card: 10px;
@@ -271,8 +271,8 @@
   --radius-chip: 8px;
   --shadow-card: var(--cob-shadow-card);
   --shadow-btn: var(--cob-shadow-btn);
-  --tracking-display: -0.022em;
-  --display-weight: 600;
+  --tracking-display: -0.02em;
+  --display-weight: 700;
 }
 
 @media (max-width: 60rem) {

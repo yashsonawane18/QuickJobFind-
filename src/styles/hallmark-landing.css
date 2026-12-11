@@ -415,6 +415,8 @@ button:hover .qj-brand-mark {
   font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1;
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "clig" 0;
 }
 
 .qj-brand-word__lead {
