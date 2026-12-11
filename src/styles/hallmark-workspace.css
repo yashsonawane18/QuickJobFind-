@@ -1,0 +1,358 @@
+/* QuickJob Internal Workspace Theme Adapter
+ * Maps internal dashboard surfaces, typography, controls, badges, and modals
+ * cleanly onto the active 3-color Hallmark token triad (Night, Lavender, Rim, Cobalt).
+ */
+@import "./hallmark-tokens.css";
+
+.qj-workspace[data-qj-theme] {
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  caret-color: var(--color-signal-text);
+  scrollbar-color: var(--color-rule-2) transparent;
+  transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out);
+}
+
+.qj-workspace[data-qj-theme] ::selection {
+  background: color-mix(in oklab, var(--color-signal) 26%, transparent);
+  color: var(--color-ink);
+}
+
+.qj-workspace[data-qj-theme] :where(h1, h2) {
+  font-family: var(--font-display);
+}
+
+.qj-workspace[data-qj-theme] :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.qj-workspace[data-qj-theme] select {
+  color-scheme: inherit;
+}
+
+/* 1. Ground & Page Surfaces (--color-paper) */
+.qj-workspace[data-qj-theme].bg-\[\#0D0C14\],
+.qj-workspace[data-qj-theme] .bg-\[\#0D0C14\],
+.qj-workspace[data-qj-theme] .bg-\[\#09090B\],
+.qj-workspace[data-qj-theme] .bg-\[\#0A0A0A\],
+.qj-workspace[data-qj-theme] .bg-\[\#0B0B0D\]\/90,
+.qj-workspace[data-qj-theme] .bg-\[\#0B0B0D\],
+.qj-workspace[data-qj-theme] .bg-\[\#0C0E14\] {
+  background-color: var(--color-paper) !important;
+}
+
+/* 2. Elevated Cards, Sidebar & Search Decks (--color-paper-2) */
+.qj-workspace[data-qj-theme] .bg-\[\#0B0B0E\],
+.qj-workspace[data-qj-theme] .bg-\[\#101014\],
+.qj-workspace[data-qj-theme] .bg-\[\#10131A\],
+.qj-workspace[data-qj-theme] .bg-\[\#111114\],
+.qj-workspace[data-qj-theme] .bg-\[\#12121A\],
+.qj-workspace[data-qj-theme] .bg-\[\#121216\],
+.qj-workspace[data-qj-theme] .bg-\[\#14131D\],
+.qj-workspace[data-qj-theme] .bg-\[\#141414\],
+.qj-workspace[data-qj-theme] .bg-\[\#141418\],
+.qj-workspace[data-qj-theme] .bg-\[\#141519\],
+.qj-workspace[data-qj-theme] .bg-\[\#111\],
+.qj-workspace[data-qj-theme] .bg-zinc-900,
+.qj-workspace[data-qj-theme] .bg-zinc-900\/50,
+.qj-workspace[data-qj-theme] .bg-zinc-900\/60,
+.qj-workspace[data-qj-theme] .bg-zinc-900\/90,
+.qj-workspace[data-qj-theme] .bg-zinc-900\/95 {
+  background-color: var(--color-paper-2) !important;
+}
+
+.qj-workspace[data-qj-theme] :is(article, .rounded-2xl, .rounded-3xl) {
+  box-shadow: var(--shadow-card);
+}
+
+/* 3. Nested Boxes, Inputs & Interactive Pills (--color-paper-3) */
+.qj-workspace[data-qj-theme] .bg-\[\#18181B\],
+.qj-workspace[data-qj-theme] .bg-\[\#18181D\],
+.qj-workspace[data-qj-theme] .bg-\[\#1A1826\],
+.qj-workspace[data-qj-theme] .bg-\[\#0A0A0C\],
+.qj-workspace[data-qj-theme] .bg-\[\#0E0D15\],
+.qj-workspace[data-qj-theme] .bg-\[\#1C1929\],
+.qj-workspace[data-qj-theme] .bg-\[\#1E1E24\],
+.qj-workspace[data-qj-theme] .bg-\[\#22222A\],
+.qj-workspace[data-qj-theme] .bg-\[\#232033\],
+.qj-workspace[data-qj-theme] .bg-\[\#251E3D\],
+.qj-workspace[data-qj-theme] .bg-\[\#262626\],
+.qj-workspace[data-qj-theme] .bg-\[\#27272A\],
+.qj-workspace[data-qj-theme] .bg-zinc-950,
+.qj-workspace[data-qj-theme] .bg-zinc-800,
+.qj-workspace[data-qj-theme] .bg-zinc-800\/80,
+.qj-workspace[data-qj-theme] .bg-white\/\[0\.02\],
+.qj-workspace[data-qj-theme] .bg-white\/\[0\.03\],
+.qj-workspace[data-qj-theme] .bg-white\/\[0\.04\],
+.qj-workspace[data-qj-theme] .bg-white\/\[0\.06\],
+.qj-workspace[data-qj-theme] .bg-white\/\[0\.08\] {
+  background-color: var(--color-paper-3) !important;
+}
+
+.qj-workspace[data-qj-theme] .hover\:bg-\[\#141418\]:hover,
+.qj-workspace[data-qj-theme] .hover\:bg-\[\#18181B\]:hover,
+.qj-workspace[data-qj-theme] .hover\:bg-\[\#1E1E24\]:hover,
+.qj-workspace[data-qj-theme] .hover\:bg-\[\#22222A\]:hover,
+.qj-workspace[data-qj-theme] .hover\:bg-\[\#232033\]:hover,
+.qj-workspace[data-qj-theme] .hover\:bg-\[\#251E3D\]:hover,
+.qj-workspace[data-qj-theme] .hover\:bg-\[\#27272A\]:hover,
+.qj-workspace[data-qj-theme] .hover\:bg-zinc-700:hover,
+.qj-workspace[data-qj-theme] .hover\:bg-white\/\[0\.04\]:hover,
+.qj-workspace[data-qj-theme] .hover\:bg-white\/\[0\.06\]:hover,
+.qj-workspace[data-qj-theme] .hover\:bg-white\/\[0\.08\]:hover,
+.qj-workspace[data-qj-theme] .hover\:bg-white\/\[0\.09\]:hover,
+.qj-workspace[data-qj-theme] .hover\:bg-white\/5:hover,
+.qj-workspace[data-qj-theme] .hover\:bg-white\/10:hover {
+  background-color: color-mix(in oklab, var(--color-paper-2) 93%, var(--color-accent) 7%) !important;
+}
+
+/* 4. Borders & Dividers */
+.qj-workspace[data-qj-theme] .border-white\/\[0\.06\],
+.qj-workspace[data-qj-theme] .border-white\/\[0\.07\],
+.qj-workspace[data-qj-theme] .border-white\/\[0\.08\],
+.qj-workspace[data-qj-theme] .border-\[\#111018\],
+.qj-workspace[data-qj-theme] .border-\[\#262626\],
+.qj-workspace[data-qj-theme] .border-\[\#27272A\],
+.qj-workspace[data-qj-theme] .border-\[\#272A32\],
+.qj-workspace[data-qj-theme] .border-\[\#262830\],
+.qj-workspace[data-qj-theme] .border-\[\#2A2738\],
+.qj-workspace[data-qj-theme] .border-\[\#2A3B52\],
+.qj-workspace[data-qj-theme] .border-zinc-800,
+.qj-workspace[data-qj-theme] .border-zinc-700,
+.qj-workspace[data-qj-theme] .divide-white\/\[0\.06\] > :not(:last-child) {
+  border-color: var(--color-rule) !important;
+}
+
+.qj-workspace[data-qj-theme] .border-white\/\[0\.1\],
+.qj-workspace[data-qj-theme] .border-white\/\[0\.12\],
+.qj-workspace[data-qj-theme] .border-white\/\[0\.14\],
+.qj-workspace[data-qj-theme] .border-white\/\[0\.16\],
+.qj-workspace[data-qj-theme] .border-zinc-600 {
+  border-color: var(--color-rule-2) !important;
+}
+
+.qj-workspace[data-qj-theme] .md\:border-white\/\[0\.08\] {
+  border-color: var(--color-rule) !important;
+}
+
+/* 5. Typography Ink Scale */
+.qj-workspace[data-qj-theme] .text-white,
+.qj-workspace[data-qj-theme] .text-\[\#F4F2FA\],
+.qj-workspace[data-qj-theme] .text-zinc-100,
+.qj-workspace[data-qj-theme] .hover\:text-white:hover {
+  color: var(--color-ink) !important;
+}
+
+.qj-workspace[data-qj-theme] .text-zinc-200,
+.qj-workspace[data-qj-theme] .text-zinc-300,
+.qj-workspace[data-qj-theme] .hover\:text-zinc-200:hover {
+  color: var(--color-ink-2) !important;
+}
+
+.qj-workspace[data-qj-theme] .text-zinc-400,
+.qj-workspace[data-qj-theme] .text-zinc-500,
+.qj-workspace[data-qj-theme] .text-\[\#A1A1AA\],
+.qj-workspace[data-qj-theme] .placeholder-zinc-500::placeholder {
+  color: var(--color-muted) !important;
+}
+
+/* 6. Active Sidebar Route Highlight */
+.qj-workspace[data-qj-theme] aside nav button[aria-current="page"] {
+  background-color: var(--color-accent-soft) !important;
+  color: var(--color-accent-text) !important;
+  border-color: var(--color-accent-text) !important;
+}
+
+.qj-workspace[data-qj-theme] aside nav button[aria-current="page"] span,
+.qj-workspace[data-qj-theme] aside nav button[aria-current="page"] svg {
+  color: var(--color-accent-text) !important;
+}
+
+/* 7. Primary Accent Controls & Purple Token Overrides */
+.qj-workspace[data-qj-theme] .bg-\[\#8B5CF6\],
+.qj-workspace[data-qj-theme] .btn-quickjob-primary,
+.qj-workspace[data-qj-theme] .from-\[\#8B5CF6\].to-\[\#7C3AED\] {
+  background-color: var(--color-accent) !important;
+  background-image: none !important;
+  border-color: var(--color-accent) !important;
+  color: var(--color-accent-ink) !important;
+}
+
+.qj-workspace[data-qj-theme] :is(.bg-\[\#8B5CF6\], .btn-quickjob-primary, .from-\[\#8B5CF6\].to-\[\#7C3AED\]) :is(span, svg, div) {
+  color: var(--color-accent-ink) !important;
+}
+
+.qj-workspace[data-qj-theme] :is(.bg-\[\#8B5CF6\], .btn-quickjob-primary):hover:not(:disabled) {
+  background-color: var(--color-accent-deep) !important;
+  border-color: var(--color-accent-deep) !important;
+}
+
+.qj-workspace[data-qj-theme] .bg-\[\#8B5CF6\]\/10,
+.qj-workspace[data-qj-theme] .bg-\[\#8B5CF6\]\/15,
+.qj-workspace[data-qj-theme] .bg-\[\#8B5CF6\]\/20,
+.qj-workspace[data-qj-theme] .bg-\[\#8B5CF6\]\/25,
+.qj-workspace[data-qj-theme] .bg-purple-500\/15 {
+  background-color: var(--color-accent-soft) !important;
+}
+
+.qj-workspace[data-qj-theme] .text-\[\#8B5CF6\],
+.qj-workspace[data-qj-theme] .text-\[\#A78BFA\],
+.qj-workspace[data-qj-theme] .text-\[\#C4B5FD\],
+.qj-workspace[data-qj-theme] .text-\[\#DDD6FE\],
+.qj-workspace[data-qj-theme] .text-purple-200,
+.qj-workspace[data-qj-theme] .text-purple-300,
+.qj-workspace[data-qj-theme] .hover\:text-\[\#A78BFA\]:hover,
+.qj-workspace[data-qj-theme] .hover\:text-\[\#C4B5FD\]:hover {
+  color: var(--color-accent-text) !important;
+}
+
+.qj-workspace[data-qj-theme] .border-\[\#8B5CF6\],
+.qj-workspace[data-qj-theme] .border-\[\#8B5CF6\]\/25,
+.qj-workspace[data-qj-theme] .border-\[\#8B5CF6\]\/30,
+.qj-workspace[data-qj-theme] .border-\[\#8B5CF6\]\/35,
+.qj-workspace[data-qj-theme] .border-\[\#8B5CF6\]\/40,
+.qj-workspace[data-qj-theme] .border-\[\#8B5CF6\]\/45,
+.qj-workspace[data-qj-theme] .border-\[\#8B5CF6\]\/50,
+.qj-workspace[data-qj-theme] .border-\[\#8B5CF6\]\/55,
+.qj-workspace[data-qj-theme] .border-\[\#8B5CF6\]\/60,
+.qj-workspace[data-qj-theme] .border-purple-500\/30,
+.qj-workspace[data-qj-theme] .focus\:border-\[\#8B5CF6\]:focus,
+.qj-workspace[data-qj-theme] .focus-within\:border-\[\#8B5CF6\]\/50:focus-within,
+.qj-workspace[data-qj-theme] .focus-within\:border-\[\#8B5CF6\]\/60:focus-within {
+  border-color: var(--color-accent-text) !important;
+}
+
+/* 8. Third Signal Hue Buttons, Dots & High-Contrast Light Surfaces */
+.qj-workspace[data-qj-theme] .bg-\[\#C6F432\] {
+  background-color: var(--color-signal) !important;
+  color: var(--color-signal-ink) !important;
+}
+
+.qj-workspace[data-qj-theme] .bg-\[\#C6F432\].text-\[\#0D0C14\],
+.qj-workspace[data-qj-theme] .bg-\[\#C6F432\].text-\[\#111018\],
+.qj-workspace[data-qj-theme] .bg-\[\#C6F432\] :is(span, svg, div) {
+  color: var(--color-signal-ink) !important;
+}
+
+.qj-workspace[data-qj-theme] .hover\:bg-\[\#d4fc56\]:hover,
+.qj-workspace[data-qj-theme] .hover\:bg-\[\#B4E026\]:hover {
+  background-color: var(--color-signal-deep) !important;
+}
+
+/* Preserve LinkedIn / Brand blue badges */
+.qj-workspace[data-qj-theme] :is(.bg-\[\#0077b5\], .bg-\[\#005e93\]) {
+  color: var(--uvn-ink) !important;
+}
+
+.qj-workspace[data-qj-theme] .text-\[\#C6F432\] {
+  color: var(--color-signal-text) !important;
+}
+
+/* Convert hardcoded white CTA buttons inside dark sidebar (Upload PDF/DOCX, Manage Profiles) to Signal CTA */
+.qj-workspace[data-qj-theme] .bg-white.text-zinc-950 {
+  background-color: var(--color-signal) !important;
+  color: var(--color-signal-ink) !important;
+  border: 1px solid var(--color-signal) !important;
+  box-shadow: var(--shadow-btn);
+}
+
+.qj-workspace[data-qj-theme] .bg-white.text-zinc-950 :is(span, svg) {
+  color: var(--color-signal-ink) !important;
+}
+
+.qj-workspace[data-qj-theme] .bg-white.text-zinc-950:hover {
+  background-color: var(--color-signal-deep) !important;
+}
+
+/* Keep blue links legible everywhere */
+.qj-workspace[data-qj-theme] .bg-blue-600 {
+  background-color: var(--color-accent) !important;
+  color: var(--color-accent-ink) !important;
+}
+
+.qj-workspace[data-qj-theme] .bg-blue-600 :is(span, svg) {
+  color: var(--color-accent-ink) !important;
+}
+
+/* 9. Light-Mode (Cobalt & Lavender) WCAG Contrast Safeguards for Pastel Badges */
+.qj-workspace:is([data-qj-theme="cobalt"], [data-qj-theme="ultraviolet-lavender"]) .text-sky-300,
+.qj-workspace:is([data-qj-theme="cobalt"], [data-qj-theme="ultraviolet-lavender"]) .text-sky-400,
+.qj-workspace:is([data-qj-theme="cobalt"], [data-qj-theme="ultraviolet-lavender"]) .text-blue-300,
+.qj-workspace:is([data-qj-theme="cobalt"], [data-qj-theme="ultraviolet-lavender"]) .text-blue-400 {
+  color: oklch(40% 0.16 250) !important;
+}
+
+.qj-workspace:is([data-qj-theme="cobalt"], [data-qj-theme="ultraviolet-lavender"]) .text-amber-300,
+.qj-workspace:is([data-qj-theme="cobalt"], [data-qj-theme="ultraviolet-lavender"]) .text-amber-400 {
+  color: oklch(45% 0.16 58) !important;
+}
+
+.qj-workspace:is([data-qj-theme="cobalt"], [data-qj-theme="ultraviolet-lavender"]) .text-rose-300,
+.qj-workspace:is([data-qj-theme="cobalt"], [data-qj-theme="ultraviolet-lavender"]) .text-rose-400,
+.qj-workspace:is([data-qj-theme="cobalt"], [data-qj-theme="ultraviolet-lavender"]) .text-red-400 {
+  color: oklch(46% 0.19 25) !important;
+}
+
+.qj-workspace:is([data-qj-theme="cobalt"], [data-qj-theme="ultraviolet-lavender"]) .text-emerald-300,
+.qj-workspace:is([data-qj-theme="cobalt"], [data-qj-theme="ultraviolet-lavender"]) .text-emerald-400 {
+  color: oklch(39% 0.15 152) !important;
+}
+
+.qj-workspace:is([data-qj-theme="cobalt"], [data-qj-theme="ultraviolet-lavender"]) .bg-sky-500\/15,
+.qj-workspace:is([data-qj-theme="cobalt"], [data-qj-theme="ultraviolet-lavender"]) .bg-blue-500\/20 {
+  background-color: oklch(93% 0.035 250) !important;
+  border-color: oklch(76% 0.09 250) !important;
+}
+
+.qj-workspace:is([data-qj-theme="cobalt"], [data-qj-theme="ultraviolet-lavender"]) .bg-amber-500\/15,
+.qj-workspace:is([data-qj-theme="cobalt"], [data-qj-theme="ultraviolet-lavender"]) .bg-amber-500\/20,
+.qj-workspace:is([data-qj-theme="cobalt"], [data-qj-theme="ultraviolet-lavender"]) .bg-amber-500\/10 {
+  background-color: oklch(94% 0.04 75) !important;
+  border-color: oklch(78% 0.11 70) !important;
+}
+
+.qj-workspace:is([data-qj-theme="cobalt"], [data-qj-theme="ultraviolet-lavender"]) .bg-rose-500\/15 {
+  background-color: oklch(94% 0.035 22) !important;
+  border-color: oklch(78% 0.1 22) !important;
+}
+
+/* 10. Workspace Sidebar Inline 4-Theme Switcher */
+.qj-ws-themes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2xs);
+  padding: var(--space-2xs);
+  border-radius: var(--radius-card);
+  background-color: var(--color-paper);
+  border: 1px solid var(--color-rule);
+}
+
+.qj-ws-themes__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+  min-height: 30px;
+  padding: 0 var(--space-xs);
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--color-muted);
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+}
+
+.qj-ws-themes__btn:hover {
+  color: var(--color-ink);
+}
+
+.qj-ws-themes__btn[aria-pressed="true"] {
+  background-color: var(--color-paper-2);
+  border-color: var(--color-rule-2);
+  color: var(--color-ink);
+  font-weight: 600;
+}

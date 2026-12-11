@@ -66,8 +66,11 @@ import { errorLogger } from '../../lib/errors/errorLogger';
 import { getUserFriendlyErrorMessage, isNetworkError } from '../../lib/errors/AppError';
 import discoveryFiltersConfig from '../../config/discoveryFilters.json';
 import { getActiveTheme } from '../../config/themeConfig';
+import { QuickJobHallmarkThemeId } from '../../styles/quickjobThemes';
 
 export interface JonHunterJobPortalProps {
+  themeId?: QuickJobHallmarkThemeId;
+  onChangeTheme?: (theme: QuickJobHallmarkThemeId) => void;
   onNavigateHome?: () => void;
   onNavigateSignIn?: () => void;
   onNavigateAdmin?: () => void;
@@ -111,6 +114,8 @@ const sanitizeJobsForCache = (jobs: DiscoveredJobItem[]): DiscoveredJobItem[] =>
 };
 
 export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
+  themeId = 'ultraviolet-night',
+  onChangeTheme,
   onNavigateHome,
   onNavigateSignIn,
   onNavigateAdmin,
@@ -1267,8 +1272,8 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
 
   return (
     <div
-      className={`min-h-screen flex flex-col lg:flex-row text-white font-sans antialiased selection:bg-[#8B5CF6]/25 selection:text-[#A78BFA] relative bg-[#0D0C14] ${theme.wrapperClass}`}
-      style={{ backgroundColor: '#0D0C14' }}
+      className="qj-workspace min-h-screen flex flex-col lg:flex-row antialiased relative bg-[#0D0C14]"
+      data-qj-theme={themeId}
     >
       {/* 1. Left Workspace Sidebar */}
       <WorkspaceSidebar
@@ -1283,6 +1288,8 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
         onNavigateHome={onNavigateHome}
         onSignOut={onNavigateSignIn}
         engineOnline={engineOnline}
+        themeId={themeId}
+        onChangeTheme={onChangeTheme}
       />
 
       {/* 2. Main Workspace Content */}
@@ -2091,7 +2098,7 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
       <footer className="border-t border-white/[0.06] bg-[#0B0B0D]/90 relative z-10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col md:flex-row items-center justify-between gap-4">
           <div className="flex flex-wrap items-center justify-center md:justify-start gap-2.5 text-xs text-zinc-400 text-center md:text-left">
-            <QuickJobLogo size="sm" tone="workspace" />
+            <QuickJobLogo size="sm" tone="theme" />
             <span className="text-zinc-600 hidden sm:inline">&bull;</span>
             <span>Direct Corporate ATS &amp; Truthful Gemini Resume Tailoring</span>
           </div>

@@ -14,6 +14,7 @@ import {
   saveHallmarkTheme,
 } from './styles/quickjobThemes';
 import './styles/hallmark-landing.css';
+import './styles/hallmark-workspace.css';
 
 type AppScreen = 'landing' | 'login' | 'dashboard';
 
@@ -29,6 +30,10 @@ function MainApp() {
     setThemeId(nextTheme);
     saveHallmarkTheme(nextTheme);
   };
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-qj-theme', themeId);
+  }, [themeId]);
 
   useEffect(() => {
     if (isLoading) return;
@@ -94,9 +99,14 @@ function MainApp() {
 
   // Main Job Portal Dashboard
   return (
-    <div className="size-full min-h-screen bg-[#0D0C14] text-white antialiased selection:bg-[#8B5CF6]/30 selection:text-white">
+    <div
+      className="qj-workspace size-full min-h-screen antialiased"
+      data-qj-theme={themeId}
+    >
       <ErrorBoundary fallbackTitle="QuickJob Portal Recovered">
         <JonHunterJobPortal
+          themeId={themeId}
+          onChangeTheme={handleChangeTheme}
           onNavigateHome={() => setScreen('landing')}
           onNavigateSignIn={() => setScreen('login')}
         />

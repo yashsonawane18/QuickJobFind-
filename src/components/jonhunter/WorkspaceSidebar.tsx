@@ -1,6 +1,5 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
-  Zap,
   Briefcase,
   Sparkles,
   Building2,
@@ -11,10 +10,16 @@ import {
   ShieldCheck,
   UserCircle2,
   CheckCircle2,
+  Menu,
+  X,
 } from 'lucide-react';
 import { JonHunterNavTab } from './JonHunterNav';
 import { useUser } from '../../contexts/UserContext';
 import QuickJobLogo from '../common/QuickJobLogo';
+import {
+  QUICKJOB_THEMES,
+  QuickJobHallmarkThemeId,
+} from '../../styles/quickjobThemes';
 
 export interface WorkspaceSidebarProps {
   activeTab: JonHunterNavTab;
@@ -25,8 +30,11 @@ export interface WorkspaceSidebarProps {
   resumeFileName?: string | null;
   resumeSkillCount?: number;
   onUploadResumeClick?: () => void;
+  onNavigateHome?: () => void;
   onSignOut?: () => void;
   engineOnline?: boolean | null;
+  themeId?: QuickJobHallmarkThemeId;
+  onChangeTheme?: (theme: QuickJobHallmarkThemeId) => void;
 }
 
 export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
@@ -38,9 +46,13 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
   resumeFileName,
   resumeSkillCount = 0,
   onUploadResumeClick,
+  onNavigateHome,
   onSignOut,
+  themeId = 'ultraviolet-night',
+  onChangeTheme,
 }) => {
   const { user, isAdmin, logout } = useUser();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const navItems: {
     id: JonHunterNavTab;
@@ -51,7 +63,7 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
   }[] = [
     { id: 'discover', label: 'Matched jobs', icon: Briefcase, count: matchedCount },
     { id: 'profiles', label: 'Profiles', icon: UserCircle2 },
-    { id: 'resume_optimizer', label: 'Resume optimizer', icon: Sparkles },
+    { id: 'resume_optimizer', label: 'Resume Studio', icon: Sparkles },
     { id: 'career_pages', label: 'Career pages', icon: Building2 },
     {
       id: 'archive',
@@ -65,23 +77,61 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
       : []),
   ];
 
+  const activeItem = navItems.find((item) => item.id === activeTab) || navItems[0];
   const displayName = user?.full_name || (user?.email ? user.email.split('@')[0] : 'Candidate');
 
+  const handleSelectTab = (tab: JonHunterNavTab) => {
+    onTabChange(tab);
+    setMobileMenuOpen(false);
+  };
+
   return (
-    <aside className="w-full lg:w-60 shrink-0 bg-[#0B0B0E] border-b lg:border-b-0 lg:border-r border-white/[0.07] px-3.5 py-5 flex flex-col justify-between gap-6 lg:min-h-screen">
-      <div className="flex flex-col gap-6">
-        {/* Brand Mark */}
-        <button
-          type="button"
-          onClick={() => onTabChange('discover')}
-          className="flex items-center px-2 text-left cursor-pointer"
-          aria-label="QuickJob discover"
-        >
-          <QuickJobLogo size="sm" tone="workspace" />
-        </button>
+    <aside className="w-full lg:w-64 shrink-0 bg-[#0B0B0E] border-b lg:border-b-0 lg:border-r border-white/[0.07] px-3.5 py-3.5 lg:py-5 flex flex-col justify-between gap-4 lg:gap-6 lg:min-h-screen sticky top-0 z-40 lg:static">
+      <div className="flex flex-col gap-4 lg:gap-6">
+        {/* Brand Mark & Overview + Mobile Trigger */}
+        <div className="flex items-center justify-between gap-2 px-1">
+          <button
+            type="button"
+            onClick={() => handleSelectTab('discover')}
+            className="flex items-center text-left cursor-pointer shrink-0"
+            aria-label="QuickJob discover"
+          >
+            <QuickJobLogo size="sm" tone="theme" />
+          </button>
+
+          <div className="flex items-center gap-1.5 shrink-0">
+            <span className="lg:hidden px-2 py-0.5 rounded-md bg-[#8B5CF6]/15 border border-[#8B5CF6]/30 text-[11px] font-medium text-[#A78BFA] truncate max-w-[100px]">
+              {activeItem.label}
+            </span>
+            {onNavigateHome && (
+              <button
+                type="button"
+                onClick={onNavigateHome}
+                className="px-2 py-1 rounded-md bg-white/[0.04] border border-white/[0.08] text-[11px] font-medium text-zinc-300 cursor-pointer whitespace-nowrap"
+                title="Open QuickJob overview page"
+              >
+                Overview
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="workspace-nav-drawer"
+              aria-label={mobileMenuOpen ? 'Close workspace menu' : 'Open workspace menu'}
+              className="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg bg-white/[0.04] border border-white/[0.1] text-zinc-200 cursor-pointer"
+            >
+              {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+            </button>
+          </div>
+        </div>
 
         {/* Primary Navigation */}
-        <nav aria-label="Workspace navigation" className="flex flex-col gap-0.5">
+        <nav
+          id="workspace-nav-drawer"
+          aria-label="Workspace navigation"
+          className={`${mobileMenuOpen ? 'flex' : 'hidden'} lg:flex flex-col gap-0.5`}
+        >
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;
@@ -89,7 +139,7 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
               <button
                 key={item.id}
                 type="button"
-                onClick={() => onTabChange(item.id)}
+                onClick={() => handleSelectTab(item.id)}
                 aria-current={isActive ? 'page' : undefined}
                 className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-[13px] font-medium transition-colors cursor-pointer ${
                   isActive
@@ -117,8 +167,37 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
         </nav>
       </div>
 
-      {/* Bottom Resume Card & Sign Out */}
-      <div className="flex flex-col gap-3">
+      {/* Bottom Theme Switcher, Resume Card & Sign Out */}
+      <div className={`${mobileMenuOpen ? 'flex' : 'hidden'} lg:flex flex-col gap-3`}>
+        {onChangeTheme && (
+          <div className="space-y-1.5">
+            <span className="text-[11px] font-medium text-zinc-400 px-1">
+              Workspace theme
+            </span>
+            <div className="qj-ws-themes" role="group" aria-label="Workspace theme">
+              {QUICKJOB_THEMES.map((option) => (
+                <button
+                  key={option.id}
+                  type="button"
+                  className="qj-ws-themes__btn"
+                  aria-pressed={themeId === option.id}
+                  onClick={() => onChangeTheme(option.id)}
+                  title={`${option.label}: ${option.triadLabel}`}
+                >
+                  <span className="qj-themes__pair" aria-hidden="true">
+                    <span className="qj-themes__swatch" data-swatch={option.id} />
+                    <span
+                      className="qj-themes__swatch-signal"
+                      data-swatch-signal={option.id}
+                    />
+                  </span>
+                  <span>{option.label}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
         <div className="rounded-xl bg-[#111114] border border-white/[0.08] p-3.5 flex flex-col gap-2.5">
           {resumeFileName ? (
             <>

@@ -135,8 +135,8 @@ export const JobCardNaukri: React.FC<JobCardNaukriProps> = ({
         </div>
 
         {/* Right: Salary / ATS, Bookmark, and Actions */}
-        <div className="flex sm:flex-col items-center sm:items-end justify-between gap-2.5 shrink-0">
-          <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap sm:flex-col items-center sm:items-end justify-between gap-2.5 shrink-0">
+          <div className="flex items-center gap-2.5 flex-wrap">
             {hasResume && atsScore > 0 && (
               <span
                 className={`px-2 py-0.5 rounded-md text-[11px] font-mono font-semibold border tabular-nums ${
@@ -151,7 +151,7 @@ export const JobCardNaukri: React.FC<JobCardNaukriProps> = ({
               </span>
             )}
             {displaySalary && (
-              <span className="text-xs font-mono font-semibold text-zinc-200 tabular-nums">
+              <span className="text-xs font-mono font-semibold text-zinc-200 tabular-nums whitespace-nowrap">
                 {displaySalary}
               </span>
             )}
