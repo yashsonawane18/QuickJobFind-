@@ -82,6 +82,19 @@ from db_store import (
     db_delete_user_profile,
 )
 from ats_calculator import calculate_ats_score
+from hermes_agent_store import (
+    init_hermes_store,
+    ensure_agent_session,
+    list_session_messages,
+    list_memories,
+    save_memory,
+    delete_memory,
+    list_skills,
+    upsert_skill,
+    list_evolution_log,
+    get_subject_key,
+)
+from hermes_agent_engine import run_agent_turn, evolve_from_feedback_or_session
 
 app = FastAPI(title="QuickJob Discovery & Matching Platform", version="2.0.0")
 
@@ -191,6 +204,22 @@ def get_current_admin(current_user: Dict[str, Any] = Depends(get_current_user)) 
     return current_user
 
 
+def get_optional_current_user(authorization: Optional[str] = Header(None)) -> Optional[Dict[str, Any]]:
+    """Returns approved user from Bearer JWT when present, or None for public visitors."""
+    if not authorization or not authorization.startswith("Bearer "):
+        return None
+    token = authorization.split(" ", 1)[1].strip()
+    try:
+        payload = decode_access_token(token)
+        user_id = int(payload.get("sub", 0))
+    except Exception:
+        return None
+    user = db_get_user_by_id(user_id)
+    if not user or user.get("status") != "approved":
+        return None
+    return user
+
+
 # Pydantic schema for Single-Account Login
 class UserLoginRequest(BaseModel):
     email: str
@@ -205,6 +234,7 @@ class UserRegisterRequest(BaseModel):
     experience_years: str = ""
 
 init_db()
+init_hermes_store()
 
 
 def _run_periodic_pruning():
@@ -1700,6 +1730,224 @@ async def auth_me(current_user: Dict[str, Any] = Depends(get_current_user)):
 @app.post("/api/auth/logout")
 async def auth_logout():
     return {"success": True, "message": "Logged out successfully."}
+
+
+# ============================================================================
+# QUICKJOB HERMES COPILOT (NAVIGATION, SUPPORT, PROFILE SEARCH, SELF-EVOLUTION)
+# ============================================================================
+
+class AgentChatRequest(BaseModel):
+    model_config = {"extra": "allow"}
+    message: str
+    visitor_id: str = "guest"
+    session_id: Optional[str] = None
+    context: Dict[str, Any] = {}
+
+
+class AgentFeedbackRequest(BaseModel):
+    session_id: str
+    visitor_id: str = "guest"
+    message_id: str
+    feedback: str
+    note: str = ""
+
+
+class AgentEvolveRequest(BaseModel):
+    session_id: str
+    visitor_id: str = "guest"
+    note: str = ""
+
+
+class AgentMemoryCreateRequest(BaseModel):
+    visitor_id: str = "guest"
+    memory_text: str
+    scope: str = "user"
+
+
+class AgentSkillUpsertRequest(BaseModel):
+    slug: str = ""
+    name: str
+    description: str
+    playbook_md: str
+    trigger_hints: str = ""
+
+
+async def _hermes_profile_job_search(
+    query: str,
+    location: str,
+    work_mode: str,
+    skills: List[str],
+    profile: Optional[Dict[str, Any]],
+    user_email: str,
+    limit: int = 6,
+) -> List[Dict[str, Any]]:
+    """Adapts Hermes profile search requests to QuickJob's direct ATS + instant cache search."""
+    cand_model: Optional[CandidateProfile] = None
+    if isinstance(profile, dict):
+        raw_skills = profile.get("top_skills") or profile.get("skills") or skills or []
+        raw_roles = profile.get("target_roles") or []
+        cand_model = CandidateProfile(
+            name=str(profile.get("name") or "Candidate"),
+            email=str(profile.get("email") or user_email or "candidate@quickjob.internal"),
+            primary_domain=str(profile.get("primary_domain") or query or "Software Engineering"),
+            location=str(location or profile.get("location") or "All India (Remote & Nationwide)"),
+            target_roles=[str(r) for r in raw_roles if str(r).strip()] or [query or "Software Engineer"],
+            top_skills=[str(s) for s in raw_skills if str(s).strip()],
+            total_experience_years=float(profile.get("total_experience_years") or 0.0),
+            raw_resume_text=str(profile.get("raw_resume_text") or profile.get("summary") or ""),
+            work_mode=work_mode or "remote_included",
+        )
+    return await execute_fresh_batch_discovery(
+        query=query,
+        location=location or "All India (Remote & Nationwide)",
+        domain=query or "Software Engineering",
+        candidate=cand_model,
+        source="all",
+        target_count=max(1, min(int(limit or 6), 12)),
+        work_mode=work_mode or "remote_included",
+        skills=skills,
+    )
+
+
+@app.get("/api/agent/state")
+async def hermes_agent_state_endpoint(
+    visitor_id: str = Query("guest"),
+    session_id: Optional[str] = Query(None),
+    current_user: Optional[Dict[str, Any]] = Depends(get_optional_current_user),
+):
+    user_id = current_user.get("id") if current_user else None
+    user_email = current_user.get("email", "") if current_user else ""
+    sid = ensure_agent_session(
+        session_id=session_id,
+        visitor_id=visitor_id or "guest",
+        user_id=user_id,
+        user_email=user_email,
+    )
+    subject_key = get_subject_key(user_id, visitor_id or "guest")
+    active_profile = None
+    if user_id is not None:
+        profiles = db_list_user_profiles(user_id)
+        if profiles:
+            p = next((item for item in profiles if item.get("is_active")), profiles[0])
+            active_profile = {
+                "id": p.get("id"),
+                "name": p.get("name"),
+                "primary_domain": p.get("primary_domain"),
+                "target_roles": p.get("target_roles", []),
+                "top_skills": p.get("top_skills", []),
+                "location": p.get("location", ""),
+                "total_experience_years": p.get("total_experience_years", 0),
+            }
+    return {
+        "success": True,
+        "session_id": sid,
+        "messages": list_session_messages(sid, limit=40),
+        "memories": list_memories(subject_key, include_global=True, limit=16),
+        "skills": list_skills(limit=25),
+        "evolution_log": list_evolution_log(limit=12),
+        "active_profile": active_profile,
+    }
+
+
+@app.post("/api/agent/chat")
+async def hermes_agent_chat_endpoint(
+    req: AgentChatRequest,
+    current_user: Optional[Dict[str, Any]] = Depends(get_optional_current_user),
+):
+    clean_msg = (req.message or "").strip()
+    if not clean_msg:
+        raise HTTPException(status_code=400, detail="Message cannot be empty.")
+    result = await run_agent_turn(
+        message=clean_msg[:2000],
+        visitor_id=(req.visitor_id or "guest").strip() or "guest",
+        session_id=req.session_id,
+        context=req.context or {},
+        current_user=current_user,
+        search_jobs_fn=_hermes_profile_job_search,
+    )
+    return result
+
+
+@app.post("/api/agent/feedback")
+async def hermes_agent_feedback_endpoint(
+    req: AgentFeedbackRequest,
+    current_user: Optional[Dict[str, Any]] = Depends(get_optional_current_user),
+):
+    user_id = current_user.get("id") if current_user else None
+    return await evolve_from_feedback_or_session(
+        session_id=req.session_id,
+        visitor_id=req.visitor_id or "guest",
+        user_id=user_id,
+        message_id=req.message_id,
+        feedback=req.feedback,
+        note=req.note,
+    )
+
+
+@app.post("/api/agent/evolve")
+async def hermes_agent_evolve_endpoint(
+    req: AgentEvolveRequest,
+    current_user: Optional[Dict[str, Any]] = Depends(get_optional_current_user),
+):
+    user_id = current_user.get("id") if current_user else None
+    return await evolve_from_feedback_or_session(
+        session_id=req.session_id,
+        visitor_id=req.visitor_id or "guest",
+        user_id=user_id,
+        message_id=None,
+        feedback=None,
+        note=req.note,
+    )
+
+
+@app.post("/api/agent/memories")
+async def hermes_agent_add_memory_endpoint(
+    req: AgentMemoryCreateRequest,
+    current_user: Optional[Dict[str, Any]] = Depends(get_optional_current_user),
+):
+    user_id = current_user.get("id") if current_user else None
+    subject_key = get_subject_key(user_id, req.visitor_id or "guest")
+    scope = "global" if (req.scope == "global" and current_user and current_user.get("role") == "admin") else "user"
+    saved = save_memory(subject_key, req.memory_text, scope=scope, source="manual")
+    if not saved:
+        raise HTTPException(status_code=400, detail="Memory text must be at least 6 characters.")
+    return {
+        "success": True,
+        "memory": saved,
+        "memories": list_memories(subject_key, include_global=True, limit=16),
+    }
+
+
+@app.delete("/api/agent/memories/{memory_id}")
+async def hermes_agent_delete_memory_endpoint(
+    memory_id: int,
+    visitor_id: str = Query("guest"),
+    current_user: Optional[Dict[str, Any]] = Depends(get_optional_current_user),
+):
+    user_id = current_user.get("id") if current_user else None
+    subject_key = get_subject_key(user_id, visitor_id or "guest")
+    deleted = delete_memory(memory_id, subject_key)
+    return {
+        "success": deleted,
+        "memories": list_memories(subject_key, include_global=True, limit=16),
+    }
+
+
+@app.post("/api/agent/skills")
+async def hermes_agent_upsert_skill_endpoint(
+    req: AgentSkillUpsertRequest,
+    current_user: Dict[str, Any] = Depends(get_current_user),
+):
+    created_by = "admin" if current_user.get("role") == "admin" else "agent"
+    skill = upsert_skill(
+        slug=req.slug or req.name,
+        name=req.name,
+        description=req.description,
+        playbook_md=req.playbook_md,
+        trigger_hints=req.trigger_hints,
+        created_by=created_by,
+    )
+    return {"success": True, "skill": skill, "skills": list_skills(limit=25)}
 
 
 if __name__ == "__main__":

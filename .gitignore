@@ -33,6 +33,7 @@ temp_resumes/
 *.mp4
 *.png
 job_engine/proof_screenshots/
+job_engine/hermes_home/memories/*.md
 !public/quickjob*.svg
 !public/favicon.png
 

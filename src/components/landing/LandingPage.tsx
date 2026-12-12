@@ -329,6 +329,41 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   const screenTabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
   useEffect(() => {
+    const onAgentLandingCommand = (event: Event) => {
+      const detail = (event as CustomEvent<{
+        type?: string;
+        target?: string;
+        payload?: Record<string, any>;
+      }>).detail;
+      if (!detail || !detail.type) return;
+
+      if (detail.type === 'scroll_section' && detail.target) {
+        const el = document.querySelector(detail.target);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      } else if (detail.type === 'prefill_contact') {
+        const topic = detail.payload?.topic;
+        if (topic === 'support' || topic === 'access' || topic === 'team' || topic === 'ats') {
+          setContactTopic(topic);
+        }
+        if (typeof detail.payload?.message === 'string' && detail.payload.message.trim()) {
+          setContactMessage(detail.payload.message.trim());
+        }
+        const contactEl = document.querySelector('#contact');
+        if (contactEl) {
+          contactEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }
+    };
+
+    window.addEventListener('quickjob:landing-command', onAgentLandingCommand as EventListener);
+    return () => {
+      window.removeEventListener('quickjob:landing-command', onAgentLandingCommand as EventListener);
+    };
+  }, []);
+
+  useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;

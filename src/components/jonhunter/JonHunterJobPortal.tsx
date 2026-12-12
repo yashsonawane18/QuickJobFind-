@@ -75,6 +75,8 @@ export interface JonHunterJobPortalProps {
   onNavigateSignIn?: () => void;
   onNavigateAdmin?: () => void;
   onNavigateTracker?: () => void;
+  onActiveTabChange?: (tab: JonHunterNavTab) => void;
+  onResumeProfileSync?: (profile: CandidateParsedProfile | null) => void;
 }
 
 const POPULAR_SKILLS_BY_DOMAIN: Record<string, string[]> = {
@@ -120,6 +122,8 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
   onNavigateSignIn,
   onNavigateAdmin,
   onNavigateTracker,
+  onActiveTabChange,
+  onResumeProfileSync,
 }) => {
   const { user, token } = useUser();
 
@@ -1269,6 +1273,79 @@ export const JonHunterJobPortal: React.FC<JonHunterJobPortalProps> = ({
   }, [allDiscoveredJobs]);
 
   const theme = getActiveTheme();
+
+  useEffect(() => {
+    onActiveTabChange?.(activeNavTab);
+  }, [activeNavTab, onActiveTabChange]);
+
+  useEffect(() => {
+    onResumeProfileSync?.(resumeProfile);
+  }, [resumeProfile, onResumeProfileSync]);
+
+  useEffect(() => {
+    const handleAgentWorkspaceCommand = (event: Event) => {
+      const detail = (event as CustomEvent<{
+        type?: string;
+        target?: string;
+        payload?: Record<string, any>;
+      }>).detail;
+      if (!detail || !detail.type) return;
+
+      if (detail.type === 'switch_workspace_tab' && detail.target) {
+        setActiveNavTab(detail.target as JonHunterNavTab);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else if (detail.type === 'apply_discover_filters') {
+        const p = detail.payload || {};
+        const nextQuery = typeof p.query === 'string' ? p.query : detail.target || searchQuery;
+        const nextLocation = typeof p.location === 'string' && p.location ? p.location : selectedLocation;
+        const rawMode = String(p.workMode || selectedWorkMode).toLowerCase();
+        const nextWorkMode: 'all' | 'remote' | 'hybrid' | 'onsite' =
+          rawMode.includes('remote_only') || rawMode === 'remote'
+            ? 'remote'
+            : rawMode === 'hybrid'
+            ? 'hybrid'
+            : rawMode === 'onsite'
+            ? 'onsite'
+            : 'all';
+        const nextSkills = Array.isArray(p.skills) ? p.skills.map(String) : selectedSkills;
+
+        setActiveNavTab('discover');
+        setSearchQuery(nextQuery);
+        setSelectedLocation(nextLocation);
+        setSelectedWorkMode(nextWorkMode);
+        if (nextSkills.length > 0) {
+          setSelectedSkills(nextSkills);
+        }
+        void executeFreshSearch(
+          nextQuery,
+          nextLocation,
+          selectedSeniority,
+          selectedChannel,
+          false,
+          resumeProfile,
+          undefined,
+          nextWorkMode,
+          nextSkills,
+        );
+      } else if (detail.type === 'tailor_job' && detail.payload?.job) {
+        handleOptimizeForJob(detail.payload.job);
+      }
+    };
+
+    window.addEventListener('quickjob:workspace-command', handleAgentWorkspaceCommand as EventListener);
+    return () => {
+      window.removeEventListener('quickjob:workspace-command', handleAgentWorkspaceCommand as EventListener);
+    };
+  }, [
+    searchQuery,
+    selectedLocation,
+    selectedWorkMode,
+    selectedSkills,
+    selectedSeniority,
+    selectedChannel,
+    resumeProfile,
+    executeFreshSearch,
+  ]);
 
   return (
     <div
