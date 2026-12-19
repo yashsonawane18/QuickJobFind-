@@ -76,6 +76,31 @@ export const CopyAutoScriptButton: React.FC<CopyAutoScriptButtonProps> = ({
     }
   };
 
+  if (variant === 'pill') {
+    return (
+      <button
+        type="button"
+        onClick={handleCopy}
+        className={`qj-agent-mini-btn ${className}`}
+        title="Copy JavaScript AutoScript to fill this job into the tracker console"
+        aria-label={`Copy AutoScript for ${job.job_title || job.title || 'job'}`}
+        data-testid="qj-hermes-autoscript-btn"
+      >
+        {copied ? (
+          <>
+            <Check size={11} aria-hidden="true" />
+            <span>Copied</span>
+          </>
+        ) : (
+          <>
+            <Code2 size={11} aria-hidden="true" />
+            <span>AutoScript</span>
+          </>
+        )}
+      </button>
+    );
+  }
+
   if (variant === 'modal') {
     return (
       <button

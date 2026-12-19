@@ -22,6 +22,7 @@ import { toast } from 'sonner';
 import { useUser } from '../../contexts/UserContext';
 import { DiscoveredJobItem } from '../../lib/quickjobDiscoveryApi';
 import { QuickJobHallmarkThemeId } from '../../styles/quickjobThemes';
+import { CopyAutoScriptButton } from '../common/CopyAutoScriptButton';
 import {
   addAgentMemory,
   AgentAction,
@@ -765,6 +766,7 @@ export const QuickJobHermesWidget: React.FC<QuickJobHermesWidgetProps> = ({
                             </div>
                           )}
                           <div className="qj-agent-job-cta">
+                            <CopyAutoScriptButton job={job} variant="pill" />
                             {job.application_url && (
                               <a
                                 href={job.application_url}
