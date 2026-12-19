@@ -548,12 +548,15 @@ async def execute_fresh_batch_discovery(
         needed = target_count - len(final_jobs)
         existing_ids = {j.id for j in final_jobs}
         try:
-            live_career_extra = await asyncio.to_thread(
-                fetch_career_page_jobs,
-                query=query or domain or "Software Engineer",
-                location_preference=location,
-                max_jobs=needed + 3,
-                candidate=cand,
+            live_career_extra = await asyncio.wait_for(
+                asyncio.to_thread(
+                    fetch_career_page_jobs,
+                    query=query or domain or "Software Engineer",
+                    location_preference=location,
+                    max_jobs=needed + 3,
+                    candidate=cand,
+                ),
+                timeout=6.0,
             )
             for j in live_career_extra:
                 if len(final_jobs) >= target_count:
@@ -1780,6 +1783,7 @@ async def _hermes_profile_job_search(
     profile: Optional[Dict[str, Any]],
     user_email: str,
     limit: int = 6,
+    exclude_ids: Optional[List[str]] = None,
 ) -> List[Dict[str, Any]]:
     """Adapts Hermes profile search requests to QuickJob's direct ATS + instant cache search."""
     cand_model: Optional[CandidateProfile] = None
@@ -1797,16 +1801,45 @@ async def _hermes_profile_job_search(
             raw_resume_text=str(profile.get("raw_resume_text") or profile.get("summary") or ""),
             work_mode=work_mode or "remote_included",
         )
-    return await execute_fresh_batch_discovery(
-        query=query,
-        location=location or "All India (Remote & Nationwide)",
-        domain=query or "Software Engineering",
-        candidate=cand_model,
-        source="all",
-        target_count=max(1, min(int(limit or 6), 12)),
-        work_mode=work_mode or "remote_included",
-        skills=skills,
-    )
+    excluded = [str(eid) for eid in (exclude_ids or []) if eid]
+    safe_limit = max(1, min(int(limit or 6), 12))
+    try:
+        results = await asyncio.wait_for(
+            execute_fresh_batch_discovery(
+                query=query,
+                location=location or "All India (Remote & Nationwide)",
+                domain=query or "Software Engineering",
+                candidate=cand_model,
+                source="all",
+                exclude_ids=excluded,
+                offset=len(excluded),
+                target_count=safe_limit,
+                work_mode=work_mode or "remote_included",
+                skills=skills,
+            ),
+            timeout=11.0,
+        )
+        if results:
+            return results
+    except Exception as exc:
+        print(f"[hermes_agent] Fast ATS discovery fallback: {exc}")
+
+    # Fast local DB fallback so Render slowness/timeouts never block "fetch more jobs"
+    try:
+        cached = db_get_all_discovered_jobs(limit=max(40, safe_limit * 6))
+        seen = set(excluded)
+        unseen = [j for j in cached if str(j.get("id") or "") not in seen]
+        if work_mode == "remote_only":
+            remote_hits = [
+                j for j in unseen
+                if "remote" in f"{j.get('location','')} {j.get('job_title','')} {j.get('job_description','')}".lower()
+            ]
+            if remote_hits:
+                return remote_hits[:safe_limit]
+        return (unseen or cached)[:safe_limit]
+    except Exception as db_exc:
+        print(f"[hermes_agent] DB fallback error: {db_exc}")
+        return []
 
 
 @app.get("/api/agent/state")

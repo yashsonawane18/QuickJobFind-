@@ -292,13 +292,19 @@ export const QuickJobHermesWidget: React.FC<QuickJobHermesWidgetProps> = ({
         }
       } catch (err) {
         const errMsg = err instanceof Error ? err.message : 'Unable to reach QuickJob Hermes Copilot.';
+        const isLocalHost =
+          typeof window !== 'undefined' &&
+          ['localhost', '127.0.0.1'].includes(window.location.hostname);
+        const recoveryHint = isLocalHost
+          ? 'Make sure the local FastAPI service on port 5055 is online.'
+          : 'The live backend took too long to respond while fetching ATS roles (Render free tier can briefly stall during live scrapes). Please tap Send to retry.';
         setMessages((prev) => [
           ...prev,
           {
             id: `err_${Date.now()}`,
             session_id: sessionId || 'err',
             role: 'assistant',
-            content: `I couldn't reach the backend engine right now (${errMsg}). Make sure the FastAPI service on port 5055 is online.`,
+            content: `I couldn't reach the backend engine right now (${errMsg}). ${recoveryHint}`,
             actions: [],
             jobs: [],
             created_at: new Date().toISOString(),

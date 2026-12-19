@@ -151,10 +151,18 @@ async function fetchAgentJson<T>(
       if (token) {
         headers.Authorization = `Bearer ${token}`;
       }
+      const isSlowMutation = path.includes('/chat') || path.includes('/evolve');
+      const timeoutMs = isLocal
+        ? isSlowMutation
+          ? 28000
+          : 15000
+        : isSlowMutation
+        ? 45000
+        : 25000;
       const res = await fetch(url, {
         ...options,
         headers,
-        signal: AbortSignal.timeout(isLocal ? 12000 : 25000),
+        signal: AbortSignal.timeout(timeoutMs),
       });
       if (!res.ok) {
         const text = await res.text().catch(() => '');

@@ -7,6 +7,7 @@ and closed-loop self-evolution (distilling new SKILL.md playbooks and user
 preferences from interactions & feedback).
 """
 
+import asyncio
 import json
 import re
 import uuid
@@ -152,29 +153,35 @@ TAB_ALIASES: Dict[str, tuple] = {
 
 
 async def _run_structured_llm(prompt: str, schema: Dict[str, Any]) -> Optional[Dict[str, Any]]:
-    """Calls Gemini dual-key pool or NVIDIA fallback without raising on outage."""
+    """Calls Gemini dual-key pool or NVIDIA fallback with a strict time budget so UI never times out."""
     cfg = get_gemini_config()
     api_keys = cfg.get("api_keys") or []
     nvidia_key = cfg.get("nvidia_api_key") or ""
     if not api_keys and not nvidia_key:
         return None
 
-    timeout = httpx.Timeout(connect=6.0, read=min(28.0, float(cfg.get("timeout_seconds") or 28.0)), write=10.0, pool=5.0)
+    timeout = httpx.Timeout(connect=4.0, read=8.0, write=6.0, pool=4.0)
     models = (cfg.get("models") or ["gemini-2.5-flash", "gemini-2.5-flash-lite"])[:2]
 
-    async with httpx.AsyncClient(timeout=timeout) as client:
-        for key in api_keys[:2]:
-            for model in models:
+    async def _attempt() -> Optional[Dict[str, Any]]:
+        async with httpx.AsyncClient(timeout=timeout) as client:
+            for key in api_keys[:2]:
+                for model in models:
+                    try:
+                        return await _call_gemini_model(client, cfg, key, model, prompt, schema, simple=False)
+                    except Exception:
+                        continue
+            if nvidia_key:
                 try:
-                    return await _call_gemini_model(client, cfg, key, model, prompt, schema, simple=False)
+                    return await _call_nvidia_fallback(client, cfg, prompt)
                 except Exception:
-                    continue
-        if nvidia_key:
-            try:
-                return await _call_nvidia_fallback(client, cfg, prompt)
-            except Exception:
-                return None
-    return None
+                    return None
+        return None
+
+    try:
+        return await asyncio.wait_for(_attempt(), timeout=11.0)
+    except Exception:
+        return None
 
 
 def _resolve_active_profile(
@@ -228,6 +235,9 @@ def _extract_location_hint(text: str, memories: List[Dict[str, Any]], profile: O
 
 
 def _extract_work_mode_hint(text: str, memories: List[Dict[str, Any]]) -> str:
+    msg_l = text.lower()
+    if any(k in msg_l for k in ("remote only", "fully remote", "only remote", "specially give the remote", "remote opportunit", "remote role", "remote job", "wfh", "work from home")):
+        return "remote_only"
     combined = f"{text} " + " ".join(m.get("memory_text", "") for m in memories[:5])
     lower = combined.lower()
     if "remote only" in lower or "fully remote" in lower or "prefer remote" in lower:
@@ -267,8 +277,12 @@ def _build_profile_query(
     )
     if role_match:
         candidate_q = role_match.group(1).strip()
-        generic_fragments = ("profile", "resume", "matching", "recommend", "best", "good", "jobs", "roles", "openings")
-        is_generic = candidate_q in {"me", "jobs", "roles"} or any(frag in candidate_q for frag in generic_fragments)
+        generic_fragments = (
+            "profile", "resume", "matching", "recommend", "best", "good",
+            "jobs", "roles", "openings", "more", "opportunit", "specially",
+            "specifically", "give", "fetch", "another", "batch", "remote",
+        )
+        is_generic = candidate_q in {"me", "jobs", "roles", "more"} or any(frag in candidate_q for frag in generic_fragments)
         if not is_generic and len(candidate_q) >= 3:
             role_query = candidate_q.title()
 
@@ -389,8 +403,11 @@ def _deterministic_plan(
         k in lower
         for k in (
             "find job", "find me job", "search job", "match job", "job for me",
+            "fetch job", "fetch more", "more job", "more remote", "more role",
+            "show more", "next job", "another batch", "get job", "give me job",
+            "show job", "remote opportunit", "remote role", "remote job",
             "my profile", "based on my resume", "based on my profile", "recommend job",
-            "openings", "vacancies", "hiring", "jobs in ", "remote jobs",
+            "openings", "vacancies", "hiring", "jobs in ",
         )
     )
 
@@ -619,15 +636,27 @@ async def run_agent_turn(
         work_mode = str(js.get("work_mode") or _extract_work_mode_hint(message, memories)).strip()
         skills_list = js.get("skills") if isinstance(js.get("skills"), list) and js.get("skills") else default_skills
 
+        # Exclude jobs already shown earlier in this conversation so "fetch more jobs" returns fresh roles
+        seen_ids: List[str] = []
+        for prev_msg in recent_msgs:
+            for pj in (prev_msg.get("jobs") or []):
+                jid = pj.get("id") if isinstance(pj, dict) else None
+                if jid and str(jid) not in seen_ids:
+                    seen_ids.append(str(jid))
+
         try:
-            raw_jobs = await search_jobs_fn(
-                query=query,
-                location=location,
-                work_mode=work_mode,
-                skills=[str(s) for s in skills_list],
-                profile=profile,
-                user_email=user_email,
-                limit=6,
+            raw_jobs = await asyncio.wait_for(
+                search_jobs_fn(
+                    query=query,
+                    location=location,
+                    work_mode=work_mode,
+                    skills=[str(s) for s in skills_list],
+                    profile=profile,
+                    user_email=user_email,
+                    limit=6,
+                    exclude_ids=seen_ids,
+                ),
+                timeout=12.0,
             )
             matched_jobs = raw_jobs[:6]
         except Exception as search_exc:

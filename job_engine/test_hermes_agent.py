@@ -71,6 +71,30 @@ def main() -> int:
     assert len(jobs) > 0, "Expected at least 1 matched job from profile search"
     assert "switch_workspace_tab:profiles" not in job_actions, f"Should not hijack to profiles tab on job query: {job_actions}"
 
+    # 2b. Follow-up "fetch more jobs that specially give the remote opportunity"
+    import time
+    t0 = time.time()
+    st, more_res = req(
+        "/api/agent/chat",
+        {
+            "visitor_id": "test_verify_01",
+            "session_id": sid,
+            "message": "fetch more jobs that specially give the remote opportunity",
+            "context": {
+                "screen": "dashboard",
+                "themeId": "ultraviolet-lavender",
+            },
+        },
+    )
+    elapsed = time.time() - t0
+    more_jobs = more_res["message"]["jobs"]
+    first_ids = {j["id"] for j in jobs}
+    more_ids = {j["id"] for j in more_jobs}
+    print(f"FETCH_MORE_REMOTE_OK elapsed={elapsed:.2f}s count={len(more_jobs)} new_unique={len(more_ids - first_ids)}")
+    assert st == 200 and more_res.get("success")
+    assert elapsed < 22.0, f"fetch more jobs took too long: {elapsed:.2f}s"
+    assert len(more_jobs) > 0, "Expected jobs for 'fetch more jobs that specially give the remote opportunity'"
+
     # 3. Persistent memory + feedback-driven self-evolution
     msg_id = job_res["message"]["id"]
     st, fb_res = req(
